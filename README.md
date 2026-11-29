@@ -62,8 +62,14 @@ npx serve .
 python3 -m http.server 8080
 ```
 
-The app also opens straight from `index.html`. Deploy on Vercel with framework preset
+`app.js` is the only ES-module entry, so opening `index.html` directly via
+`file://` is no longer supported; a classic `file-notice.js` explains that in the
+browser. Serve the folder instead. Deploy on Vercel with framework preset
 **Other**, no build command, output directory `.`.
+
+Checks: `npm test` (pure helpers and course-data counts), `node tests/smoke.mjs compare`
+(rendered-HTML baseline), and `APP_URL=<refactored-build> node tests/pixel-baseline.mjs compare`
+against the captured `tests/pixels/manifest.json` baseline.
 
 ## Content source
 

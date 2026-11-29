@@ -1,0 +1,511 @@
+{
+  "01-home-fresh__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "01-home-fresh__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "02-home-progress__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "02-home-progress__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "03-minimal-scene__px390.png": {
+    "lesson": "request-lifecycle",
+    "step": 0,
+    "entities": 1,
+    "links": 0,
+    "types": [
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "03-minimal-scene__px1280.png": {
+    "lesson": "request-lifecycle",
+    "step": 0,
+    "entities": 1,
+    "links": 0,
+    "types": [
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "04-quiz-unanswered__px390.png": {
+    "lesson": "request-lifecycle",
+    "step": 9,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": true,
+    "quizAnswered": 0,
+    "view": "quiz",
+    "svg": false
+  },
+  "04-quiz-unanswered__px1280.png": {
+    "lesson": "request-lifecycle",
+    "step": 9,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": true,
+    "quizAnswered": 0,
+    "view": "quiz",
+    "svg": false
+  },
+  "05-quiz-correct__px390.png": {
+    "lesson": "request-lifecycle",
+    "step": 9,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": true,
+    "quizAnswered": 1,
+    "view": "quiz",
+    "svg": false
+  },
+  "05-quiz-correct__px1280.png": {
+    "lesson": "request-lifecycle",
+    "step": 9,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": true,
+    "quizAnswered": 1,
+    "view": "quiz",
+    "svg": false
+  },
+  "05-quiz-wrong__px390.png": {
+    "lesson": "request-lifecycle",
+    "step": 9,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": true,
+    "quizAnswered": 1,
+    "view": "quiz",
+    "svg": false
+  },
+  "05-quiz-wrong__px1280.png": {
+    "lesson": "request-lifecycle",
+    "step": 9,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": true,
+    "quizAnswered": 1,
+    "view": "quiz",
+    "svg": false
+  },
+  "06-diagram-simple__px320.png": {
+    "lesson": "request-lifecycle",
+    "step": 1,
+    "entities": 2,
+    "links": 1,
+    "types": [
+      "block",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "06-diagram-simple__px390.png": {
+    "lesson": "request-lifecycle",
+    "step": 1,
+    "entities": 2,
+    "links": 1,
+    "types": [
+      "block",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "06-diagram-simple__px1280.png": {
+    "lesson": "request-lifecycle",
+    "step": 1,
+    "entities": 2,
+    "links": 1,
+    "types": [
+      "block",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "07-diagram-dense-zone__px390.png": {
+    "lesson": "napkin-math",
+    "step": 3,
+    "entities": 13,
+    "links": 1,
+    "types": [
+      "block",
+      "crowd",
+      "panel",
+      "zone"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "07-diagram-dense-zone__px1280.png": {
+    "lesson": "napkin-math",
+    "step": 3,
+    "entities": 13,
+    "links": 1,
+    "types": [
+      "block",
+      "crowd",
+      "panel",
+      "zone"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "07-diagram-dense-links__px390.png": {
+    "lesson": "storage-engines",
+    "step": 6,
+    "entities": 16,
+    "links": 12,
+    "types": [
+      "block",
+      "queue",
+      "zone"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "07-diagram-dense-links__px1280.png": {
+    "lesson": "storage-engines",
+    "step": 6,
+    "entities": 16,
+    "links": 12,
+    "types": [
+      "block",
+      "queue",
+      "zone"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "08-special-ring__px390.png": {
+    "lesson": "consistent-hashing",
+    "step": 1,
+    "entities": 5,
+    "links": 0,
+    "types": [
+      "block",
+      "ring"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "08-special-ring__px1280.png": {
+    "lesson": "consistent-hashing",
+    "step": 1,
+    "entities": 5,
+    "links": 0,
+    "types": [
+      "block",
+      "ring"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "08-special-ghost__px390.png": {
+    "lesson": "vertical-horizontal",
+    "step": 3,
+    "entities": 3,
+    "links": 1,
+    "types": [
+      "block",
+      "crowd",
+      "ghost"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "08-special-ghost__px1280.png": {
+    "lesson": "vertical-horizontal",
+    "step": 3,
+    "entities": 3,
+    "links": 1,
+    "types": [
+      "block",
+      "crowd",
+      "ghost"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "08-special-panel__px390.png": {
+    "lesson": "guarantees-tradeoffs",
+    "step": 3,
+    "entities": 1,
+    "links": 0,
+    "types": [
+      "panel"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "08-special-panel__px1280.png": {
+    "lesson": "guarantees-tradeoffs",
+    "step": 3,
+    "entities": 1,
+    "links": 0,
+    "types": [
+      "panel"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "09-result-pass__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 2,
+    "view": "result",
+    "svg": false
+  },
+  "09-result-pass__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 2,
+    "view": "result",
+    "svg": false
+  },
+  "09-result-fail__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 2,
+    "view": "result",
+    "svg": false
+  },
+  "09-result-fail__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 2,
+    "view": "result",
+    "svg": false
+  },
+  "10-exam-question__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "quiz",
+    "svg": false
+  },
+  "10-exam-question__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "quiz",
+    "svg": false
+  },
+  "11-review-question__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "quiz",
+    "svg": false
+  },
+  "11-review-question__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "quiz",
+    "svg": false
+  },
+  "12-theme-dark__px390.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "12-theme-dark__px1280.png": {
+    "lesson": null,
+    "step": null,
+    "entities": 0,
+    "links": 0,
+    "types": [],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "home",
+    "svg": false
+  },
+  "13-breakpoint-diagram__px320.png": {
+    "lesson": "request-lifecycle",
+    "step": 8,
+    "entities": 4,
+    "links": 3,
+    "types": [
+      "block",
+      "db",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "13-breakpoint-diagram__px390.png": {
+    "lesson": "request-lifecycle",
+    "step": 8,
+    "entities": 4,
+    "links": 3,
+    "types": [
+      "block",
+      "db",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "13-breakpoint-diagram__px719.png": {
+    "lesson": "request-lifecycle",
+    "step": 8,
+    "entities": 4,
+    "links": 3,
+    "types": [
+      "block",
+      "db",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "13-breakpoint-diagram__px720.png": {
+    "lesson": "request-lifecycle",
+    "step": 8,
+    "entities": 4,
+    "links": 3,
+    "types": [
+      "block",
+      "db",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  },
+  "13-breakpoint-diagram__px1280.png": {
+    "lesson": "request-lifecycle",
+    "step": 8,
+    "entities": 4,
+    "links": 3,
+    "types": [
+      "block",
+      "db",
+      "device"
+    ],
+    "quiz": false,
+    "quizAnswered": 0,
+    "view": "lesson",
+    "svg": true
+  }
+}

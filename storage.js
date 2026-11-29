@@ -1,0 +1,140 @@
+/* Persistence for Boxes & Arrows. Pure helpers are exported for node:test;
+   the browser passes localStorage explicitly from app.js (and can fall back to
+   the global when called without an argument). All keys, the exams backfill and
+   the __exam__ qk conventions are owned by the caller, never rewritten here. */
+export const STORAGE_KEY = "boxes-and-arrows-v3";
+export const THEME_KEY = "boxes-and-arrows-theme";
+export const BACKUP_KEY = "boxes-and-arrows-v3.backup";
+export const STATE_VERSION = 3;
+const THEMES = ["auto", "light", "dark"];
+
+function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+function num(v, fallback) { return typeof v === "number" && isFinite(v) ? v : fallback; }
+function str(v, fallback) { return typeof v === "string" ? v : fallback; }
+
+export function freshState() {
+  return { v: STATE_VERSION, done: {}, last: null, xp: 0, hearts: 5,
+    streak: 0, lastDay: null, quiz: {}, exams: {} };
+}
+
+/* Copy only well-shaped entries. A corrupted answer object would otherwise be
+   truthy in quizHTML() but have no usable picked index, crashing a render. */
+function cleanMap(v) {
+  if (!isObj(v)) return {};
+  const out = {};
+  Object.keys(v).forEach((k) => {
+    const e = v[k];
+    if (!isObj(e) && typeof e !== "boolean") return;
+    if (isObj(e) && !("picked" in e) && !("ok" in e) && !("passed" in e)) return;
+    out[k] = e;
+  });
+  return out;
+}
+
+function cleanAnswers(v) {
+  const out = {};
+  Object.keys(cleanMap(v)).forEach((k) => {
+    const e = v[k];
+    if (typeof e === "boolean") { out[k] = { picked: -1, ok: !!e }; return; }
+    const picked = num(e.picked, -1);
+    if (picked < 0 || !isObj(e) || !("ok" in e)) return;
+    out[k] = { picked: Math.floor(picked), ok: !!e.ok };
+  });
+  return out;
+}
+
+/* Conservative validation: known fields are repaired independently, unknown
+   fields are dropped rather than trusted. A future version is never silently
+   downgraded — loadState() keeps the raw string in the backup for recovery. */
+export function normalizeState(raw, units) {
+  const o = freshState();
+  if (!isObj(raw) || (raw.v !== undefined && raw.v !== STATE_VERSION)) return o;
+  o.done = cleanMap(raw.done);
+  o.quiz = cleanAnswers(raw.quiz);
+  o.exams = cleanMap(raw.exams);
+  o.last = str(raw.last, null);
+  o.lastDay = str(raw.lastDay, null);
+  o.xp = num(raw.xp, 0);
+  o.hearts = Math.max(0, Math.min(5, num(raw.hearts, 5)));
+  o.streak = Math.max(0, num(raw.streak, 0));
+  if (Array.isArray(units)) backfillExams(o, units);
+  return o;
+}
+
+/* A unit whose lessons are all complete counts as exam-passed. Never override
+   a recorded attempt (pass or fail). */
+export function backfillExams(state, units) {
+  if (!state.exams) state.exams = {};
+  (units || []).forEach((u) => {
+    if (!state.exams[u.id] && u.lessons.every((l) => !!state.done && !!state.done[l.id]))
+      state.exams[u.id] = { passed: true, migrated: true };
+  });
+  return state;
+}
+
+export function getStorage(arg) {
+  if (arg) return arg;
+  return (typeof localStorage !== "undefined") ? localStorage : null;
+}
+
+/* The backup is committed before parsing or validation: the current boot path
+   saves immediately, so an unreadable value would be lost without this. */
+export function loadState(storage, units) {
+  const s = getStorage(storage);
+  let raw = null;
+  try { raw = s && s.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
+  if (raw) {
+    try { if (s) s.setItem(BACKUP_KEY, raw); } catch (e) { /* best effort */ }
+  }
+  let parsed = null;
+  try { if (raw) parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  return normalizeState(parsed, units);
+}
+
+export function saveState(storage, state) {
+  const s = getStorage(storage);
+  try { if (s) s.setItem(STORAGE_KEY, JSON.stringify({ ...state, v: STATE_VERSION })); }
+  catch (e) { /* quota / private mode: the in-memory state still works */ }
+}
+
+export function loadTheme(storage) {
+  const s = getStorage(storage);
+  let t = "auto";
+  try { t = (s && s.getItem(THEME_KEY)) || "auto"; } catch (e) { /* ignore */ }
+  return THEMES.indexOf(t) >= 0 ? t : "auto";
+}
+export function saveTheme(storage, theme) {
+  const s = getStorage(storage);
+  const t = THEMES.indexOf(theme) >= 0 ? theme : "auto";
+  try { if (s) s.setItem(THEME_KEY, t); } catch (e) { /* ignore */ }
+  return t;
+}
+
+/* Export/import are plain localStorage JSON — no backend, accounts, IndexedDB
+   or encryption. Confirmation is the caller's job (window.confirm). */
+export function exportState(storage, units) {
+  const s = getStorage(storage);
+  let raw = null;
+  try { raw = s && s.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  const parsed = loadState(s, units);
+  return JSON.stringify({ app: "boxes-and-arrows", version: STATE_VERSION,
+    exportedAt: new Date().toISOString(), state: parsed,
+    theme: loadTheme(s), raw }, null, 2);
+}
+
+export function importState(storage, text, units) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return { ok: false, error: "Not a valid JSON file." }; }
+  if (!isObj(data) || data.app !== "boxes-and-arrows" || !isObj(data.state) ||
+      (data.version !== undefined && data.version > STATE_VERSION))
+    return { ok: false, error: "This is not a Boxes & Arrows progress export." };
+  const s = getStorage(storage);
+  let previous = null;
+  try { previous = s && s.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  /* Keep the state being replaced recoverable, just like a corrupt boot. */
+  if (previous) { try { if (s) s.setItem(BACKUP_KEY, previous); } catch (e) { /* ignore */ } }
+  const state = normalizeState(data.state, units);
+  saveState(s, state);
+  saveTheme(s, data.theme);
+  return { ok: true, state };
+}
