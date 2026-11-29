@@ -2,9 +2,9 @@
    XP, hearts, exam pass/fail and the review pool all live here. */
 import {UNITS, LESSONS, FLAT, REVIEW_N, S, session, save, byId,
   addXp, loseHeart, gainHeart, bumpStreak} from "../state.js?v=1";
-import {renderStep} from "./render/lesson.js?v=1";
-import {renderHome} from "./render/home.js?v=1";
-import {renderResult} from "./render/result.js?v=1";
+import {renderStep} from "./render/lesson.js?v=4";
+import {renderHome} from "./render/home.js?v=2";
+import {renderResult} from "./render/result.js?v=2";
 import {mascotReact} from "./render/mascot.js?v=1";
 
 export function isLastQuizStep(){
@@ -19,7 +19,7 @@ export function isAnswered(st){
 export function goNext(){
   var L=byId(session.curId);if(!L)return;
   var st=L.steps[session.step];
-  if(!isAnswered(st)){session.notice="Pick an answer to continue.";renderStep();return;}
+  if(!isAnswered(st)){session.notice="Pick an answer to continue.";session.focusIntent="notice";renderStep();return;}
   if(session.step+1<L.steps.length){session.step++;session.notice="";renderStep();}
   else finishLesson();
 }
@@ -27,7 +27,7 @@ export function goPrev(){if(session.step>0){session.step--;session.notice="";ren
 export function finishLesson(){
   if(session.curId==="__review__"){renderReviewDone();return;}
   if(session.curId.indexOf("__exam__")===0){finishExam();return;}
-  var L=byId(session.curId);if(!L){renderHome();return;}
+  var L=byId(session.curId);if(!L){session.focusIntent="resume";renderHome();return;}
   var qs=L.steps.filter(function(s){return s.quiz;});
   var correct=0;
   qs.forEach(function(s){var a=S.quiz[s.qk];if(a&&a.ok)correct++;});
@@ -37,12 +37,12 @@ export function finishLesson(){
   if(qs.length>=2){
     renderResult({mode:"lesson",ui:session.curUi,lessonId:session.curId,title:L.title,correct:correct,total:qs.length,
       missed:missedList(L,function(s){return S.quiz[s.qk];})});
-  }else renderHome();
+  }else {session.focusIntent="resume";renderHome();}
 }
 export function finishExam(){
   var uid=session.curId.slice("__exam__".length);
   var ui=-1;UNITS.forEach(function(u,i){if(u.id===uid)ui=i;});
-  var L=byId(session.curId);if(!L){renderHome();return;}
+  var L=byId(session.curId);if(!L){session.focusIntent="resume";renderHome();return;}
   var qs=L.steps.filter(function(s){return s.quiz;});
   var correct=0;
   qs.forEach(function(s){var a=S.quiz[s.qk];if(a&&a.ok)correct++;});
@@ -76,7 +76,7 @@ export function startReview(){
   });
   for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
   var pick=pool.slice(0,REVIEW_N);
-  if(!pick.length){session.notice="No questions yet — finish a lesson first.";renderHome();return;}
+  if(!pick.length){session.notice="No questions yet — finish a lesson first.";session.focusIntent="notice";renderHome();return;}
   session.reviewState={answers:{},total:pick.length};
   var steps=pick.map(function(p){return {short:"Review",chapter:"quiz",title:"Review",qk:p.st.qk,quiz:p.st.quiz};});
   session.reviewLesson={id:"__review__",title:"Review",summary:"Spaced practice from your lessons.",minutes:5,level:"review",goals:[],steps:steps};
@@ -104,6 +104,7 @@ export function answer(i){
   }
   save();session.notice="";
   var force=ok&&!isReview&&isLastQuizStep();
+  session.focusIntent="feedback";
   renderStep();
   mascotReact(ok,force);
 }

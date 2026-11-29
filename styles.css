@@ -66,6 +66,14 @@ h1,h2,h3,p,ul,ol{margin:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:not-allowed}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Diagram nodes: the global ring would outline the whole group box (label,
+   tags and sub-label). Suppress it inside .diagram and mark focus on the
+   node's rect only; unfocused strokes keep their presentation attributes. */
+.diagram [tabindex="0"]:focus-visible{outline:none}
+.diagram g[tabindex="0"]:focus-visible>rect,
+.diagram rect[tabindex="0"]:focus-visible{stroke:var(--accent)}
+/* Full diagram text for browse mode: 1x1 clipped, no paint, no tab stop. */
+.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .ic{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.125em}
 .ic.fill{fill:currentColor}
 .eyebrow{font:600 11px/1.3 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}

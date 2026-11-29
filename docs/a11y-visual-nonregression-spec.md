@@ -53,12 +53,15 @@ Build one `aria-label` per plot entity as `label + ", " + role phrase + optional
 | `db` | `data store` | `database, data store` |
 | `queue` | `queue`; append `e.n` waiting items when set | `queue, 6 waiting` |
 | `crowd` | use `e.label` verbatim (it already carries the count); append `users group` only if the label says neither "users" nor "people" | `9,600 users` |
-| `zone` | `grouping` (dashed boundary); use `e.label` | `WEB TIER · 10 SERVERS, grouping` |
+| `zone` | `grouping` (dashed boundary); use `e.label`. Its dashed `<rect>` is a tab stop like any other plotted entity | `WEB TIER · 10 SERVERS, grouping` |
 | `panel` | Not in the SVG: panel entities are filtered out of the plot and already render as `.panelcard` HTML with `<h3>` + `<p>` — keep that native semantics, no SVG tab stop | `Where the time went` |
 | `ghost` | `illustrative component, not a deployed part` (visually dashed) | `largest machine you can buy, illustrative component` |
 | `ring` | `hash ring`; add `N node markers` from `e.nodes.length`, and `e.label` (skip the role phrase if the label already contains "hash ring") | `hash ring · 0 → 2³², 4 node markers` |
 
-Append `e.tags[].text` (max 2, matching the visual cap) as `, note: <text>`. Do **not** verbalise
+Append `e.tags[].text` (max 2, matching the visual cap) as `, note: <text>`. Use the ghost role
+phrase **verbatim** — `illustrative component, not a deployed part`; the table's example shortens it
+only for width. Its job is to stop a screen-reader user treating an illustrative node as deployed
+infrastructure. Do **not** verbalise
 `heat`, `cpu`, `dead`, `opacity` or link `style` (`off`/`dashed`/`beat`/`cut`): those are visual
 encodings the current renderer does not expose, and aural/visual divergence is worse than silence.
 If a later PR makes `style` visible, add its wording in that same PR.
@@ -85,18 +88,21 @@ three-layer model:
 1. Root `aria-label` carries the connection count (§1.1).
 2. Each entity's label ends with a **relationship clause**, capped at **3** links that touch it:
    `Connections: exchanges data with DNS (where is shop.example?), arrow to Web Server, +2 more`.
-   Use `heads`: `both` → "exchanges data with"; `end` or absent → "arrow to <target>";
+   Use `heads` **and the current node's perspective**: `both` → "exchanges data with <other>";
+   `end` or absent read from the **source** node → "arrow to <target>"; the same link read on the
+   **target** node → "arrow from <source>" — saying "arrow to <target>" there points the wrong way.
    unlabeled → no parentheses. Skip links whose `from`/`to` key is missing from the scene (7 today).
 3. One visually hidden `<div class="sr-only" id="diagram-detail-...">` inside `.diagram`, referenced
-   by the SVG's `aria-describedby`, with a plain-text list of all entities and all labeled links in
-   reading order. It is not focusable and adds no tab stops; anyone who wants the full graph can
-   read it in browse mode. Define the utility class as a 1×1 clipped absolutely-positioned box
+   by the SVG's `aria-describedby`, with a plain-text list of all entities and all valid links in
+   reading order, labeled or not. It is not focusable and adds no tab stops; anyone who wants the
+   full graph can read it in browse mode. Define the utility class as a 1×1 clipped absolutely-positioned box
    (`position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap`)
    so it changes no rendered pixel and no layout.
 
 Acceptance: a screen-reader pass on `request-lifecycle#1` announces the step, the diagram summary,
 and each of the 2 nodes with its single connection; a pass on `storage-engines#6` never announces
-more than 3 relationships per node but can reach all 12 labeled links in the hidden detail text.
+more than 3 relationships per node but can reach all 12 valid links in the hidden detail text (that
+scene has 12 valid links and **0 labeled** ones — the original "12 labeled links" was a doc error).
 
 ---
 
@@ -105,7 +111,11 @@ more than 3 relationships per node but can reach all 12 labeled links in the hid
 Set focus **after** `innerHTML` is replaced and after `measureTop()` / `window.scrollTo(0,0)`, using
 `focus({preventScroll:true})` so the existing scroll behaviour is unchanged. Add `tabindex="-1"` to
 every programmatic target so this works in all browsers. Do not add focus rings to non-focused
-targets; existing `:focus-visible` handles the visual state.
+targets; existing `:focus-visible` handles the visual state. Programmatic targets **keep** the global
+`:focus-visible` ring when the browser applies it on a keyboard-initiated transition — do not
+suppress it there. The `outline:none` exception is scoped to diagram nodes only, where the child
+`<rect>` stroke is the indicator. Normalize `document.activeElement` before §4 pixel captures so a
+legitimate focus ring is not misread as a visual regression.
 
 | Transition | Focus target | Announcement |
 |---|---|---|

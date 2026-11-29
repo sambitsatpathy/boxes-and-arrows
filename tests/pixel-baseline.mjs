@@ -19,6 +19,9 @@ const MODE = process.argv[2] || "compare";
 const WIDTHS = { px320: 320, px390: 390, px719: 719, px720: 720, px1280: 1280 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hash = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+/* PNG IHDR: width/height at bytes 16/20. A dimension change means the page
+   height drifted between captures — a harness flake, not a slice regression. */
+const pngSize = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) });
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
@@ -27,8 +30,16 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 /* Discover ids from the served build; nothing is hard-coded to course content. */
 const probeCtx = await browser.createBrowserContext();
 const probe = await probeCtx.newPage();
+const probeFails = [];
+probe.on("requestfailed", (r) => {
+  if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) return;
+  const f = r.failure();
+  probeFails.push(r.url() + " :: " + ((f && f.errorText) || "unknown"));
+});
 await probe.goto(URL_BASE + "?probe=" + stamp(), { waitUntil: "domcontentloaded" });
-await probe.waitForSelector("#app .hero", { timeout: 15000 });
+if (probeFails.length) throw new Error("probe failed requests: " + probeFails.join(" | "));
+try { await probe.waitForSelector("#app .hero", { timeout: 15000 }); }
+catch (e) { throw new Error("probe boot timeout; failed requests: " + (probeFails.join(" | ") || "none")); }
 const meta = await probe.evaluate(() => ({
   units: (window.COURSE_UNITS || []).map((u) => u.id),
   lessons: Object.keys(window.COURSE_LESSONS || {}),
@@ -145,7 +156,15 @@ async function captureCase(c, width) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   const errors = [];
+  const netFails = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("requestfailed", (r) => {
+    const u = r.url();
+    /* Font requests are aborted on purpose for deterministic capture (PIXELS.md). */
+    if (/fonts\.(googleapis|gstatic)\.com/.test(u)) return;
+    const f = r.failure();
+    netFails.push(u + " :: " + ((f && f.errorText) || "unknown"));
+  });
   page.on("console", (m) => {
     const t = m.text();
     if (m.type() === "error" && !t.startsWith("Failed to load resource"))
@@ -168,7 +187,10 @@ async function captureCase(c, width) {
     localStorage.setItem("boxes-and-arrows-theme", "light");
   }, state);
   await page.goto(URL_BASE + "?t=" + stamp(), { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#app .hero", { timeout: 15000 });
+  if (netFails.length) throw new Error("failed requests: " + netFails.join(" | "));
+  try { await page.waitForSelector("#app .hero", { timeout: 15000 }); }
+  catch (e) { throw new Error("boot timeout; failed requests: " + (netFails.join(" | ") || "none")); }
+  if (netFails.length) throw new Error("failed requests: " + netFails.join(" | "));
   await page.waitForFunction(() => !document.getElementById("splash"), { timeout: 15000 });
   await page.evaluate(() => document.fonts.ready);
   await c.prep(page);
@@ -197,6 +219,9 @@ async function captureCase(c, width) {
     document.querySelectorAll(".mascot-dock, canvas.confetti")
       .forEach((el) => el.style.setProperty("visibility", "hidden", "important"));
     window.scrollTo(0, 0);
+    /* §2 now leaves real focus on h1.ltitle/.q-q after a transition. Blur before
+       capture so a legitimate focus ring is never read as a pixel regression. */
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   });
   await sleep(300);
   const png = await page.screenshot({ fullPage: true });
@@ -232,9 +257,16 @@ for (const c of CASES) {
         } else {
           const want = manifest[key];
           if (!want) { console.log(`FAIL ${key}: no baseline`); failures++; }
-          else if (hash(png) !== want) { console.log(`FAIL ${key}: pixel diff`); failures++; }
-          else if (JSON.stringify(facts) !== JSON.stringify(assertions[key])) {
-            console.log(`FAIL ${key}: DOM assertion drift`); failures++;
+          else {
+            const base = pngSize(fs.readFileSync(path.join(OUT, key)));
+            const now = pngSize(png);
+            if (base.w !== now.w || base.h !== now.h) {
+              console.log(`FLAKE ${key}: page size ${base.w}x${base.h} -> ${now.w}x${now.h}; re-capture before judging the slice`);
+              failures++;
+            } else if (hash(png) !== want) { console.log(`FAIL ${key}: pixel diff`); failures++; }
+            else if (JSON.stringify(facts) !== JSON.stringify(assertions[key])) {
+              console.log(`FAIL ${key}: DOM assertion drift`); failures++;
+            }
           }
         }
         done = true;

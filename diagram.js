@@ -25,6 +25,84 @@ export function labelOf(e){
   if(!l&&e.title)l=String(e.title);
   return l;
 }
+
+/* Accessible name for one plotted entity (spec §1.2). Visual-only encodings
+   (heat, cpu, dead, opacity, link style) are deliberately not spoken. */
+export function entityAccessibleName(e,L){
+  var name=labelOf(e),phrase="";
+  if(e.type==="device"){
+    phrase="client device";
+    if(e.form)phrase+=", "+String(e.form);
+  }else if(e.type==="block"){
+    phrase="service";
+    if(e.sub)phrase+=", "+String(e.sub);
+  }else if(e.type==="db"){
+    phrase="data store";
+  }else if(e.type==="queue"){
+    phrase="queue";
+    if(e.n!==undefined&&e.n!==null)phrase+=", "+String(e.n)+" waiting";
+  }else if(e.type==="crowd"){
+    if(!/\b(users|people)\b/i.test(name))phrase="users group";
+  }else if(e.type==="zone"){
+    phrase="grouping";
+  }else if(e.type==="ghost"){
+    phrase="illustrative component, not a deployed part";
+  }else if(e.type==="ring"){
+    if(!/hash ring/i.test(name))phrase="hash ring";
+    phrase+=(phrase?", ":"")+(Array.isArray(e.nodes)?e.nodes.length:0)+" node markers";
+  }
+  var out=name;
+  if(phrase)out=out?out+", "+phrase:phrase;
+  if(Array.isArray(e.tags))e.tags.slice(0,2).forEach(function(t){
+    if(t&&t.text)out+=(out?", ":"")+"note: "+String(t.text);
+  });
+  if(L)out+=relationshipClause(e,L);
+  return out;
+}
+
+/* Up to three relationships per node, so a 12-link scene stays usable as a
+   line-by-line read. Incoming single-headed links are "arrow from" — saying
+   "arrow to" on the target node would point the wrong way. Dangling links are
+   skipped here just as they are in the renderer. */
+function relationshipClause(e,L){
+  var k=e.k,touched=[];
+  L.links.forEach(function(l){
+    if(!L.byK[l.from]||!L.byK[l.to])return;
+    if(l.from!==k&&l.to!==k)return;
+    var inbound=l.from!==k,other=inbound?l.from:l.to;
+    var verb=l.heads==="both"?"exchanges data with ":(inbound?"arrow from ":"arrow to ");
+    var target=labelOf(L.byK[other])||"unnamed part";
+    if(l.label)target+=" ("+String(l.label)+")";
+    touched.push(verb+target);
+  });
+  if(!touched.length)return"";
+  var shown=touched.slice(0,3),more=touched.length-shown.length;
+  if(more)shown.push("+"+more+" more");
+  return", Connections: "+shown.join(", ");
+}
+
+function diagramDetail(L,id){
+  var ents=L.plot.map(function(e){return entityAccessibleName(e);});
+  var links=L.links.filter(function(l){return !!L.byK[l.from]&&!!L.byK[l.to];}).map(function(l){
+    var verb=l.heads==="both"?"exchanges data with":"arrow to";
+    var from=labelOf(L.byK[l.from])||"unnamed part",to=labelOf(L.byK[l.to])||"unnamed part";
+    var line=from+" "+verb+" "+to;
+    if(l.label)line+=" ("+String(l.label)+")";
+    return line;
+  });
+  return'<div class="sr-only" id="'+esc(id)+'">Diagram details. Entities: '+
+    esc(ents.join("; "))+'. Links: '+esc(links.join("; "))+'.</div>';
+}
+
+function diagramRootLabel(L,opts){
+  var n=L.plot.length;
+  var links=L.links.filter(function(l){return !!L.byK[l.from]&&!!L.byK[l.to];}).length;
+  var step=Number(opts.step),total=Number(opts.total);
+  var lead="Diagram";
+  if(isFinite(step)&&isFinite(total)&&step>=0&&total>0)
+    lead+=' for step '+(step+1)+' of '+total+', "'+String(opts.title||"")+'"';
+  return lead+': '+n+' part'+(n===1?"":"s")+', '+links+' connection'+(links===1?"":"s")+'.';
+}
 export function entCenter(e){
   if(typeof e.x==="number"&&typeof e.y==="number")return[e.x,e.y];
   if(typeof e.x0==="number"&&typeof e.x1==="number")return[(e.x0+e.x1)/2,(e.y0+e.y1)/2];
@@ -154,7 +232,9 @@ export function diagramSVG(scene,opts){
   var L=diagramLayout(scene);
   if(!L.ents.length||!L.plot.length)return"";
   var W=L.W,H=L.H,X=L.X,Y=L.Y,boxW=L.boxW,boxH=L.boxH;
-  var h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Boxes and arrows diagram">';
+  var detailId="diagram-detail-"+(isFinite(Number(opts.step))?Number(opts.step)+1:"0");
+  var h='<svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(diagramRootLabel(L,opts))+
+    '" aria-describedby="'+esc(detailId)+'">';
   h+='<defs>'+
     '<marker id="ah" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto" markerUnits="strokeWidth"><path d="M0 0L7.5 3.2L0 6.4z" fill="var(--muted)"/></marker>'+
     '<marker id="ahs" markerWidth="9" markerHeight="9" refX="1" refY="3.2" orient="auto" markerUnits="strokeWidth"><path d="M8 0L0.5 3.2L8 6.4z" fill="var(--muted)"/></marker>'+
@@ -164,7 +244,7 @@ export function diagramSVG(scene,opts){
   L.ents.forEach(function(e){
     if(e.type!=="zone")return;
     var x=X(e.x0),y=Y(e.y0),w=(X(e.x1)-X(e.x0)),hh=(Y(e.y1)-Y(e.y0));
-    h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="12" fill="none" stroke="var(--line-strong)" stroke-width="1.6" stroke-dasharray="6 5"/>';
+    h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="12" fill="none" stroke="var(--line-strong)" stroke-width="1.6" stroke-dasharray="6 5" tabindex="0" role="img" aria-label="'+esc(entityAccessibleName(e,L))+'"/>';
     if(e.label)h+='<text x="'+(x+8)+'" y="'+(y+15)+'" font-size="9.5" font-family="var(--font-mono)" letter-spacing=".06em" fill="var(--muted)">'+esc(e.label)+'</text>';
   });
 
@@ -218,7 +298,7 @@ export function diagramSVG(scene,opts){
     if(isCrowd){w=Math.max(boxW,110);}
     var lines2=splitLabel(label,Math.max(8,Math.floor(w/8)));
     var lh=12,startY=y-((lines2.length-1)*lh)/2+4;
-    h+='<g>'+
+    h+='<g tabindex="0" role="img" aria-label="'+esc(entityAccessibleName(e,L))+'">'+
       '<rect x="'+(x-w/2)+'" y="'+(y-hh/2)+'" width="'+w+'" height="'+hh+'" rx="10" fill="'+p.f+'" stroke="'+p.s+'" stroke-width="2"'+(e.type==="ghost"||isCrowd?' stroke-dasharray="5 4"':"")+'/>'+
       '<text text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="11" fill="'+p.t+'">'+
         lines2.map(function(ln,i){return'<tspan x="'+x+'" y="'+(startY+i*lh)+'">'+esc(ln)+'</tspan>';}).join("")+
@@ -232,5 +312,6 @@ export function diagramSVG(scene,opts){
     }
   });
   h+='</svg>';
+  h+=diagramDetail(L,detailId);
   return h;
 }

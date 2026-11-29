@@ -1,8 +1,8 @@
 /* Central event routing: one delegated click handler on #app, keyboard shortcuts
    and the resize-driven sticky-header measurement. No inline handlers (CSP). */
 import {session, byId} from "../state.js?v=1";
-import {isAnswered, answer, goNext, goPrev} from "../quiz.js?v=1";
-import {measureTop} from "./render/chrome.js?v=1";
+import {isAnswered, answer, goNext, goPrev} from "../quiz.js?v=2";
+import {measureTop} from "./render/chrome.js?v=2";
 
 export function bindEvents(app, actions) {
   app.addEventListener("click", function(e) {
@@ -27,6 +27,11 @@ export function bindEvents(app, actions) {
       if (e.key === "E") actions.exportProgress(); else actions.importProgress();
       return;
     }
+    /* Escape means "leave the activity" in every view but home. */
+    if (e.key === "Escape") {
+      if (session.view !== "home") { e.preventDefault(); session.notice = ""; actions.home(); }
+      return;
+    }
     if (session.view !== "lesson") return;
     var L = byId(session.curId); if (!L) return;
     var st = L.steps[session.step];
@@ -34,9 +39,10 @@ export function bindEvents(app, actions) {
       if (st && st.quiz && !isAnswered(st)) { var i = +e.key - 1; if (st.quiz.choices[i]) answer(i); }
       return;
     }
+    /* Held arrows must not skip several steps; Escape and digits are untouched. */
+    if (e.repeat && (e.key === "ArrowRight" || e.key === "ArrowLeft")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); goNext(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); goPrev(); }
-    else if (e.key === "Escape") { session.notice = ""; actions.home(); }
   });
   window.addEventListener("resize", measureTop);
 }

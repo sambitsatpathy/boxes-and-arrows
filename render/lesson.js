@@ -1,26 +1,26 @@
 /* Lesson/exam setup and step rendering. All view strings stay byte-for-byte
    compatible with the pre-split app; state lives in state.js session. */
 import {UNITS, S, session, save, byId, unitOf, unitUnlocked, examPool, hearts} from "../state.js?v=1";
-import {esc, ic, topBar, noticeBar, measureTop, chLabel, chIcon} from "./chrome.js?v=1";
+import {esc, ic, topBar, noticeBar, measureTop, chLabel, chIcon, focusAfterRender} from "./chrome.js?v=2";
 import {mascotHide} from "./mascot.js?v=1";
-import {renderHome} from "./home.js?v=1";
-import {quizHTML} from "./quiz-view.js?v=1";
-import {diagramSVG} from "../diagram.js?v=1";
-import {startReview} from "../quiz.js?v=1";
+import {renderHome} from "./home.js?v=2";
+import {quizHTML} from "./quiz-view.js?v=2";
+import {diagramSVG} from "../diagram.js?v=4";
+import {startReview} from "../quiz.js?v=2";
 
 /* ---------- lesson ---------- */
 export function startLesson(id,ui){
-  if(hearts()<=0){session.notice="Out of hearts — answer review questions to refill.";startReview();return;}
+  if(hearts()<=0){session.notice="Out of hearts — answer review questions to refill.";session.focusIntent="notice";startReview();return;}
   var L=byId(id);if(!L)return;
-  if(ui!==undefined&&!unitUnlocked(ui)){session.notice="Pass the previous section exam to unlock this section.";renderHome();return;}
+  if(ui!==undefined&&!unitUnlocked(ui)){session.notice="Pass the previous section exam to unlock this section.";session.focusIntent="notice";renderHome();return;}
   session.curId=id;session.curUi=(ui===undefined?0:ui);session.step=0;session.view="lesson";session.notice="";
   S.last=id;save();
   renderStep();
 }
 export function startExam(ui){
-  if(ui===undefined||!unitUnlocked(ui)){session.notice="Pass the previous section exam to unlock this section.";renderHome();return;}
+  if(ui===undefined||!unitUnlocked(ui)){session.notice="Pass the previous section exam to unlock this section.";session.focusIntent="notice";renderHome();return;}
   var pick=examPool(ui);
-  if(!pick.length){session.notice="No questions for this section yet.";renderHome();return;}
+  if(!pick.length){session.notice="No questions for this section yet.";session.focusIntent="notice";renderHome();return;}
   var uid=UNITS[ui].id;
   /* A retake must be a fresh attempt: answer() early-returns on an answered qk, so
      drop this unit's previous exam answers or the old picks would replay. */
@@ -69,7 +69,7 @@ export function renderStep(){
     }
     if(st.scene&&st.scene.entities&&st.scene.entities.length){
       var plot=st.scene.entities.filter(function(e){return e.type!=="panel";});
-      if(plot.length)h+='<div class="diagram"><div class="dg-hd"><span class="ch">Diagram</span></div>'+diagramSVG(st.scene)+'<div class="dg-cap">Boxes are parts. Arrows are requests or data.</div></div>';
+      if(plot.length)h+='<div class="diagram"><div class="dg-hd"><span class="ch">Diagram</span></div>'+diagramSVG(st.scene,{step:session.step,total:n,title:st.title})+'<div class="dg-cap">Boxes are parts. Arrows are requests or data.</div></div>';
     }
     if(st.scene&&st.scene.entities){
       var panels=st.scene.entities.filter(function(e){return e.type==="panel";});
@@ -94,4 +94,5 @@ export function renderStep(){
   app.innerHTML=h;
   measureTop();
   window.scrollTo(0,0);
+  focusAfterRender(st&&st.quiz?"quiz":"title");
 }

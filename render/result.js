@@ -1,6 +1,6 @@
 /* Result card, pass/fail copy and CSP-safe confetti. */
 import {session} from "../state.js?v=1";
-import {esc, ic, topBar, noticeBar, measureTop} from "./chrome.js?v=1";
+import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js?v=2";
 import {resultMascot, mascotHide} from "./mascot.js?v=1";
 
 function passLine(o){
@@ -83,6 +83,7 @@ export function renderResult(o){
   app.innerHTML=h;
   measureTop();
   window.scrollTo(0,0);
+  focusAfterRender("result");
   if(passed)confettiBurst(document.getElementById("resultcard"),[cssVar("--u"+((o.ui||0)+1)),cssVar("--gold")]);
 }
 

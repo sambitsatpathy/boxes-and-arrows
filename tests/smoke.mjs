@@ -18,6 +18,7 @@ const MODE = process.argv[2] || "compare";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const netFails = [];
 
 async function launch() {
   const browser = await puppeteer.launch({
@@ -26,6 +27,11 @@ async function launch() {
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
   const page = await browser.newPage();
+  page.on("requestfailed", (r) => {
+    if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) return;
+    const f = r.failure();
+    netFails.push(r.url() + " :: " + ((f && f.errorText) || "unknown"));
+  });
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   /* Deterministic picks: exam/review shuffles and the mascot roll use Math.random. */
@@ -40,8 +46,11 @@ async function launch() {
 }
 
 async function boot(page) {
+  netFails.length = 0;
   await page.goto(URL_BASE + "?t=" + stamp(), { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#app .hero", { timeout: 10000 });
+  if (netFails.length) throw new Error("failed requests: " + netFails.join(" | "));
+  try { await page.waitForSelector("#app .hero", { timeout: 10000 }); }
+  catch (e) { throw new Error("boot timeout; failed requests: " + (netFails.join(" | ") || "none")); }
 }
 
 /* Build a state that unlocks every unit without marking any lesson done. */

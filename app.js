@@ -7,11 +7,11 @@
    QUIZ_BANK), loaded as classic globals before this module entry.
    ============================================================ */
 import {loadTheme, saveTheme, exportState, importState} from "./storage.js?v=1";
-import {bindEvents} from "./interactions.js?v=1";
-import {renderResult} from "./render/result.js?v=1";
-import {goNext, goPrev, startReview, answer} from "./quiz.js?v=1";
-import {startLesson, startExam, renderStep} from "./render/lesson.js?v=1";
-import {renderHome, pulseResumeRow} from "./render/home.js?v=1";
+import {bindEvents} from "./interactions.js?v=3";
+import {renderResult} from "./render/result.js?v=2";
+import {goNext, goPrev, startReview, answer} from "./quiz.js?v=2";
+import {startLesson, startExam, renderStep} from "./render/lesson.js?v=4";
+import {renderHome, pulseResumeRow} from "./render/home.js?v=2";
 import {MASCOT_SVG} from "./render/mascot.js?v=1";
 import {UNITS, session, nextLesson} from "./state.js?v=1";
 
@@ -71,7 +71,7 @@ function importProgress(){
     f.text().then(function(text){
       if(!window.confirm("Replace all current lessons, quiz answers and exam results with this export? The old state is kept in a backup key."))return;
       var r=importState(null,text,UNITS);
-      if(!r.ok){session.notice=r.error;renderHome();return;}
+      if(!r.ok){session.notice=r.error;session.focusIntent="notice";renderHome();return;}
       location.reload();
     });
   });
@@ -101,14 +101,15 @@ function toggleTheme(){
   var next=(cur==="dark")?"light":"dark";
   session.theme=next;applyTheme(next);
   saveTheme(null,next);
+  session.focusIntent="theme";
   rerender();
 }
 
 /* ---------- wire the view to its events ---------- */
 bindEvents(app, {
   theme: toggleTheme,
-  dismiss: function(){session.notice="";rerender();},
-  home: function(){session.notice="";renderHome({resume:true});},
+  dismiss: function(){session.notice="";session.focusIntent="main";rerender();},
+  home: function(){session.notice="";session.focusIntent="resume";renderHome({resume:true});},
   continue: function(){var n=nextLesson();if(n)startLesson(n.id,n.ui);},
   review: function(){session.notice="";startReview();},
   open: function(id,ui){startLesson(id,ui);},

@@ -1,6 +1,6 @@
 /* Render a quick-check question, including feedback for an answered one. */
 import {S, session} from "../state.js?v=1";
-import {esc} from "./chrome.js?v=1";
+import {esc} from "./chrome.js?v=2";
 
 /* ---------- quiz rendering ---------- */
 export function quizHTML(st){
@@ -24,7 +24,7 @@ export function quizHTML(st){
   if(ans){
     var good=!!q.choices[chosen].ok;
     var why=good?(q.choices[chosen].why||""):(correct?correct.why||"":"");
-    h+='<div class="q-fb '+(good?"good":"bad")+'">'+
+    h+='<div class="q-fb '+(good?"good":"bad")+'" role="status" aria-live="polite">'+
       '<div class="q-fb-h">'+(good?'Correct! +10 XP':"Not quite — the answer is: "+esc(correct?correct.t:""))+'</div>'+
       (why?'<p>'+esc(why)+'</p>':"")+'</div>';
   }else{
