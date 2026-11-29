@@ -55,8 +55,11 @@ rejected: unsupported, fragile, and a permanent maintenance cost.
 ## Consequences
 
 - Accepted: any inline script can execute in production. Keep the invariant that **no
-  inline `<script>` is authored in repo source** — a CSP check in the harness should fail if
-  one appears outside `index.html`'s existing external-script list.
+  inline `<script>` is authored in served app sources** (`index.html`, `app/`,
+  `components/`, `next.config`). The CSP check added in Phase 3 scans **source, not built
+  output** (Next emits `self.__next_f.push(...)` inline by design) and explicitly exempts
+  `mascot-concepts.html`, a standalone ideation page with an inline script at line 333 that
+  is never served by the app.
 - Phase 3's original gate ("Next runtime scripts under `script-src 'self'` without
   `'unsafe-inline'`") is **superseded**: verify prod headers from `vercel.json` and dev
   headers from `next.config`, assert `'unsafe-eval'` and websocket sources are dev-only,
