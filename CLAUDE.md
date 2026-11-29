@@ -8,8 +8,9 @@ Boxes & Arrows is a static, no-backend, no-build course app for learning system 
 Everything runs in the browser: a home "course map" of units, and a step-by-step lesson
 walker where each step is a short walkthrough with a boxes-and-arrows SVG diagram. Units are
 gated by a **section exam** (pass at 70%) that unlocks the next unit. Progress is stored in
-`localStorage`. There is no server, no AI service, no bundler and no test suite. 56 lessons
-across 13 units.
+`localStorage`. There is no server, no AI service and no bundler. There **is** a regression
+suite (see Commands). Current content: **18 units / 71 lessons / 885 steps**, with 90 quiz
+steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
 
 ## Commands
 
@@ -20,45 +21,74 @@ npx serve .
 # or: python3 -m http.server 8080
 ```
 
-The app can also be opened directly with `open index.html`. Deploy on Vercel: framework
-preset "Other", no build command, output directory `.`. Any static host works.
+The app can also be opened directly with `open index.html` (with a documented `file://` drop).
+Deploy on Vercel: framework preset "Other", no build command, output directory `.`. Any static
+host works.
 
-Syntax-check the scripts (no tests exist):
+Syntax-check all scripts (course files + module files):
 
 ```sh
-node --check app.js && node --check course.js && node --check course-judgement.js && node --check course-enhance.js && node --check course-unit13.js && node --check course-quizzes.js
+for f in *.js render/*.js; do node --check "$f"; done
 ```
 
-There is no lint or build step. Changes appear on a browser refresh. Asset URLs in
-`index.html` carry cache-busting query strings (`?v=...`); bump them when editing a file so
-cached copies are invalidated. Re-read these files before editing if another session has
-touched the repo — the cache-buster counter is shared.
+Regression gates:
+
+```sh
+npm test                              # node --import ./tests/register.mjs --test tests/*.test.mjs — 13 tests
+npm run smoke                         # 4 structural HTML fixtures (quiz step, diagram step, result card)
+node tests/pixel-baseline.mjs compare  # 40 exact pixel baselines, captured from clean 806caf9
+```
+
+There is no lint or build step. Changes appear on a browser refresh. Asset URLs in `index.html`
+carry cache-busting query strings (`?v=...`); bump them when editing a file so cached copies are
+invalidated. Re-read these files before editing if another session has touched the repo — the
+cache-buster counter is shared. Keep this file in sync with any structural change; it is the
+primary context future agents get.
 
 ## Architecture
 
 **Files and ownership**
 
-- `index.html` — page shell, SVG icon symbols, cache-busted `<script>`/`<link>` tags, noscript fallback.
-- `styles.css` — all styling (mobile-first, light/dark). Unit accents are CSS vars `--u1` … `--u13`,
+- `index.html` — page shell, SVG icon symbols, cache-busted `<script>`/`<link>` tags, noscript
+  fallback, and the `#splash` overlay (outside `#app`).
+- `styles.css` — all styling (mobile-first, light/dark). Unit accents are CSS vars `--u1` … `--u18`,
   defined in the light `:root`, the `prefers-color-scheme:dark` block, and the
   `:root[data-theme="dark"]` block — update all three when adding a unit.
 - `course.js` — core course data as plain globals: `COURSE_UNITS` (9 units) and
   `COURSE_LESSONS` (40 lessons). Extracted from the designed-to-scale bundle; prefer
   re-extraction over hand-editing.
-- `course-judgement.js` — unit 10 (Design Judgement, 3 lessons). Pushes onto the same globals.
-- `course-enhance.js` — units 11–12 (Networking & the Edge; Patterns & Data Modelling, 10 lessons).
-  Pushes onto the same globals.
-- `course-unit13.js` — unit 13 (Build the Giants: Messaging, 3 lessons / 41 steps). Pushes
-  onto the same globals. Each lesson credits its ByteByteGo guide URLs in a `.src` body line.
-- `course-quizzes.js` — the quiz bank as a plain global: `QUIZ_BANK`. Feeds the inline
-  "Quick check" steps, the section exams (`examPool`) and Review mode.
-- `app.js` — the entire application in one IIFE. Reads `COURSE_UNITS` / `COURSE_LESSONS` / `QUIZ_BANK`.
+- `course-judgement.js` — unit 10 (Design Judgement, 3 lessons), `course-enhance.js` — units 11–12,
+  `course-unit13.js` — unit 13 (Build the Giants: Messaging), through `course-unit18.js` (Search &
+  Maps). Each pushes onto the same globals; each lesson credits its ByteByteGo guide URLs in a
+  `.src` body line.
+- `course-quizzes.js` — the quiz bank as a plain global: `QUIZ_BANK`, exposed before `app.js`.
+  Feeds the inline "Quick check" steps, the section exams (`examPool`) and Review mode.
+- `file-notice.js` — small notice for the `file://` drop.
+- `app.js` — **module bootstrap/orchestration entry only** (`type="module"`). Wires storage,
+  state, events and renderers; no longer contains the whole app.
+- `storage.js` — versioned validation, backup-before-save, export/import, theme persistence.
+- `state.js` — `UNITS` / `session` / `nextLesson` and derived progress state.
+- `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,
+  authored `pts` and `style` (`off` / `dashed` / `beat` / `cut`), and loud skipping of dangling refs.
+- `quiz.js` — quiz step logic: `goNext`, `goPrev`, `startReview`, `answer`.
+- `interactions.js` — delegated event binding (`data-act`), keyboard handling.
+- `util.js` — shared helpers (`esc()` etc.).
+- `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/mascot.js`,
+  `render/quiz-view.js`, `render/result.js` — all HTML-string view builders.
 - `mascot-concepts.html` — standalone ideation page with animated mascot concepts; **not** loaded by the app.
 - `vercel.json` — static hosting + security headers (CSP). Keep changes CSP-compatible.
+- `docs/system-guides-inventory.md` — 63 mapped ByteByteGo guides and the unit plan drawn from them.
+- `docs/a11y-visual-nonregression-spec.md` — the a11y + visual contract verified against the served app.
+- `tests/PIXELS.md`, `tests/pixels/` — 40-case pixel-baseline provenance and manifest.
+- `tests/*.test.mjs`, `tests/smoke.mjs`, `tests/fixtures/` — regression harness.
 
-**Script order matters:** `course.js` → `course-judgement.js` → `course-enhance.js` → `course-unit13.js` → `course-quizzes.js` → `app.js`.
-The course files mutate the globals; `app.js` reads them at load. Adding a unit = push a unit
-object onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, define `--uN` in `styles.css`.
+**Script order matters:** `course.js` → `course-judgement.js` → `course-enhance.js` →
+`course-unit13.js` → `course-unit14.js` → `course-unit15.js` → `course-unit16.js` →
+`course-unit17.js` → `course-unit18.js` → `course-quizzes.js` → `file-notice.js` → `app.js`.
+The course files are **classic scripts** that mutate the globals; only `app.js` is
+`type="module"` and imports the modules above. Adding a unit = push a unit object onto
+`COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, add the file to `index.html` before
+`course-quizzes.js`, define `--uN` in all three theme blocks in `styles.css`, and bump cache-busters.
 
 **Data model (course files)**
 
@@ -74,21 +104,23 @@ object onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, define `--uN` i
 - `scene.entities`: `{k, type, x, y, color, label, sub, tags}`. `type` ∈ device / block / db /
   queue / crowd / zone / panel. `crowd`/`zone` use `x0,x1,y0,y1` instead of `x,y`.
   `panel` entities are rendered as separate cards below the diagram (not inside the SVG).
-- `scene.links`: `{from, to, heads, label}`. `heads` ∈ end / both. The renderer draws straight
-  lines between entity centres; `pts`/`style` are ignored. Every `from`/`to` must match an
-  entity `k` in the same scene.
+- `scene.links`: `{from, to, heads, label, pts?, style?}`. `heads` ∈ end / both. Every
+  `from`/`to` must match an entity `k` in the same scene. `pts` (2,045 authored) are trimmed to
+  the boundary of each box in SVG space; `style` ∈ off / dashed / beat / cut. Seven dangling
+  refs are invalid and skipped loudly, never guessed.
 - `diagramSVG` auto-scales coordinates to a 360×258 viewBox; coordinates are arbitrary units.
   A scene with only `panel` entities renders no SVG (just the panel cards).
 
-**App state (app.js)**
+**App state (storage.js / state.js / app.js)**
 
 - `S = {done:{lessonId:true}, last, xp, hearts, streak, lastDay, quiz:{qk:{picked,ok}},
   exams:{unitId:{passed,correct,total}}}`, loaded from `localStorage` key
-  `"boxes-and-arrows-v3"`; theme from `"boxes-and-arrows-theme"`. Persisted with `save()`.
-  `exams` is separate from `done` so completion maths is unaffected.
+  `"boxes-and-arrows-v3"`; theme from `"boxes-and-arrows-theme"`. `storage.js` owns load /
+  versioned validation / backup-before-save / export / import / `save()`. `exams` is separate
+  from `done` so completion maths is unaffected.
 - `view` is `"home"`, `"lesson"`, `"result"` or `"reviewdone"`; `current = {unit, lesson, step}`.
-  Each view rebuilds `app.innerHTML` from HTML strings via `renderHome()` / `renderStep()` /
-  `renderResult()`; `rerender()` re-runs the current view (used by the theme toggle).
+  Each view rebuilds `app.innerHTML` from HTML strings in `render/*`; `rerender()` re-runs the
+  current view (used by the theme toggle).
 - UI is event-driven by delegation: one click listener on `#app` reads `data-act`
   (`open`, `home`, `next`, `prev`, `theme`, `dismiss`, `continue`, `review`, `exam`, `answer`).
   Keyboard: ←/→ step, 1–4 answer a quiz, Esc home.
@@ -105,7 +137,7 @@ object onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, define `--uN` i
   index restarts at 0 and would otherwise collide across a unit's lessons. Questions already
   answered correctly inline are dropped, but the pool never falls below 2 — thin banks
   (e.g. Shipping's 2) still demand a real pass. `startExam` clears that unit's previous exam
-  answers so a retake is a fresh attempt.
+  answers so a retake is a fresh attempt; export/import must preserve the qk namespacing.
 - Pass is `correct*10 >= total*7` (integer compare, no floats). Exams award XP but never deduct
   hearts — they are the unlock path.
 - `nextLesson()` and `startLesson` both enforce the lock, so Continue cannot walk into a locked
@@ -113,15 +145,15 @@ object onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, define `--uN` i
 
 **Result card and mascot**
 
-- `renderResult()` serves lessons, exams and review with the same 70% threshold; exams may pass
-  their own `passed`. Pass = confetti canvas painted from `app.js` (CSP-safe, no library) plus
-  Boxy's hop; fail = Boxy's slump plus a "review these" list of missed questions.
-- Boxy's art is an `MASCOT_SVG` template in `app.js` (injected into `#mascot-inner`, reused by the
-  result card). Fail is always shown; success is rolled at `MASCOT_SUCCESS_CHANCE` (0.45) and
-  forced on a lesson's last *quiz* step. The slump is a static end-state, so
-  `prefers-reduced-motion` still reads as down (vs the up hop).
+- `render/result.js::renderResult()` serves lessons, exams and review with the same 70% threshold;
+  exams may pass their own `passed`. Pass = confetti canvas painted from `app.js` (CSP-safe, no
+  library) plus Boxy's hop; fail = Boxy's slump plus a "review these" list of missed questions.
+- Boxy's art is the `MASCOT_SVG` template in `render/mascot.js` (injected into `#mascot-inner`,
+  reused by the result card). Fail is always shown; success is rolled at
+  `MASCOT_SUCCESS_CHANCE` (0.45) and forced on a lesson's last *quiz* step. The slump is a static
+  end-state, so `prefers-reduced-motion` still reads as down (vs the up hop).
 
-**UI behaviour (styles.css / app.js)**
+**UI behaviour (styles.css / modules)**
 
 - **Sticky chrome.** `.top` and `.lhead` are both sticky; `.lhead` stacks at `top:var(--top-h)`,
   measured from the real `.top` height by `measureTop()` (re-run on resize) so the stats bar is
@@ -129,25 +161,27 @@ object onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, define `--uN` i
   rows, below the chrome (a third `z-index:20` would fall back to DOM order and paint over
   `.top`). The next unit's header replaces it.
 - **Top bar on phones.** Below 720px the wordmark (`.brand > span:not(.mark)`) is dropped so the
-  logo tile plus the four stats fit on one line. `.brand` carries `role="img"
-  aria-label="Boxes and Arrows"` so the bar stays labelled.
-- **Resume scrolling.** A fresh home render picks up the reader's place: `renderHome({resume:true})`
-  centres `S.last` when it still resolves and its section is unlocked, else falls back to
-  `nextLesson()`. `rerender()` passes `{keepScroll:true}` so the theme toggle / a dismissed
-  notice never yanks the page. It honours `prefers-reduced-motion` and never moves focus.
-  `scroll-margin` does not adjust `block:"center"` alignment; rows near the top of the document
-  can be clamped under the sticky chrome, so landing must be verified at unit 1's first lesson.
+  logo tile plus the four stats fit on one line; at ≤400px `.s-xp{display:none}`. `.brand` carries
+  `role="img" aria-label="Boxes and Arrows"` so the bar stays labelled.
+- **Resume scrolling.** `renderHome({resume:true,boot:true})` lands instantly on the resume row
+  (or `nextLesson()` when `S.last` is stale/locked); `killSplash()` then pulses `.resume-here`
+  for ~1.4 s to point it out. `history.scrollRestoration="manual"` is set before boot so the
+  browser cannot undo the landing. `rerender()` passes `{keepScroll:true}` so the theme toggle /
+  a dismissed notice never yanks the page. Reduced motion skips both the pulse and the scroll
+  animation; focus is never moved. Do **not** add `scroll-margin` — it is inert under
+  `block:"center"`. The unit-1 clamp does not occur because the hero gives ~550px of runway.
 - **Loading splash.** `#splash` (in `index.html`, outside `#app`) is a branded, CSS-animated
-  loading overlay; `app.js` removes it from the DOM on handover (`revealApp()`), with
-  `SPLASH_MIN` / `SPLASH_CAP` controlling the beat and `window` error/load fallbacks so a failed
-  init cannot strand it. It is themed in the same three places as the app. Keep the animation
-  smooth and do **not** add "Loading…" copy — there is no work to report.
+  overlay; `app.js` removes it from the DOM on handover (`revealApp()` / `killSplash()`), with
+  `SPLASH_MIN=1200` / `SPLASH_CAP=2500` controlling the beat and `window` error/load fallbacks so
+  a failed init cannot strand it. It is themed through the shared theme custom properties —
+  there are no splash-specific dark rules. Keep the animation smooth and do **not** add
+  "Loading…" copy — there is no work to report.
 
 **Rendering conventions**
 
-- Templates are plain HTML strings built with `+` concatenation; icons via `ic(name)`
+- Templates are plain HTML strings built with `+` concatenation in `render/*`; icons via `ic(name)`
   referencing the SVG symbols in `index.html`. Escape user-facing data with `esc()`.
-- State mutations then re-render; no virtual DOM.
+- State mutations then re-render; no virtual DOM, no framework.
 
 **Constraints to respect**
 
@@ -155,5 +189,6 @@ object onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, define `--uN` i
   `form-action 'none'`. No inline scripts, `eval`, network calls or base-tag usage. All code
   stays in the served `.js` files; external network is limited to the declared Google Fonts.
 - `localStorage` is the only persistence. Bumping the storage shape should migrate via the
-  `Object.assign({done:{},step:{}}, o)` semantics used in `load()`.
-- Keep the course-file → `app.js` script order in `index.html`.
+  `Object.assign({done:{},step:{}}, o)` semantics used in `load()`, with a backup before save.
+- Keep the classic course-file → `app.js` module script order in `index.html`; never reword
+  course content as part of a structural change.
