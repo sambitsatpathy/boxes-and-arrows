@@ -1,7 +1,7 @@
 /* Result card, pass/fail copy and CSP-safe confetti. */
-import {session} from "../state.js?v=1";
-import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js?v=2";
-import {resultMascot, mascotHide} from "./mascot.js?v=1";
+import {session} from "../state.js";
+import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
+import {resultMascot, mascotHide} from "./mascot.js";
 
 function passLine(o){
   if(o.mode==="exam")return "Section cleared — the next section is unlocked.";
@@ -86,4 +86,3 @@ export function renderResult(o){
   focusAfterRender("result");
   if(passed)confettiBurst(document.getElementById("resultcard"),[cssVar("--u"+((o.ui||0)+1)),cssVar("--gold")]);
 }
-

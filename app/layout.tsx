@@ -26,20 +26,21 @@ export const viewport: Viewport = {
   ],
 };
 
-/* Fixed order from index.html lines 59-69. These are classic globals, not
-   modules: every later course bundle augments the globals of earlier ones. */
+/* Fixed order from index.html. These are classic globals, not modules: every
+   later course bundle augments the globals of earlier ones. Phase 3 retired
+   the cache-busters and dropped the obsolete file:// notice script; the ten
+   course bundles and course-quizzes.js keep their exact order. */
 const CLASSIC_SCRIPTS = [
-  "/course.js?v=2",
-  "/course-judgement.js?v=1",
-  "/course-enhance.js?v=1",
-  "/course-unit13.js?v=1",
-  "/course-unit14.js?v=1",
-  "/course-unit15.js?v=1",
-  "/course-unit16.js?v=1",
-  "/course-unit17.js?v=1",
-  "/course-unit18.js?v=1",
-  "/course-quizzes.js?v=7",
-  "/file-notice.js?v=1",
+  "/course.js",
+  "/course-judgement.js",
+  "/course-enhance.js",
+  "/course-unit13.js",
+  "/course-unit14.js",
+  "/course-unit15.js",
+  "/course-unit16.js",
+  "/course-unit17.js",
+  "/course-unit18.js",
+  "/course-quizzes.js",
 ] as const;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
         />
-        <link rel="stylesheet" href="/styles.css?v=22" />
+        <link rel="stylesheet" href="/styles.css" />
       </head>
       <body>
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false"

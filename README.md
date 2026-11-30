@@ -63,8 +63,10 @@ python3 -m http.server 8080
 ```
 
 `app.js` is the only ES-module entry, so opening `index.html` directly via
-`file://` is no longer supported; a classic `file-notice.js` explains that in the
-browser. Serve the folder instead. Deploy on Vercel with framework preset
+`file://` is not supported. Phase 3 retired the `file-notice.js` fallback and
+the cache-busting query strings deliberately — serve the folder over HTTP
+instead (or use the Next dev server). The ten course scripts and `app.js` keep
+their fixed load order. Deploy on Vercel with framework preset
 **Other**, no build command, output directory `.`.
 
 Checks: `npm test` (pure helpers and course-data counts), `node tests/smoke.mjs compare`

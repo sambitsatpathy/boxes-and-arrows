@@ -21,12 +21,12 @@ const URL_BASE = process.env.APP_URL || "http://127.0.0.1:8768/";
 const CHROME = process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const CLASSIC = [
-  "/course.js?v=2", "/course-judgement.js?v=1", "/course-enhance.js?v=1",
-  "/course-unit13.js?v=1", "/course-unit14.js?v=1", "/course-unit15.js?v=1",
-  "/course-unit16.js?v=1", "/course-unit17.js?v=1", "/course-unit18.js?v=1",
-  "/course-quizzes.js?v=7", "/file-notice.js?v=1",
+  "/course.js", "/course-judgement.js", "/course-enhance.js",
+  "/course-unit13.js", "/course-unit14.js", "/course-unit15.js",
+  "/course-unit16.js", "/course-unit17.js", "/course-unit18.js",
+  "/course-quizzes.js",
 ];
-const ASSETS = [...CLASSIC, "/app.js?v=26", "/styles.css?v=22", "/favicon.svg"];
+const ASSETS = [...CLASSIC, "/app.js", "/styles.css", "/favicon.svg"];
 const LESSON = "request-lifecycle";
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,7 +55,7 @@ const shellBits = ['role="status"', 'aria-label="Loading Boxes and Arrows"',
   'content="#0d1620"', 'rel="icon"', "fonts.googleapis.com"];
 const missingBits = shellBits.filter((bit) => !html.includes(bit));
 check("STATIC_SHELL_ARIA_META", missingBits.length === 0, missingBits.join(" | ") || "splash/ARIA/title/description/theme/favicon/fonts");
-const pushed = [...html.matchAll(/\.push\(\["(\/[^"]+\.js\?v=[^"]+)",\{\}\]\)/g)].map((m) => m[1]);
+const pushed = [...html.matchAll(/\.push\(\["(\/[^\"]+\.js)",\{\}\]\)/g)].map((m) => m[1]);
 check("STATIC_SCRIPT_ORDER", JSON.stringify(pushed) === JSON.stringify(CLASSIC), pushed.join(" -> "));
 check("NO_BEFORE_INTERACTIVE_CALLBACKS", !/(onLoad|onReady)\s*[=:]/.test(LAYOUT), "layout.tsx");
 check("CLIENT_ONLY_BOOTSTRAP", /"use client"/.test(BOOT_SRC) && /ssr:\s*false/.test(BOOT_SRC), "AppBoot.tsx: dynamic(..., { ssr: false })");

@@ -1,10 +1,10 @@
 # Phase 2 parity report — Next static export
 
-Generated 2026-11-30T04:09:19.605Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
+Generated 2026-11-30T04:24:25.061Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
 
 ## Result
 
-41/41 checks passed.
+40/40 checks passed.
 
 ## Checks
 
@@ -12,22 +12,21 @@ Generated 2026-11-30T04:09:19.605Z from `http://127.0.0.1:8768/` (served `out/`)
 |---|---|---|
 | STATIC_SHELL_IDS | PASS | app,splash,mascot-inner |
 | STATIC_SHELL_ARIA_META | PASS | splash/ARIA/title/description/theme/favicon/fonts |
-| STATIC_SCRIPT_ORDER | PASS | /course.js?v=2 -> /course-judgement.js?v=1 -> /course-enhance.js?v=1 -> /course-unit13.js?v=1 -> /course-unit14.js?v=1 -> /course-unit15.js?v=1 -> /course-unit16.js?v=1 -> /course-unit17.js?v=1 -> /course-unit18.js?v=1 -> /course-quizzes.js |
+| STATIC_SCRIPT_ORDER | PASS | /course.js -> /course-judgement.js -> /course-enhance.js -> /course-unit13.js -> /course-unit14.js -> /course-unit15.js -> /course-unit16.js -> /course-unit17.js -> /course-unit18.js -> /course-quizzes.js |
 | NO_BEFORE_INTERACTIVE_CALLBACKS | PASS | layout.tsx |
 | CLIENT_ONLY_BOOTSTRAP | PASS | AppBoot.tsx: dynamic(..., { ssr: false }) |
-| ASSET /course.js?v=2 | PASS | HTTP 200, 894369 bytes, public copy 894369 |
-| ASSET /course-judgement.js?v=1 | PASS | HTTP 200, 27171 bytes, public copy 27171 |
-| ASSET /course-enhance.js?v=1 | PASS | HTTP 200, 77505 bytes, public copy 77505 |
-| ASSET /course-unit13.js?v=1 | PASS | HTTP 200, 43268 bytes, public copy 43268 |
-| ASSET /course-unit14.js?v=1 | PASS | HTTP 200, 57528 bytes, public copy 57528 |
-| ASSET /course-unit15.js?v=1 | PASS | HTTP 200, 56310 bytes, public copy 56310 |
-| ASSET /course-unit16.js?v=1 | PASS | HTTP 200, 65253 bytes, public copy 65253 |
-| ASSET /course-unit17.js?v=1 | PASS | HTTP 200, 54099 bytes, public copy 54099 |
-| ASSET /course-unit18.js?v=1 | PASS | HTTP 200, 60904 bytes, public copy 60904 |
-| ASSET /course-quizzes.js?v=7 | PASS | HTTP 200, 42383 bytes, public copy 42383 |
-| ASSET /file-notice.js?v=1 | PASS | HTTP 200, 937 bytes, public copy 937 |
-| ASSET /app.js?v=26 | PASS | HTTP 200, 5645 bytes, public copy 5645 |
-| ASSET /styles.css?v=22 | PASS | HTTP 200, 26880 bytes, public copy 26880 |
+| ASSET /course.js | PASS | HTTP 200, 894369 bytes, public copy 894369 |
+| ASSET /course-judgement.js | PASS | HTTP 200, 27171 bytes, public copy 27171 |
+| ASSET /course-enhance.js | PASS | HTTP 200, 77505 bytes, public copy 77505 |
+| ASSET /course-unit13.js | PASS | HTTP 200, 43268 bytes, public copy 43268 |
+| ASSET /course-unit14.js | PASS | HTTP 200, 57528 bytes, public copy 57528 |
+| ASSET /course-unit15.js | PASS | HTTP 200, 56310 bytes, public copy 56310 |
+| ASSET /course-unit16.js | PASS | HTTP 200, 65253 bytes, public copy 65253 |
+| ASSET /course-unit17.js | PASS | HTTP 200, 54099 bytes, public copy 54099 |
+| ASSET /course-unit18.js | PASS | HTTP 200, 60904 bytes, public copy 60904 |
+| ASSET /course-quizzes.js | PASS | HTTP 200, 42383 bytes, public copy 42383 |
+| ASSET /app.js | PASS | HTTP 200, 5612 bytes, public copy 5612 |
+| ASSET /styles.css | PASS | HTTP 200, 26880 bytes, public copy 26880 |
 | ASSET /favicon.svg | PASS | HTTP 200, 506 bytes, public copy 506 |
 | DOM_SNAPSHOT home | PASS | 31941 chars, exact match |
 | DOM_SNAPSHOT lessonProse | PASS | 3886 chars, exact match |

@@ -1,5 +1,6 @@
 /* Node cannot resolve browser cache-busting query strings such as "./util.js?v=1".
-   This loader strips them so the same module files are testable as-is. */
+   Phase 3 retired them from served sources; this loader is kept as a harmless
+   no-op so the test command still works if an old fixture is imported. */
 export async function resolve(specifier, context, nextResolve) {
   const i = specifier.indexOf("?v=");
   if (i >= 0) {

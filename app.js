@@ -6,14 +6,14 @@
    Data lives in course*.js (COURSE_UNITS / COURSE_LESSONS /
    QUIZ_BANK), loaded as classic globals before this module entry.
    ============================================================ */
-import {loadTheme, saveTheme, exportState, importState} from "./storage.js?v=1";
-import {bindEvents} from "./interactions.js?v=3";
-import {renderResult} from "./render/result.js?v=2";
-import {goNext, goPrev, startReview, answer} from "./quiz.js?v=2";
-import {startLesson, startExam, renderStep} from "./render/lesson.js?v=4";
-import {renderHome, pulseResumeRow} from "./render/home.js?v=2";
-import {MASCOT_SVG} from "./render/mascot.js?v=1";
-import {UNITS, session, nextLesson} from "./state.js?v=1";
+import {loadTheme, saveTheme, exportState, importState} from "./storage.js";
+import {bindEvents} from "./interactions.js";
+import {renderResult} from "./render/result.js";
+import {goNext, goPrev, startReview, answer} from "./quiz.js";
+import {startLesson, startExam, renderStep} from "./render/lesson.js";
+import {renderHome, pulseResumeRow} from "./render/home.js";
+import {MASCOT_SVG} from "./render/mascot.js";
+import {UNITS, session, nextLesson} from "./state.js";
 
 /* The app owns the reader's scroll position: boot lands instantly on the resume
    row. If the browser restores the pre-reload offset afterwards, that landing is
@@ -126,4 +126,3 @@ renderHome({resume:true,boot:true});
    beat and falls back to the error/load safety nets if anything went wrong). The
    boot landing is already in place; only the row pulse waits for the handover. */
 revealApp();
-

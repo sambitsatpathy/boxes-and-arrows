@@ -1,6 +1,6 @@
 /* Render a quick-check question, including feedback for an answered one. */
-import {S, session} from "../state.js?v=1";
-import {esc} from "./chrome.js?v=2";
+import {S, session} from "../state.js";
+import {esc} from "./chrome.js";
 
 /* ---------- quiz rendering ---------- */
 export function quizHTML(st){
@@ -33,4 +33,3 @@ export function quizHTML(st){
   h+='</div>';
   return h;
 }
-

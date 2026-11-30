@@ -1,8 +1,8 @@
 /* Central event routing: one delegated click handler on #app, keyboard shortcuts
    and the resize-driven sticky-header measurement. No inline handlers (CSP). */
-import {session, byId} from "../state.js?v=1";
-import {isAnswered, answer, goNext, goPrev} from "../quiz.js?v=2";
-import {measureTop} from "./render/chrome.js?v=2";
+import {session, byId} from "../state.js";
+import {isAnswered, answer, goNext, goPrev} from "../quiz.js";
+import {measureTop} from "./render/chrome.js";
 
 export function bindEvents(app, actions) {
   app.addEventListener("click", function(e) {

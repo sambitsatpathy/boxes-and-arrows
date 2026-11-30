@@ -1,11 +1,11 @@
 /* Quiz/review evaluation. course-quizzes.js only declares QUIZ_BANK; scoring,
    XP, hearts, exam pass/fail and the review pool all live here. */
 import {UNITS, LESSONS, FLAT, REVIEW_N, S, session, save, byId,
-  addXp, loseHeart, gainHeart, bumpStreak} from "../state.js?v=1";
-import {renderStep} from "./render/lesson.js?v=4";
-import {renderHome} from "./render/home.js?v=2";
-import {renderResult} from "./render/result.js?v=2";
-import {mascotReact} from "./render/mascot.js?v=1";
+  addXp, loseHeart, gainHeart, bumpStreak} from "../state.js";
+import {renderStep} from "./render/lesson.js";
+import {renderHome} from "./render/home.js";
+import {renderResult} from "./render/result.js";
+import {mascotReact} from "./render/mascot.js";
 
 export function isLastQuizStep(){
   var L=byId(session.curId);if(!L)return false;
@@ -115,4 +115,3 @@ export function renderReviewDone(){
   renderResult({mode:"review",ui:0,title:"Review",correct:c,total:t,
     missed:missedList(session.reviewLesson,function(s){return a[s.qk];})});
 }
-

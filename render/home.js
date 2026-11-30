@@ -1,8 +1,8 @@
 /* Course map, exam bands, resume scrolling and the home view. */
 import {UNITS, LESSONS, FLAT, S, session, doneCount, hearts, byId, nextLesson,
-  firstLockedUnit, unitUnlocked, unitExamPassed, examCount, resumeTarget} from "../state.js?v=1";
-import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js?v=2";
-import {mascotHide} from "./mascot.js?v=1";
+  firstLockedUnit, unitUnlocked, unitExamPassed, examCount, resumeTarget} from "../state.js";
+import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
+import {mascotHide} from "./mascot.js";
 
 /* ---------- home ---------- */
 function examBand(ui){
@@ -110,4 +110,3 @@ export function renderHome(opt){
   /* Boot deliberately leaves focus alone; the resume scroll and pulse own it. */
   if(!opt.boot)focusAfterRender(opt.resume?"resume":"main");
 }
-

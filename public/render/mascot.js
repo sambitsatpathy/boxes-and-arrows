@@ -1,6 +1,6 @@
 /* Boxy's art and one-shot reactions. Kept out of index.html so the result card
    can reuse the same SVG; the slump is a static end-state (reduced motion safe). */
-import {session} from "../state.js?v=1";
+import {session} from "../state.js";
 
 /* ---------- quiz mascot (Boxy) ---------- */
 /* Boxy's art lives here, not in index.html, so the result card can reuse it.
@@ -56,4 +56,3 @@ export function mascotReact(ok,force){
   session.mascotTimer=setTimeout(function(){slot.classList.remove("in");slot.classList.add("out");session.mascotTimer=null;},ok?2400:2600);
 }
 export function resultMascot(cls){return '<div class="mascot-inner '+cls+' result-mascot">'+MASCOT_SVG+'</div>';}
-

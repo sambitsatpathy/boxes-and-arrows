@@ -1,7 +1,7 @@
 /* Shared HTML chrome: escaping, icons, top/stat bars, chapter labels and the
    measured sticky-header height. No course or quiz logic lives here. */
-import {S, FLAT, session, hearts, xp, doneCount, resumeTarget} from "../state.js?v=1";
-import {esc} from "../util.js?v=1";
+import {S, FLAT, session, hearts, xp, doneCount, resumeTarget} from "../state.js";
+import {esc} from "../util.js";
 export {esc};
 
 export function ic(n){return'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
@@ -59,4 +59,3 @@ var CH={problem:"Problem",solution:"Solution",technique:"Technique",tradeoff:"Tr
 var CHICON={problem:"flag",solution:"check",technique:"plug",tradeoff:"layers",insight:"bolt",recap:"route",setup:"boxes",tip:"bolt",quiz:"bolt"};
 export function chLabel(k){return CH[k]||"Note";}
 export function chIcon(k){return CHICON[k]||"boxes";}
-

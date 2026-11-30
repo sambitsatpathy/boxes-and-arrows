@@ -1,12 +1,12 @@
 /* Lesson/exam setup and step rendering. All view strings stay byte-for-byte
    compatible with the pre-split app; state lives in state.js session. */
-import {UNITS, S, session, save, byId, unitOf, unitUnlocked, examPool, hearts} from "../state.js?v=1";
-import {esc, ic, topBar, noticeBar, measureTop, chLabel, chIcon, focusAfterRender} from "./chrome.js?v=2";
-import {mascotHide} from "./mascot.js?v=1";
-import {renderHome} from "./home.js?v=2";
-import {quizHTML} from "./quiz-view.js?v=2";
-import {diagramSVG} from "../diagram.js?v=4";
-import {startReview} from "../quiz.js?v=2";
+import {UNITS, S, session, save, byId, unitOf, unitUnlocked, examPool, hearts} from "../state.js";
+import {esc, ic, topBar, noticeBar, measureTop, chLabel, chIcon, focusAfterRender} from "./chrome.js";
+import {mascotHide} from "./mascot.js";
+import {renderHome} from "./home.js";
+import {quizHTML} from "./quiz-view.js";
+import {diagramSVG} from "../diagram.js";
+import {startReview} from "../quiz.js";
 
 /* ---------- lesson ---------- */
 export function startLesson(id,ui){

@@ -1,6 +1,6 @@
 /* Course data is loaded as classic globals before this module runs. All shared,
    mutable app state lives here so render/ and app.js only pass references around. */
-import {loadState, saveState, loadTheme} from "./storage.js?v=1";
+import {loadState, saveState, loadTheme} from "./storage.js";
 
 export const UNITS = COURSE_UNITS;
 export const LESSONS = COURSE_LESSONS;

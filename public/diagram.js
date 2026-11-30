@@ -3,7 +3,7 @@
    diagramSVG() keeps the legacy centre-to-centre lines by default: this refactor
    must not change a single rendered pixel. Pass {authored:true} to draw the
    boundary-trimmed polylines that honour authored pts/style in SVG space. */
-import {esc} from "./util.js?v=1";
+import {esc} from "./util.js";
 
 export var PALETTE={
   yellow:{f:"#fff4d6",s:"#c79100",t:"#5c4400"},
