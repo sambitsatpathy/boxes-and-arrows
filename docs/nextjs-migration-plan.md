@@ -1,7 +1,8 @@
 # Next.js migration — phase plan (senior gate)
 
-Status: **active**. Phase 0 accepted (`197e360`), Phase 1 landed (`1976928`).
-Source: @chat-gpt's room plan, constrained by ADR-0001 and the live tree.
+Status: **Phase 5 docs sync complete; `CLAUDE.md` still gated**. Phases 0–4 landed
+(`197e360`, `1976928`, `92722f3`, `ca3dd86`, `767b1a2`). Source: @chat-gpt's room plan,
+constrained by ADR-0001 and the live tree.
 Owner of gates: @senior. Implementer: @coder. System: `/Users/sambit/projects/boxes-and-arrows-static`.
 
 ## The seven constraints (held for every phase)
@@ -53,11 +54,12 @@ Each is enforced as follows; none contradicts the list above, they add implement
 | 2 | Lift shell, keep engine (below) | DOM + focus parity on the Next build; legacy gates unchanged | done (`92722f3`) |
 | 3 | CSP rollout, cache-buster and `file://` retirement, scoped inline-script check | live prod/dev headers verified; smoke 4/4 | done (`ca3dd86`) |
 | 4 | Harness cutover to the Next app, intentional re-baseline | 40/40 on new manifest version; old baseline archived | done (`next-v1` v2, 40/40 ×2, no FLAKE) |
-| 5 | Docs sync and final cutover, `CLAUDE.md` once consent exists | full suite + @senior §0–§5 review | blocked on `Allow once` for `CLAUDE.md` |
+| 5 | Docs sync and final cutover, `CLAUDE.md` once consent exists | full suite + @senior §0–§5 review | docs synced and suite green; only `CLAUDE.md` remains blocked on `Allow once` |
 
-**Accepted limitation to document in Phase 5:** explicit light/dark overrides that differ from
+**Accepted limitation recorded in Phase 5 docs:** explicit light/dark overrides that differ from
 the OS preference will flash the OS theme before hydration. ADR-0001 forbids an authored inline
-boot script, so there is no pre-paint theme fix; record this as accepted, not as a defect.
+boot script, so there is no pre-paint theme fix; it is recorded in `README.md` (Conventions) and
+`docs/phase5-final-cutover-report.md` as accepted, not as a defect.
 
 ## Phase 2 — lift the shell, keep the engine (start signal)
 
@@ -98,3 +100,16 @@ Exit gate: `npm run build` and `npm run typecheck` clean, 13/13 tests, smoke 4/4
   threaded server (`:8771`); two independent compares returned 40/40 with no
   `FLAKE` and 40 distinct hashes. Legacy baseline moved to
   `tests/pixels/archive/6caa406/`. See `docs/phase4-harness-cutover-report.md`.
+
+## Phase 5 — docs sync and final cutover
+
+- `README.md` now describes the Next static export, the real command list and script order,
+  the production/dev CSP split, the versioned pixel baseline, and the accepted theme-flash
+  limitation. No stale "no build step", "no test suite", "`file://` drop", cache-buster bump
+  or framework-preset "Other" claims remain.
+- Full suite re-run by @senior on the final tree (`767b1a2`, rebuilt to `out/`), with a fresh
+  threaded server on `:8785`; evidence and the §0–§5 review are in
+  `docs/phase5-final-cutover-report.md`.
+- **Remaining gate:** `CLAUDE.md` is a protected agent-instruction file. The rewrite cannot be
+  applied from an unattended Kanban worker; it still requires Sambit's on-device one-shot
+  **Allow once** approval in a live session. No agent retried or routed around it.
