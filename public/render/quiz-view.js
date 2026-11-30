@@ -1,0 +1,36 @@
+/* Render a quick-check question, including feedback for an answered one. */
+import {S, session} from "../state.js?v=1";
+import {esc} from "./chrome.js?v=2";
+
+/* ---------- quiz rendering ---------- */
+export function quizHTML(st){
+  var q=st.quiz,isReview=session.curId==="__review__";
+  var ans=isReview?(session.reviewState&&session.reviewState.answers[st.qk]):S.quiz[st.qk];
+  var chosen=ans?ans.picked:-1;
+  var correct=null;
+  q.choices.forEach(function(c){if(c.ok)correct=c;});
+  var h='<div class="quiz">';
+  h+='<div class="q-q">'+esc(q.q)+'</div>';
+  h+='<div class="q-opts">';
+  q.choices.forEach(function(c,i){
+    var cls="q-opt";
+    if(ans){if(c.ok)cls+=" correct";else if(i===chosen)cls+=" wrong";else cls+=" dim";}
+    h+='<button class="'+cls+'" data-act="answer" data-i="'+i+'"'+(ans?" disabled":"")+'>'+
+      '<span class="q-key">'+(i+1)+'</span><span class="q-t">'+esc(c.t)+'</span>'+
+      (ans&&i===chosen?'<span class="q-mark">'+(c.ok?"✓":"✕")+'</span>':"")+
+      '</button>';
+  });
+  h+='</div>';
+  if(ans){
+    var good=!!q.choices[chosen].ok;
+    var why=good?(q.choices[chosen].why||""):(correct?correct.why||"":"");
+    h+='<div class="q-fb '+(good?"good":"bad")+'" role="status" aria-live="polite">'+
+      '<div class="q-fb-h">'+(good?'Correct! +10 XP':"Not quite — the answer is: "+esc(correct?correct.t:""))+'</div>'+
+      (why?'<p>'+esc(why)+'</p>':"")+'</div>';
+  }else{
+    h+='<div class="q-hint">Pick one to continue.</div>';
+  }
+  h+='</div>';
+  return h;
+}
+

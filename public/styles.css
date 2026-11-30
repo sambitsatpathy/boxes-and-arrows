@@ -1,0 +1,418 @@
+/* ============================================================
+   Boxes & Arrows — mobile-first system design course
+   Rebuild of this folder around the designed-to-scale course.
+   ============================================================ */
+
+/* ---------- Tokens ---------- */
+:root{
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  --bg:#eef3f8; --surface:#ffffff; --surface-2:#f5f8fb; --fg:#15202b; --muted:#4b5a6a;
+  --line:#d8e1ea; --line-strong:#c0ccd9; --shadow:rgba(21,32,43,.16);
+  --accent:#1478d4; --accent-hi:#5aaeff; --accent-edge:#0b559c; --accent-soft:#e1effc; --on-accent:#ffffff;
+  --good:#2d8a4e; --good-edge:#1f6a3a; --good-soft:#dff3e6; --good-fg:#17592f;
+  --bad:#d23f3f; --bad-soft:#fde5e3; --bad-fg:#8f2323;
+  --gold:#e9a100; --on-gold:#2e2000;
+
+  --u1:#b98a2f; --u2:#3a9a3f; --u3:#7c5cdb; --u4:#d9532b; --u5:#1478d4;
+  --u6:#0d9488; --u7:#d9467f; --u8:#6f8f1a; --u9:#4a5fd4; --u10:#9a6a3a;
+  --u11:#2b7a9e; --u12:#7a5c9e; --u13:#c2415a; --u14:#b45309; --u15:#7c3a8d; --u16:#0e7490;
+  --u17:#4f46e5; --u18:#c026d3;
+
+  --radius:16px;
+  --tap:48px;
+  --top-h:56px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1620; --surface:#15212d; --surface-2:#1b2937; --fg:#e7eef6; --muted:#9aabbc;
+    --line:#243444; --line-strong:#37495c; --shadow:rgba(0,0,0,.45);
+    --accent:#3d9bff; --accent-hi:#7bbcff; --accent-edge:#1c6ccc; --accent-soft:#12304d; --on-accent:#04111f;
+    --good:#4cc16f; --good-edge:#2f8f4d; --good-soft:#12301f; --good-fg:#9be7b4;
+    --bad:#ff6b6b; --bad-soft:#3a1618; --bad-fg:#ffb3b3;
+    --gold:#ffc233; --on-gold:#2e2000;
+    --u1:#d9a94a; --u2:#5bc061; --u3:#9a80f5; --u4:#ff8a5c; --u5:#3d9bff;
+    --u6:#2cc4b2; --u7:#f06a9f; --u8:#a3c63a; --u9:#7b8cf5; --u10:#d9a06a;
+    --u11:#4fc3f7; --u12:#b39ddb; --u13:#ff8098; --u14:#ffb454; --u15:#d19bf0; --u16:#38d6f0;
+    --u17:#a5b4fc; --u18:#f0abfc;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1620; --surface:#15212d; --surface-2:#1b2937; --fg:#e7eef6; --muted:#9aabbc;
+  --line:#243444; --line-strong:#37495c; --shadow:rgba(0,0,0,.45);
+  --accent:#3d9bff; --accent-hi:#7bbcff; --accent-edge:#1c6ccc; --accent-soft:#12304d; --on-accent:#04111f;
+  --good:#4cc16f; --good-edge:#2f8f4d; --good-soft:#12301f; --good-fg:#9be7b4;
+  --bad:#ff6b6b; --bad-soft:#3a1618; --bad-fg:#ffb3b3;
+  --gold:#ffc233; --on-gold:#2e2000;
+  --u1:#d9a94a; --u2:#5bc061; --u3:#9a80f5; --u4:#ff8a5c; --u5:#3d9bff;
+  --u6:#2cc4b2; --u7:#f06a9f; --u8:#a3c63a; --u9:#7b8cf5; --u10:#d9a06a;
+  --u11:#4fc3f7; --u12:#b39ddb; --u13:#ff8098; --u14:#ffb454; --u15:#d19bf0; --u16:#38d6f0;
+  --u17:#a5b4fc; --u18:#f0abfc;
+  color-scheme:dark;
+}
+
+/* ---------- Base (mobile first) ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:var(--font-body);font-size:16px;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+h1,h2,h3,p,ul,ol{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Diagram nodes: the global ring would outline the whole group box (label,
+   tags and sub-label). Suppress it inside .diagram and mark focus on the
+   node's rect only; unfocused strokes keep their presentation attributes. */
+.diagram [tabindex="0"]:focus-visible{outline:none}
+.diagram g[tabindex="0"]:focus-visible>rect,
+.diagram rect[tabindex="0"]:focus-visible{stroke:var(--accent)}
+/* Full diagram text for browse mode: 1x1 clipped, no paint, no tab stop. */
+.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.ic{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.125em}
+.ic.fill{fill:currentColor}
+.eyebrow{font:600 11px/1.3 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+.wrap{width:100%;max-width:640px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+
+/* ---------- Loading splash ----------
+   First paint until app.js hands over. Fixed overlay with an opaque fill, so the
+   swap fades over the already-rendered view and never shifts layout. All motion
+   is CSS; app.js only adds .gone and removes the node (no inline script, CSP). */
+#splash{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:24px;
+  padding:24px;background:var(--bg);text-align:center;
+  transition:opacity .34s ease,visibility 0s linear .34s}
+#splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+.splash-lockup{display:flex;align-items:center;gap:13px;font:800 27px/1 var(--font-display);letter-spacing:-.01em}
+.splash-lockup .mark{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:15px;
+  background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge);
+  animation:splash-pulse 1.7s ease-in-out infinite}
+.splash-lockup .mark .ic{font-size:29px}
+.splash-lockup .wordmark{text-align:left}
+.splash-lockup small{display:block;margin-top:5px;font:600 11px/1.2 var(--font-mono);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted)}
+.splash-track{width:min(240px,62vw);height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.splash-track>i{display:block;height:100%;width:38%;border-radius:99px;background:var(--accent);
+  animation:splash-slide 1.3s cubic-bezier(.45,.02,.55,.98) infinite}
+@keyframes splash-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.8}}
+@keyframes splash-slide{0%{transform:translateX(-100%)}100%{transform:translateX(265%)}}
+@media (max-width:380px){
+  .splash-lockup{gap:10px;font-size:23px}
+  .splash-lockup .mark{width:46px;height:46px;border-radius:13px}
+  .splash-lockup .mark .ic{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){
+  #splash{transition:none}
+  .splash-lockup .mark,.splash-track>i{animation:none}
+  .splash-track{display:none}
+}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
+.topin{display:flex;align-items:center;gap:10px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:9px;font:800 18px/1 var(--font-display);letter-spacing:-.01em;min-width:0;flex:1}
+.brand .mark{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--accent-edge)}
+.brand .mark .ic{font-size:20px}
+.brand small{display:block;font:600 10px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.iconbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-size:20px}
+.iconbtn:active{transform:translateY(1px)}
+.stat{display:inline-flex;align-items:center;gap:5px;font:800 15px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.stat .ic{font-size:18px}
+.s-done .ic{color:var(--good)}
+.s-xp .ic{color:var(--gold)}
+
+/* ---------- Top bar on phones (<720px) ----------
+   Keep the sticky bar to one line. The wordmark is dropped rather than wrapping
+   under the logo (user decision); the subtitle goes with it and the stats take
+   the freed room. */
+@media (max-width:719px){
+  .topin{gap:8px}
+  /* Title span only: `.brand > span` also hits .mark, whose 3D base shadow must stay. */
+  .brand>span:not(.mark){display:none}
+  .stat{font-size:13px}
+  .stat .ic{font-size:16px}
+}
+/* Last resort: nothing else fits below 400px, so drop XP and keep the rest. */
+@media (max-width:400px){
+  .s-xp{display:none}
+}
+
+/* ---------- Home ---------- */
+.hero{padding-block:32px 6px;display:grid;gap:12px}
+.hero h1{font:800 32px/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance}
+.hero p{color:var(--muted);font-size:16px;max-width:52ch}
+.progress{display:grid;gap:6px}
+.progress .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.progress .row b{font:700 14px var(--font-mono);font-variant-numeric:tabular-nums}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .4s ease}
+
+.unit{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.unit:first-of-type{margin-top:24px;padding-top:0;border-top:0}
+.unithd{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:8px 10px;border-radius:12px;
+  background:color-mix(in srgb,var(--uc,var(--accent)) 12%,var(--bg));
+  /* Pins under .top for this unit only; the next unit's header replaces it.
+     Opaque fill + separator, so lesson rows never show through while stuck. */
+  position:sticky;top:var(--top-h,56px);z-index:10;border-bottom:1px solid var(--line)}
+.unithd .num{font:700 12px var(--font-mono);letter-spacing:.06em;color:var(--uc,var(--accent));
+  background:color-mix(in srgb,var(--uc,var(--accent)) 12%,transparent);
+  border:1.5px solid color-mix(in srgb,var(--uc,var(--accent)) 32%,transparent);border-radius:8px;padding:5px 8px}
+.unithd h2{font:800 24px/1.15 var(--font-display);letter-spacing:-.01em;flex:1}
+.unithd .count{font:700 12px var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.unithd .bar{width:64px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.unithd .bar>i{display:block;height:100%;background:var(--uc,var(--accent));border-radius:99px}
+.passchip,.lockchip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;font-size:13px;flex:none}
+.passchip{background:var(--good-soft);color:var(--good-fg)}
+.lockchip{background:var(--surface-2);color:var(--muted);border:1.5px solid var(--line)}
+
+.lessons{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;
+  padding:13px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);
+  box-shadow:0 1px 3px var(--shadow);min-height:var(--tap);text-decoration:none;color:inherit}
+.lrow:active{background:var(--surface-2)}
+.lrow.locked{opacity:.62}
+.lrow .idx{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--surface-2);border:2px solid var(--line);font:700 13px var(--font-mono);color:var(--muted)}
+.lrow .tt{min-width:0}
+.lrow .tt b{display:block;font:700 16px/1.25 var(--font-display);letter-spacing:-.01em}
+.lrow .tt span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.lrow .st{font-size:20px;color:var(--good)}
+.lrow.done{background:var(--surface-2)}
+.lrow.done .idx{background:var(--good-soft);border-color:var(--good);color:var(--good-fg)}
+.lrow.next{border-color:var(--uc,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--uc,var(--accent)) 22%,transparent)}
+/* One-shot "you are here" cue at splash handover. The boot landing is instant
+   (there is no visible camera move), so a brief expanding ring tells the eye where
+   the map landed. No fill mode: the row's normal ring/background return as soon as
+   app.js drops the class. The global reduced-motion rule disables it, and app.js
+   does not add the class at all in that case. */
+@keyframes resume-here{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}
+  100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 0%,transparent)}
+}
+.lrow.resume-here{animation:resume-here 1s ease-out .2s 1;position:relative;z-index:1}
+.lrow .ic.caret{color:var(--line-strong);font-size:18px}
+
+.foot{margin:28px 0 40px;display:grid;gap:8px}
+.foot .small a{color:var(--accent)}
+
+/* ---------- Lesson ---------- */
+.lhead{position:sticky;top:var(--top-h,56px);z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
+.lheadin{display:flex;align-items:center;gap:10px;padding-block:10px}
+.lhead .who{flex:1;min-width:0}
+.lhead .who b{display:block;font:800 13px/1.25 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhead .who span{display:block;font:600 11px var(--font-mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ptrack{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.ptrack>i{display:block;height:100%;background:var(--uc,var(--accent));border-radius:99px;transition:width .3s ease}
+
+.lbody{padding-block:18px 150px;display:grid;gap:16px}
+.chiprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font:700 11.5px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--line);color:var(--muted);background:var(--surface)}
+.chip.k-problem{background:var(--bad-soft);color:var(--bad-fg);border-color:transparent}
+.chip.k-solution{background:var(--good-soft);color:var(--good-fg);border-color:transparent}
+.chip.k-technique{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip.k-tradeoff{background:#fdf0d8;color:#7a5200;border-color:transparent}
+.chip.k-insight{background:#efe9ff;color:#5a3fb0;border-color:transparent}
+.chip.k-recap{background:var(--surface-2);color:var(--fg);border-color:var(--line)}
+.chip.k-setup{background:var(--surface-2);color:var(--fg);border-color:var(--line)}
+.chip .ic{font-size:13px}
+
+.ltitle{font:800 30px/1.12 var(--font-display);letter-spacing:-.02em;text-wrap:balance}
+.lshort{font:700 15px var(--font-mono);color:var(--muted);letter-spacing:.02em}
+
+.prose{display:grid;gap:12px;font-size:17px;line-height:1.58;max-width:64ch}
+.prose p{margin:0}
+.prose code{font:600 .9em var(--font-mono);background:var(--surface-2);border:1.5px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.prose .term{font-weight:700;color:var(--accent);border-bottom:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.prose .src{font-size:14px;color:var(--muted)}
+.prose .src a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.prose b{font-weight:700}
+
+.callout{display:grid;gap:6px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);gap:8px}
+.callout .cl-hd{display:flex;align-items:center;gap:7px;font:800 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+.callout p{font-size:15.5px;line-height:1.5}
+.callout.tip{background:var(--good-soft);border-color:transparent;color:var(--good-fg)}
+.callout.insight{background:#efe9ff;border-color:transparent;color:#4a3390}
+.callout.tradeoff{background:#fdf0d8;border-color:transparent;color:#6b4a00}
+.callout.problem{background:var(--bad-soft);border-color:transparent;color:var(--bad-fg)}
+.callout.solution{background:var(--good-soft);border-color:transparent;color:var(--good-fg)}
+.callout.technique{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.callout.recap{background:var(--surface-2);border-color:var(--line);color:var(--fg)}
+
+.changes{display:grid;gap:6px}
+.changes .ch{font:600 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.changes ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.changes li{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;background:var(--surface);border:2px solid var(--line);font:600 13.5px var(--font-body)}
+.changes li .ic{color:var(--good);font-size:14px}
+
+/* Diagram */
+.diagram{display:grid;gap:8px}
+.diagram .dg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.diagram svg{display:block;width:100%;height:auto;border-radius:14px;border:2px solid var(--line);background:var(--surface)}
+.dg-cap{font-size:12.5px;color:var(--muted);text-align:center}
+
+/* Panels (note cards lifted out of the diagram so they never overlap) */
+.panels{display:grid;gap:10px}
+.panelcard{padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface)}
+.panelcard h3{font:800 16px/1.25 var(--font-display);letter-spacing:-.01em;margin-bottom:6px}
+.panelcard p{font:500 13.5px/1.55 var(--font-mono);color:var(--muted);overflow-wrap:anywhere}
+
+/* Bottom action bar */
+.lfoot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lfootin{width:100%;max-width:640px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.stepcount{font:700 13px var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:12px 20px;border-radius:14px;
+  background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge);
+  font:800 15px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--accent-edge)}
+.btn:disabled{background:var(--line);color:var(--muted);box-shadow:0 4px 0 var(--line-strong)}
+.btn.wide{width:100%}
+.btn.ghost{background:var(--surface);color:var(--fg);border:2px solid var(--line-strong);box-shadow:0 1px 3px var(--shadow)}
+.btn.ghost:active{box-shadow:none}
+.btn.good{background:var(--good);color:#fff;box-shadow:0 4px 0 var(--good-edge)}
+.btn.good:active{box-shadow:0 1px 0 var(--good-edge)}
+
+/* ---------- Wider screens ---------- */
+@media (min-width:720px){
+  .hero h1{font-size:44px}
+  .ltitle{font-size:38px}
+  .lbody{padding-bottom:170px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Gamification: XP / hearts / streak ---------- */
+.s-streak .ic{color:var(--bad)}
+.s-heart .ic{color:var(--bad)}
+.s-xp .ic{color:var(--gold)}
+.chip.k-quiz{background:var(--gold);color:var(--on-gold);border-color:transparent}
+
+.notice{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;
+  background:var(--bad-soft);color:var(--bad-fg);border:2px solid transparent;font:600 14px/1.4 var(--font-body)}
+.notice .ic{font-size:18px;flex:none}
+.notice span{flex:1;min-width:0}
+
+/* ---------- Quiz checkpoints ---------- */
+.quiz{display:grid;gap:14px}
+.q-q{font:800 21px/1.25 var(--font-display);letter-spacing:-.01em;text-wrap:balance}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;
+  min-height:var(--tap);padding:13px 14px;border-radius:14px;background:var(--surface);color:var(--fg);
+  border:2px solid var(--line-strong);box-shadow:0 1px 3px var(--shadow);font:600 15.5px/1.35 var(--font-body)}
+.q-opt:active:not(:disabled){background:var(--surface-2)}
+.q-opt:disabled{cursor:default}
+.q-key{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--surface-2);
+  border:2px solid var(--line);font:700 13px var(--font-mono);color:var(--muted)}
+.q-t{min-width:0}
+.q-mark{font:800 18px/1 var(--font-display)}
+.q-opt.correct{background:var(--good-soft);border-color:var(--good);color:var(--good-fg)}
+.q-opt.correct .q-key{background:var(--good);border-color:var(--good);color:#fff}
+.q-opt.correct .q-mark{color:var(--good)}
+.q-opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad-fg)}
+.q-opt.wrong .q-key{background:var(--bad);border-color:var(--bad);color:#fff}
+.q-opt.wrong .q-mark{color:var(--bad)}
+.q-opt.dim{opacity:.55}
+.q-fb{display:grid;gap:6px;padding:14px 16px;border-radius:14px;border:2px solid transparent}
+.q-fb.good{background:var(--good-soft);color:var(--good-fg)}
+.q-fb.bad{background:var(--bad-soft);color:var(--bad-fg)}
+.q-fb-h{font:800 14px var(--font-display);letter-spacing:-.01em}
+.q-fb p{font-size:15px;line-height:1.5;margin:0}
+.q-hint{font-size:14px;color:var(--muted);text-align:center}
+
+/* ---------- Quiz mascot: Boxy ---------- */
+/* Sibling of #app so lesson re-renders cannot remove it. Docked to the same
+   640px column as the lessons, just above the fixed action bar. */
+.mascot-dock{position:fixed;left:50%;transform:translateX(-50%);width:min(640px,100%);
+  bottom:calc(78px + env(safe-area-inset-bottom,0px));height:118px;pointer-events:none;z-index:19}
+.mascot-slot{position:absolute;right:-20px;bottom:0;width:118px;height:118px;
+  transform:translateX(145%);opacity:0;visibility:hidden;
+  transition:transform .55s cubic-bezier(.17,1.28,.4,1),opacity .25s ease,visibility 0s linear .55s}
+.mascot-slot.in{transform:translateX(0);opacity:1;visibility:visible;
+  transition:transform .55s cubic-bezier(.17,1.28,.4,1),opacity .2s ease}
+.mascot-slot.out{transform:translateX(150%);opacity:0;visibility:hidden;
+  transition:transform .4s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s,visibility 0s linear .5s}
+.mascot-inner{width:100%;height:100%;transform-origin:60% 85%}
+.mascot-art{width:100%;height:100%;overflow:visible;display:block}
+.mascot-shadow{fill:var(--shadow);opacity:.22}
+.bx-box{fill:var(--accent);stroke:var(--accent-edge);stroke-width:3}
+.bx-ear,.bx-foot{fill:var(--accent-edge)}
+.bx-face{fill:var(--surface-2)}
+.bx-eye{fill:var(--fg)}
+.bx-line{fill:none;stroke:var(--fg);stroke-width:3.2;stroke-linecap:round}
+.bx-cheek{fill:#ff8a8a;opacity:0}
+.bx-sweat{fill:var(--accent-hi);opacity:0}
+.bx-spark{fill:var(--gold);opacity:0}
+.bx-sad{opacity:0}
+.mascot-inner.good .bx-eye{opacity:0}
+.mascot-inner.good .bx-happy{opacity:1}
+.mascot-inner.good .bx-cheek{opacity:.62}
+.mascot-inner.bad .bx-sad{opacity:1}
+.mascot-inner.bad .bx-eye{transform:scaleY(.62);transform-box:fill-box;transform-origin:center}
+.mascot-inner.bad .bx-idle-mouth{opacity:0}
+.mascot-inner.good .bx-body{animation:bx-hop .9s ease-out both,bx-bob 1.9s ease-in-out .9s infinite}
+.mascot-inner.good .bx-spark{animation:bx-pop .55s ease-out .2s both}
+.mascot-inner.good .bx-spark path:nth-child(2){animation-delay:.3s}
+.mascot-inner.good .bx-spark path:nth-child(3){animation-delay:.4s}
+@keyframes bx-hop{0%{transform:translateY(0) scale(1)}24%{transform:translateY(-16px) scale(1.04,.95)}52%{transform:translateY(0) scale(.95,1.06)}74%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+@keyframes bx-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bx-pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+/* Boxy peeks over the lower-right of the step; keep feedback copy out of its lane. */
+.q-fb{padding-right:104px}
+@media (max-width:380px){.q-fb{padding-right:88px}}
+
+/* ---------- Reskin: section exam band ---------- */
+.examband{margin:16px calc(50% - 50vw) 0;padding:16px max(16px,calc(50vw - 304px));
+  background:color-mix(in srgb,var(--uc,var(--accent)) 10%,transparent);
+  border-block:2px solid color-mix(in srgb,var(--uc,var(--accent)) 26%,transparent)}
+.examband.locked{background:var(--surface-2);border-color:var(--line)}
+.eb-in{display:flex;align-items:center;gap:12px;max-width:608px;margin:0 auto}
+.eb-txt{flex:1;min-width:0}
+.eb-txt b{display:block;font:800 16px/1.2 var(--font-display);letter-spacing:-.01em}
+.eb-txt span{display:block;margin-top:2px;font:600 12.5px var(--font-mono);color:var(--muted)}
+.eb-btn{min-height:44px;padding:10px 16px;font-size:13px;white-space:nowrap}
+
+/* ---------- Result card (pass / fail) ---------- */
+.lbody.dim{animation:dimbeat 1.2s ease}
+.lbody.result-wrap{min-height:calc(100dvh - var(--top-h,56px));align-content:center}
+@keyframes dimbeat{0%{opacity:1}30%{opacity:.55}100%{opacity:1}}
+.resultcard{position:relative;overflow:hidden;display:grid;gap:16px;justify-items:center;text-align:center;
+  padding:26px 18px 22px;border-radius:18px;border:2px solid var(--line);background:var(--surface)}
+.resultcard.win{border-color:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 18%,transparent)}
+.resultcard.lose{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 14%,transparent)}
+.result-art{width:118px;height:118px}
+.result-mascot{width:118px;height:118px}
+.result-body{display:grid;gap:8px;justify-items:center}
+.result-body .ltitle{font-size:26px}
+.result-actions{display:grid;gap:10px;width:100%;margin-top:4px}
+.missed{display:grid;gap:8px;width:100%;text-align:left;margin-top:4px}
+.missed .ch{font:600 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.missed ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.missed li{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);display:grid;gap:2px}
+.missed li b{font:700 14px/1.35 var(--font-body)}
+.missed li span{font:600 13px var(--font-mono);color:var(--muted);overflow-wrap:anywhere}
+.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ---------- Boxy: fail slump. Static end-state is the pose; the animation only
+   settles into it, so reduced-motion still reads as down (vs the up hop). ---------- */
+.bx-pad{fill:var(--accent-edge)}
+.mascot-inner.bad{filter:saturate(.4)}
+.mascot-inner.bad .bx-body{transform-origin:50% 96%;transform:rotate(8deg) scale(1.02,.94);animation:bx-settle .5s ease-out both}
+.mascot-inner.bad .bx-ear-l{transform-box:fill-box;transform-origin:50% 90%;transform:rotate(-20deg)}
+.mascot-inner.bad .bx-ear-r{transform-box:fill-box;transform-origin:50% 90%;transform:rotate(20deg)}
+.mascot-inner.bad .bx-foot-l{transform-box:fill-box;transform-origin:50% 20%;transform:rotate(-12deg)}
+.mascot-inner.bad .bx-foot-r{transform-box:fill-box;transform-origin:50% 20%;transform:rotate(12deg)}
+.mascot-inner.bad .bx-eye{opacity:0}
+.mascot-inner.bad .bx-eye-sad{opacity:1}
+.mascot-inner.bad .bx-idle-mouth{opacity:0}
+.mascot-inner.bad .bx-sad{opacity:1}
+.mascot-inner.bad .bx-sweat{opacity:1;transform:scale(1.8) translate(-4px,12px);transform-box:fill-box;transform-origin:center;animation:bx-droop 1.6s ease-in both}
+.mascot-inner.bad .mascot-shadow{transform:scale(.85);transform-box:fill-box;transform-origin:center}
+.mascot-inner.good .bx-spark{opacity:1}
+@keyframes bx-settle{0%{transform:rotate(0) scale(1)}100%{transform:rotate(8deg) scale(1.02,.94)}}
+@keyframes bx-droop{0%{opacity:0;transform:scale(1) translate(0,0)}25%{opacity:1}100%{opacity:1;transform:scale(1.8) translate(-4px,12px)}}

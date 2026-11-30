@@ -1,0 +1,109 @@
+/* Course data is loaded as classic globals before this module runs. All shared,
+   mutable app state lives here so render/ and app.js only pass references around. */
+import {loadState, saveState, loadTheme} from "./storage.js?v=1";
+
+export const UNITS = COURSE_UNITS;
+export const LESSONS = COURSE_LESSONS;
+export const BANK = (typeof QUIZ_BANK !== "undefined") ? QUIZ_BANK : {};
+export const REVIEW_N = 10;
+export const FLAT = [];
+UNITS.forEach(function(u, ui) {
+  u.lessons.forEach(function(l, li) { FLAT.push({ id: l.id, ui: ui, li: li }); });
+});
+
+/* loadState() writes the raw backup before validating and performs the exams
+   backfill (migrated:true for fully-done units). saveState() writes the version
+   tag. Both keep boxes-and-arrows-v3 and the __exam__ qk conventions intact. */
+export const S = loadState(null, UNITS);
+saveState(null, S);
+export function save() { saveState(null, S); }
+
+/* Values that are reassigned during a session. Modules import this object, never
+   a destructured snapshot, so they always see the current view/lesson/step. */
+export const session = {
+  view: "home", curId: null, curUi: 0, step: 0,
+  reviewState: null, reviewLesson: null, examLesson: null,
+  lastResult: null, notice: "", theme: loadTheme(null), resumeRow: null
+};
+
+/* ---------- gamification ---------- */
+export function hearts() { return (S.hearts == null ? 5 : S.hearts); }
+export function xp() { return S.xp || 0; }
+export function dayKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+export function bumpStreak() {
+  var t = dayKey();
+  if (S.lastDay === t) return;
+  var y = dayKey(new Date(Date.now() - 86400000));
+  S.streak = (S.lastDay === y) ? (S.streak || 0) + 1 : 1;
+  S.lastDay = t; save();
+}
+export function addXp(n) { S.xp = (S.xp || 0) + n; save(); }
+export function loseHeart() { S.hearts = Math.max(0, hearts() - 1); save(); }
+export function gainHeart() { S.hearts = Math.min(5, hearts() + 1); save(); }
+
+/* ---------- course index / gating ---------- */
+export function byId(id) {
+  return LESSONS[id] || (id === "__review__" ? session.reviewLesson :
+    (id.indexOf("__exam__") === 0 ? session.examLesson : null));
+}
+export function unitOf(ui) { return UNITS[ui]; }
+export function doneCount() { return Object.keys(S.done).length; }
+export function unitDone(ui) {
+  var u = UNITS[ui]; if (!u) return false;
+  return u.lessons.every(function(l) { return S.done[l.id]; });
+}
+export function unitExamPassed(ui) {
+  var u = UNITS[ui]; if (!u) return false;
+  return !!(S.exams && S.exams[u.id] && S.exams[u.id].passed);
+}
+export function unitUnlocked(ui) { return ui === 0 || unitExamPassed(ui - 1); }
+export function firstLockedUnit() {
+  for (var i = 0; i < UNITS.length; i++) { if (!unitUnlocked(i)) return i; }
+  return -1;
+}
+export function nextLesson() {
+  for (var i = 0; i < FLAT.length; i++) {
+    var f = FLAT[i];
+    if (!S.done[f.id] && unitUnlocked(f.ui)) return f;
+  }
+  return null;
+}
+/* Every bank question in the unit. Questions already answered correctly inline
+   are dropped, but never below 2 so a thin bank still demands a real pass. */
+export function examPool(ui) {
+  var uid = UNITS[ui].id, full = [], filtered = [];
+  UNITS[ui].lessons.forEach(function(l) {
+    var qs = BANK[l.id] || [];
+    qs.forEach(function(q, i) {
+      var p = { qk: "__exam__" + uid + "::" + l.id + "#" + i,
+        srcQk: l.id + "#" + i, quiz: q };
+      full.push(p);
+      var a = S.quiz[p.srcQk];
+      if (!(a && a.ok)) filtered.push(p);
+    });
+  });
+  var pick = filtered.length >= 2 ? filtered : full;
+  for (var i = pick.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)), t = pick[i];
+    pick[i] = pick[j]; pick[j] = t;
+  }
+  return pick;
+}
+export function examCount(ui) { return examPool(ui).length; }
+export function lessonUnit(id) {
+  for (var i = 0; i < UNITS.length; i++) {
+    if (UNITS[i].lessons.some(function(l) { return l.id === id; })) return i;
+  }
+  return -1;
+}
+export function resumeTarget() {
+  if (S.last && LESSONS[S.last]) {
+    var ui = lessonUnit(S.last);
+    if (ui >= 0 && unitUnlocked(ui)) return S.last;
+  }
+  var n = nextLesson();
+  return n ? n.id : null;
+}
