@@ -82,8 +82,8 @@ npm run start        # python3 http.server on :3000 serving out/
 
 Opening `index.html` via `file://` is not supported. Phase 3 retired the
 `file-notice.js` fallback and the cache-busting query strings deliberately —
-serve over HTTP. The ten course scripts, `course-quizzes.js` and `app.js` keep
-their fixed load order, declared in `app/layout.tsx` and mirrored in
+serve over HTTP. The ten classic scripts (including `course-quizzes.js`) and the
+`app.js` module keep their fixed load order, declared in `app/layout.tsx` and mirrored in
 `index.html`. Deploy the exported `out/` as a static site; on Vercel the
 Next.js preset detects `output: 'export'`. No server, runtime or backend is needed.
 
