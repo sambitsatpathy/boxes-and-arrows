@@ -14,7 +14,7 @@ Reviewer: @senior. Contract: `docs/nextjs-migration-plan.md` and
 | `npm test` | 13/13 pass |
 | `node --check` on `*.js` + `render/*.js` | 23/23 files, 0 failures |
 | `npm run csp:check` | PASS — 7 served sources, 1 explicit `mascot-concepts.html` exemption, 0 authored inline scripts |
-| `npm run csp:headers` | PASS — 24 named checks; live prod CSP `'self' 'unsafe-inline'` and dev-only `'unsafe-eval'` + `ws:/wss:`, all other directives `'none'` |
+| `npm run csp:headers` | PASS — 23 named checks plus the PASS summary line; live prod CSP `'self' 'unsafe-inline'` and dev-only `'unsafe-eval'` + `ws:/wss:`, all other directives `'none'` |
 | `npm run smoke` (APP_URL=:8785) | 4/4 scenarios on three consecutive clean runs; first attempt hit two transient `ERR_CONNECTION_RESET` console entries and was re-run, not waived |
 | `node tests/pixel-baseline.mjs compare` | 40/40 against `next-v1` v2, no `FLAKE` |
 | `node tests/next-parity.mjs` | four clean runs across two passes: 30/30 sprite symbols byte-for-byte, exact 31,941-char home DOM, focus `H1.ltitle`, `role=group` with resolvable `aria-describedby`, 2 tab stops, zero failed requests; two earlier attempts failed with named `ERR_CONNECTION_RESET` assets and were re-run |

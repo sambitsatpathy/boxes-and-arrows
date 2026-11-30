@@ -98,14 +98,16 @@ node tests/pixel-baseline.mjs compare  # 40-case §4 pixel gate against out/
 npm run csp:check                      # no authored inline <script> in served sources
 npm run csp:headers                    # prod/dev CSP plus live dev headers
 node tests/next-parity.mjs             # DOM/focus/sprite parity on out/
+node tests/next-parity-report.mjs       # 40/40 shell, script-order and parity assertions
 ```
 
-Both browser harnesses default to a fresh threaded server at
-`http://127.0.0.1:8771/` serving `out/`; `APP_URL` overrides. Do not use the
-retired `:8765` host, which resets Chrome connections. The active pixel
-baseline is versioned `next-v1` v2 in `tests/pixels/manifest.json`; the legacy
-`6caa406` baseline is archived under `tests/pixels/archive/6caa406/`.
-See `tests/PIXELS.md` for the capture protocol.
+`tests/smoke.mjs` and `tests/pixel-baseline.mjs` default to a fresh threaded server
+at `http://127.0.0.1:8771/` serving `out/`; `tests/next-parity.mjs` and
+`tests/next-parity-report.mjs` default to `http://127.0.0.1:8768/`. `APP_URL` overrides
+the default for all four harnesses. Do not use the retired `:8765` host, which resets
+Chrome connections. The active pixel baseline is versioned `next-v1` v2 in
+`tests/pixels/manifest.json`; the legacy `6caa406` baseline is archived under
+`tests/pixels/archive/6caa406/`. See `tests/PIXELS.md` for the capture protocol.
 
 ## Content source
 
