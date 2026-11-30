@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-/* Pixel non-regression baseline for the module refactor.
-   `node tests/pixel-baseline.mjs capture` -> PNGs + SHA manifest + DOM assertions
+/* Pixel non-regression baseline — Phase 4 harness cutover.
+   `node tests/pixel-baseline.mjs capture` -> PNGs + versioned SHA manifest + DOM assertions
    `node tests/pixel-baseline.mjs compare` -> re-capture and compare (threshold 0)
-   Baseline must be captured from a clean worktree at 806caf9 (separate server).
-   Protocol follows docs/a11y-visual-nonregression-spec.md §4.
-   See tests/PIXELS.md for provenance and the font-fallback trade-off. */
+   Baseline source is the built Next app in out/ (static export), served on a fresh
+   threaded server (default http://127.0.0.1:8771/). The 6caa406/806caf9 legacy
+   baseline is archived under tests/pixels/archive/6caa406 and is never expected
+   for out/. Protocol follows docs/a11y-visual-nonregression-spec.md §4.
+   See tests/PIXELS.md for provenance, the font-fallback trade-off and versioning. */
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -13,7 +15,10 @@ import puppeteer from "puppeteer-core";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "tests", "pixels");
-const URL_BASE = process.env.APP_URL || "http://127.0.0.1:8766/";
+/* Fresh server for out/; :8765/:8766 are the retired legacy hosts. */
+const URL_BASE = process.env.APP_URL || "http://127.0.0.1:8771/";
+const BASELINE_VERSION = 2;
+const BASELINE_LABEL = "next-v1";
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const MODE = process.argv[2] || "compare";
 const WIDTHS = { px320: 320, px390: 390, px719: 719, px720: 720, px1280: 1280 };
@@ -36,14 +41,29 @@ probe.on("requestfailed", (r) => {
   const f = r.failure();
   probeFails.push(r.url() + " :: " + ((f && f.errorText) || "unknown"));
 });
-await probe.goto(URL_BASE + "?probe=" + stamp(), { waitUntil: "domcontentloaded" });
-if (probeFails.length) throw new Error("probe failed requests: " + probeFails.join(" | "));
-try { await probe.waitForSelector("#app .hero", { timeout: 15000 }); }
-catch (e) { throw new Error("probe boot timeout; failed requests: " + (probeFails.join(" | ") || "none")); }
-const meta = await probe.evaluate(() => ({
-  units: (window.COURSE_UNITS || []).map((u) => u.id),
-  lessons: Object.keys(window.COURSE_LESSONS || {}),
-}));
+/* Freshen the probe page on a dropped subresource; report every failed URL.
+   A static server can reset one keep-alive socket during the script burst. */
+let meta;
+for (let attempt = 1; attempt <= 3; attempt++) {
+  probeFails.length = 0;
+  try {
+    await probe.goto(URL_BASE + "?probe=" + stamp(), { waitUntil: "domcontentloaded" });
+    if (probeFails.length) throw new Error("failed requests: " + probeFails.join(" | "));
+    await probe.waitForSelector("#app .hero", { timeout: 15000 });
+    await probe.waitForFunction(() => Object.keys(window.COURSE_LESSONS || {}).length > 0,
+      { timeout: 15000 });
+    meta = await probe.evaluate(() => ({
+      units: (window.COURSE_UNITS || []).map((u) => u.id),
+      lessons: Object.keys(window.COURSE_LESSONS || {}),
+    }));
+    break;
+  } catch (e) {
+    if (attempt === 3)
+      throw new Error(`probe failed after ${attempt} attempts: ${e.message}; ` +
+        `failed requests: ${probeFails.join(" | ") || "none"}`);
+    await sleep(300);
+  }
+}
 await probeCtx.close();
 
 const unlocked = (extra) => {
@@ -236,11 +256,35 @@ if (!["capture", "compare"].includes(MODE)) {
   console.error("usage: node tests/pixel-baseline.mjs [capture|compare]");
   process.exit(2);
 }
+/* Re-baselining is a deliberate, one-off act: require an explicit opt-in so an
+   accidental `capture` can never silently replace the expected hashes. */
+if (MODE === "capture" && process.env.INTENTIONAL_REBASELINE !== "1") {
+  console.error("capture replaces the expected baseline. Re-baseline intentionally with:\n" +
+    "  INTENTIONAL_REBASELINE=1 APP_URL=<fresh out/ server> node tests/pixel-baseline.mjs capture");
+  process.exit(2);
+}
 if (MODE === "capture") fs.mkdirSync(OUT, { recursive: true });
 const manifestPath = path.join(OUT, "manifest.json");
 const assertPath = path.join(OUT, "assertions.json");
-const manifest = MODE === "compare" ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : {};
-const assertions = MODE === "compare" ? JSON.parse(fs.readFileSync(assertPath, "utf8")) : {};
+/* A versioned manifest keeps the archived 6caa406/806caf9 hashes out of the
+   compare path — they describe the legacy host, not the statically exported app. */
+function readVersioned(file) {
+  const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (doc.version !== BASELINE_VERSION || doc.label !== BASELINE_LABEL || !doc.cases)
+    throw new Error(`${file}: expected ${BASELINE_LABEL} v${BASELINE_VERSION}; ` +
+      "legacy/unversioned baselines must not be used as expected for out/");
+  return doc;
+}
+let manifest = {
+  version: BASELINE_VERSION, label: BASELINE_LABEL,
+  source: URL_BASE, capturedAt: new Date().toISOString(), cases: {},
+};
+let assertions = { version: BASELINE_VERSION, label: BASELINE_LABEL, cases: {} };
+if (MODE === "compare") {
+  manifest = readVersioned(manifestPath);
+  assertions = readVersioned(assertPath);
+  console.log(`baseline: ${manifest.label} v${manifest.version} from ${manifest.source}`);
+}
 let failures = 0, total = 0;
 for (const c of CASES) {
   for (const w of c.widths) {
@@ -252,10 +296,10 @@ for (const c of CASES) {
         const { png, facts } = await captureCase(c, WIDTHS[w]);
         if (MODE === "capture") {
           fs.writeFileSync(path.join(OUT, key), png);
-          manifest[key] = hash(png);
-          assertions[key] = facts;
+          manifest.cases[key] = hash(png);
+          assertions.cases[key] = facts;
         } else {
-          const want = manifest[key];
+          const want = manifest.cases[key];
           if (!want) { console.log(`FAIL ${key}: no baseline`); failures++; }
           else {
             const base = pngSize(fs.readFileSync(path.join(OUT, key)));
@@ -264,7 +308,7 @@ for (const c of CASES) {
               console.log(`FLAKE ${key}: page size ${base.w}x${base.h} -> ${now.w}x${now.h}; re-capture before judging the slice`);
               failures++;
             } else if (hash(png) !== want) { console.log(`FAIL ${key}: pixel diff`); failures++; }
-            else if (JSON.stringify(facts) !== JSON.stringify(assertions[key])) {
+            else if (JSON.stringify(facts) !== JSON.stringify(assertions.cases[key])) {
               console.log(`FAIL ${key}: DOM assertion drift`); failures++;
             }
           }
@@ -282,5 +326,6 @@ if (MODE === "capture") {
   fs.writeFileSync(assertPath, JSON.stringify(assertions, null, 2) + "\n");
 }
 await browser.close();
-console.log(`${MODE}: ${total - failures}/${total} cases ok`);
+console.log(`${MODE}: ${total - failures}/${total} cases ok ` +
+  `(baseline ${manifest.label} v${manifest.version}, app ${URL_BASE})`);
 process.exit(failures ? 1 : 0);

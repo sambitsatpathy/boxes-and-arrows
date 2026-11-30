@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-/* Regression harness for the boxes-and-arrows static app.
+/* Regression harness for the boxes-and-arrows app.
    `node tests/smoke.mjs capture` records the current rendered HTML of the
    representative views into tests/fixtures; `node tests/smoke.mjs compare`
    re-renders them and fails on any HTML difference or console error.
-   Run it against a server on localhost:8765 (APP_URL overrides). */
+   Phase 4 cutover: defaults to the built Next app in out/, served from a fresh
+   threaded server on http://127.0.0.1:8771/ (APP_URL overrides). */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +12,7 @@ import puppeteer from "puppeteer-core";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
-const URL_BASE = process.env.APP_URL || "http://localhost:8765/";
+const URL_BASE = process.env.APP_URL || "http://127.0.0.1:8771/";
 const CHROME = process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const MODE = process.argv[2] || "compare";
@@ -45,13 +46,29 @@ async function launch() {
   return { browser, page };
 }
 
-async function boot(page) {
-  netFails.length = 0;
-  await page.goto(URL_BASE + "?t=" + stamp(), { waitUntil: "domcontentloaded" });
-  if (netFails.length) throw new Error("failed requests: " + netFails.join(" | "));
-  try { await page.waitForSelector("#app .hero", { timeout: 10000 }); }
-  catch (e) { throw new Error("boot timeout; failed requests: " + (netFails.join(" | ") || "none")); }
+/* A burst of classic scripts can trip a static server's keep-alive socket once;
+   retry the navigation and name every failed asset if it persists. */
+async function loadApp(page) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    netFails.length = 0;
+    try {
+      await page.goto(URL_BASE + "?t=" + stamp(), { waitUntil: "domcontentloaded" });
+      if (netFails.length) throw new Error("failed requests: " + netFails.join(" | "));
+      await page.waitForSelector("#app .hero", { timeout: 10000 });
+      /* Course data must be complete before scenarios pick lessons by index. */
+      await page.waitForFunction(() => Object.keys(window.COURSE_LESSONS || {}).length > 0,
+        { timeout: 10000 });
+      return;
+    } catch (e) {
+      if (attempt === 3)
+        throw new Error(`boot failed after ${attempt} attempts: ${e.message}; ` +
+          `failed requests: ${netFails.join(" | ") || "none"}`);
+      await sleep(300);
+    }
+  }
 }
+
+async function boot(page) { await loadApp(page); }
 
 /* Build a state that unlocks every unit without marking any lesson done. */
 async function seed(page, mutations) {
@@ -64,8 +81,7 @@ async function seed(page, mutations) {
     localStorage.clear();
     localStorage.setItem("boxes-and-arrows-v3", JSON.stringify(fresh));
   }, mutations || {});
-  await page.goto(URL_BASE + "?t=" + stamp(), { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#app .hero", { timeout: 10000 });
+  await loadApp(page);
 }
 
 const SCENARIOS = {

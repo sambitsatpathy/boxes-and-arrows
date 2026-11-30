@@ -70,8 +70,13 @@ their fixed load order. Deploy on Vercel with framework preset
 **Other**, no build command, output directory `.`.
 
 Checks: `npm test` (pure helpers and course-data counts), `node tests/smoke.mjs compare`
-(rendered-HTML baseline), and `APP_URL=<refactored-build> node tests/pixel-baseline.mjs compare`
-against the captured `tests/pixels/manifest.json` baseline.
+(rendered-HTML baseline) and `node tests/pixel-baseline.mjs compare` (40-case §4
+pixel gate). Both harnesses now default to the built Next app in `out/` served
+from a fresh threaded server on `http://127.0.0.1:8771/`; `APP_URL` overrides.
+The active pixel baseline is versioned `next-v1` v2 in
+`tests/pixels/manifest.json`; the legacy `6caa406` baseline is archived under
+`tests/pixels/archive/6caa406`. See `tests/PIXELS.md` for the protocol and
+serve command.
 
 ## Content source
 

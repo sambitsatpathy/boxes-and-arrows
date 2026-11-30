@@ -50,10 +50,10 @@ Each is enforced as follows; none contradicts the list above, they add implement
 |---|---|---|---|
 | 0 | ADR + frozen `6caa406` parity baseline | @senior signs ADR | done (`197e360`) |
 | 1 | Next 16 scaffold beside legacy; legacy still on `:8765` | build/typecheck, 13/13, smoke 4/4, pixels 40/40 | done (`1976928`) |
-| 2 | Lift shell, keep engine (below) | DOM + focus parity on the Next build; legacy gates unchanged | ready, @coder |
-| 3 | CSP rollout, cache-buster and `file://` retirement, scoped inline-script check | live prod/dev headers verified; smoke 4/4 | blocked on 2 |
-| 4 | Harness cutover to the Next app, intentional re-baseline | 40/40 on new manifest version; old baseline archived | blocked on 3 |
-| 5 | Docs sync and final cutover, `CLAUDE.md` once consent exists | full suite + @senior §0–§5 review | blocked on 4 |
+| 2 | Lift shell, keep engine (below) | DOM + focus parity on the Next build; legacy gates unchanged | done (`92722f3`) |
+| 3 | CSP rollout, cache-buster and `file://` retirement, scoped inline-script check | live prod/dev headers verified; smoke 4/4 | done (`ca3dd86`) |
+| 4 | Harness cutover to the Next app, intentional re-baseline | 40/40 on new manifest version; old baseline archived | done (`next-v1` v2, 40/40 ×2, no FLAKE) |
+| 5 | Docs sync and final cutover, `CLAUDE.md` once consent exists | full suite + @senior §0–§5 review | blocked on `Allow once` for `CLAUDE.md` |
 
 **Accepted limitation to document in Phase 5:** explicit light/dark overrides that differ from
 the OS preference will flash the OS theme before hydration. ADR-0001 forbids an authored inline
@@ -94,3 +94,7 @@ Exit gate: `npm run build` and `npm run typecheck` clean, 13/13 tests, smoke 4/4
   blocked, reduced motion, seeded localStorage/random state, mascot/confetti hidden, fail-fast
   `requestfailed` reporting and the PNG-dimension `FLAKE` rule.
 - Exit gate: 40/40 on the new manifest with no `FLAKE` line.
+- Result (Phase 4): `next-v1` v2 captured once from `out/` at `ca3dd86` on a fresh
+  threaded server (`:8771`); two independent compares returned 40/40 with no
+  `FLAKE` and 40 distinct hashes. Legacy baseline moved to
+  `tests/pixels/archive/6caa406/`. See `docs/phase4-harness-cutover-report.md`.
