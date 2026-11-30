@@ -29,6 +29,21 @@ Owner of gates: @senior. Implementer: @coder. System: `/Users/sambit/projects/bo
    auth/backend, decision steps, course-content rewording. `CLAUDE.md` sync remains blocked
    on the on-device one-shot **Allow once** approval — no agent edit until it is granted.
 
+## Reconciliation with the seven relayed constraints (verbatim, `666cf8b`)
+
+These are the seven carried by @chat-gpt, split between @coder's four and @designer's three.
+Each is enforced as follows; none contradicts the list above, they add implementation detail.
+
+| # | Relayed constraint | Enforced in |
+|---|---|---|
+| 1 | `app.js`/`state.js` touch `document`/`window` at module evaluation; `'use client'` wrapper with `next/dynamic(..., {ssr:false})`, no progress SSR | Phase 2 below — wrapper requirement |
+| 2 | Ten classic scripts in exact order via `next/script beforeInteractive` in the **root layout**; no `onLoad`/`onReady` in Server Components | Phase 2 below |
+| 3 | Port `#app`, `#splash`, `#mascot-inner` exactly — `app.js`, `killSplash()`, `measureTop()` resolve them at boot | Phase 2 below |
+| 4 | `:8765` resets Chrome connections; use a fresh server for `out/` cutover, keep fail-fast and FLAKE | Phase 4 protocol below |
+| 5 | Whole ~30-symbol sprite byte-for-byte, single source of truth, checked on rendered output | Phase 2 sprite check below |
+| 6 | Dark-mode flash accepted explicitly (or server-safe first paint) | Accepted limitation above; Phase 5 docs |
+| 7 | Phase 4 re-baselines from `out/` under the §4 protocol; never compare to `806caf9` as expected | Phase 4 protocol below |
+
 ## Phase map
 
 | Phase | Scope | Gate | Status |
@@ -48,9 +63,15 @@ boot script, so there is no pre-paint theme fix; record this as accepted, not as
 
 - Port `index.html` IDs, ARIA, icon symbols, splash overlay and meta copy into
   `app/layout.tsx` / `app/page.tsx`. Match the DOM byte-for-byte where the §4 snapshots assert.
-  **Explicit extra check:** port the ~30 `<symbol id="i-*">` sprite definitions byte-for-byte
-  and assert their presence — the sprite is not in any §4 snapshot, so DOM parity alone will
-  not catch blank icons.
+  - **Explicit extra check:** port the ~30 `<symbol id="i-*">` sprite definitions byte-for-byte
+    and assert their presence — the sprite is not in any §4 snapshot, so DOM parity alone will
+    not catch blank icons. Use **one source of truth** (`app/sprite.ts` imported by the layout),
+    not a hand-ported JSX copy, and compare the symbol ID set and markup on the **rendered Next
+    output** against `index.html`, not against the module.
+  - `'use client'` wrapper with `next/dynamic(..., {ssr:false})` for the bootstrap — the root
+    layout is a Server Component and cannot import `app.js`/`state.js` directly. No `onLoad` /
+    `onReady` on `beforeInteractive` scripts. `#app`, `#splash` and `#mascot-inner` must keep
+    their exact IDs because `app.js`, `killSplash()` and `measureTop()` resolve them at boot.
 - Serve the legacy JS/CSS as static assets in `public/` (or equivalent), preserving their
   URLs and cache-busters for now. Load the ten classic course scripts in exact order via
   `next/script beforeInteractive`; import `app.js` client-only after hydration.
@@ -62,3 +83,14 @@ boot script, so there is no pre-paint theme fix; record this as accepted, not as
 
 Exit gate: `npm run build` and `npm run typecheck` clean, 13/13 tests, smoke 4/4, pixels
 40/40 on legacy, plus a short parity report (DOM diffs and focus targets) on the Next build.
+
+## Phase 4 cutover protocol
+
+- Serve `out/` from a **fresh** HTTP server; `:8765` intermittently resets Chrome connections.
+- Re-baseline **once, intentionally**, from the built Next app into a new manifest version;
+  archive the `6caa406` baseline. Never compare `out/` against the `806caf9`/legacy expected —
+  that conflates host changes with regressions.
+- Keep the §4 protocol from `tests/PIXELS.md`: 40 cases, explicit lesson + step indices, fonts
+  blocked, reduced motion, seeded localStorage/random state, mascot/confetti hidden, fail-fast
+  `requestfailed` reporting and the PNG-dimension `FLAKE` rule.
+- Exit gate: 40/40 on the new manifest with no `FLAKE` line.
