@@ -40,10 +40,17 @@ Owner of gates: @senior. Implementer: @coder. System: `/Users/sambit/projects/bo
 | 4 | Harness cutover to the Next app, intentional re-baseline | 40/40 on new manifest version; old baseline archived | blocked on 3 |
 | 5 | Docs sync and final cutover, `CLAUDE.md` once consent exists | full suite + @senior §0–§5 review | blocked on 4 |
 
+**Accepted limitation to document in Phase 5:** explicit light/dark overrides that differ from
+the OS preference will flash the OS theme before hydration. ADR-0001 forbids an authored inline
+boot script, so there is no pre-paint theme fix; record this as accepted, not as a defect.
+
 ## Phase 2 — lift the shell, keep the engine (start signal)
 
 - Port `index.html` IDs, ARIA, icon symbols, splash overlay and meta copy into
   `app/layout.tsx` / `app/page.tsx`. Match the DOM byte-for-byte where the §4 snapshots assert.
+  **Explicit extra check:** port the ~30 `<symbol id="i-*">` sprite definitions byte-for-byte
+  and assert their presence — the sprite is not in any §4 snapshot, so DOM parity alone will
+  not catch blank icons.
 - Serve the legacy JS/CSS as static assets in `public/` (or equivalent), preserving their
   URLs and cache-busters for now. Load the ten classic course scripts in exact order via
   `next/script beforeInteractive`; import `app.js` client-only after hydration.
