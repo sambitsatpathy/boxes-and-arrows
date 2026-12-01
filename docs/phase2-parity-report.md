@@ -1,6 +1,6 @@
 # Phase 2 parity report — Next static export
 
-Generated 2026-11-30T04:24:25.061Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
+Generated 2026-12-01T03:33:33.800Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
 
 ## Result
 
