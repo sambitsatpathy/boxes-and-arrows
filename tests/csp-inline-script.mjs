@@ -5,20 +5,15 @@
 
    Scope is source, never build output: Next's `self.__next_f.push(...)` hydration
    payloads in out/ are inline by design and must not fail this check. Only the
-   served app sources named by the ADR are scanned; mascot-concepts.html is an
-   explicit exemption (standalone ideation page, inline <script> at line 333,
-   never loaded by the app). */
+   served app sources named by the ADR are scanned. mascot-concepts.html was the
+   standalone ideation page, but it was retired in Phase 3 (delete 367f19f), so no
+   file-level exemption applies. */
+
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-/* Exempt by name, not by accident: the exemption is reported on every run. */
-const EXEMPT = new Map([
-  ["mascot-concepts.html",
-    "standalone ideation page, inline <script> at line 333, never served by the app"],
-]);
 
 /* Served app sources only (ADR-0001 consequences). `components/` is picked up
    when it exists; out/, .next/, node_modules/, tests/ and docs/ are never scanned. */
@@ -50,9 +45,8 @@ function inlineScripts(text) {
   return hits;
 }
 
-const sources = SOURCE_ROOTS.flatMap(collect)
-  .filter((rel) => !EXEMPT.has(rel))
-  .sort();
+const sources = SOURCE_ROOTS.flatMap(collect).sort();
+
 if (!sources.length) {
   console.error("FAIL no served sources found — check SOURCE_ROOTS");
   process.exit(1);
@@ -66,19 +60,8 @@ for (const rel of sources) {
   }
 }
 
-for (const [rel, reason] of EXEMPT) {
-  const abs = path.join(ROOT, rel);
-  if (!fs.existsSync(abs)) {
-    console.error(`FAIL exempt target missing: ${rel}`);
-    failures++;
-    continue;
-  }
-  const hits = inlineScripts(fs.readFileSync(abs, "utf8"));
-  console.log(`EXEMPT ${rel} :: ${reason} (${hits.length} inline script found${hits.length ? " at line " + hits[0].line : ""})`);
-}
-
 if (failures) {
   console.error(`INLINE_SCRIPT_CHECK FAIL: ${failures} authored inline script(s) in served sources`);
   process.exit(1);
 }
-console.log(`INLINE_SCRIPT_CHECK PASS: ${sources.length} served sources scanned, ${EXEMPT.size} explicit exemption, 0 authored inline scripts`);
+console.log(`INLINE_SCRIPT_CHECK PASS: ${sources.length} served sources scanned, 0 authored inline scripts`);
