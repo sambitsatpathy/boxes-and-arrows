@@ -61,8 +61,9 @@ The legacy static tree remains the source of truth for course data and rendered 
 - `storage.js`, `state.js`, `diagram.js`, `quiz.js`, `interactions.js`, `util.js`, `render/*` —
   ES modules extracted from the former monolithic `app.js`.
 - `file-notice.js` — retired in Phase 3; do not reintroduce it.
-- `mascot-concepts.html` — standalone ideation board with three animated mascot concepts (not loaded by the app; its inline `<script>` is exempt from the CSP check).
-- `vercel.json` — static hosting + production CSP (`script-src 'self' 'unsafe-inline'`).
+- `mascot-concepts.html` — retired (commit `367f19f`); do not reintroduce it.
+- `vercel.json` — pins the Vercel build (`npm ci`, `npm run build`, output directory `out`,
+  no framework preset) plus the production CSP (`script-src 'self' 'unsafe-inline'`).
 - `next.config.mjs` — `output: 'export'`; CSP relaxation (`'unsafe-eval'`, HMR websockets) is dev-only.
 - `docs/nextjs-migration-plan.md`, `docs/adr-0001-nextjs-csp-and-export.md` — migration
   contract and the accepted static-export/CSP decision.
@@ -84,8 +85,11 @@ Opening `index.html` via `file://` is not supported. Phase 3 retired the
 `file-notice.js` fallback and the cache-busting query strings deliberately —
 serve over HTTP. The ten classic scripts (including `course-quizzes.js`) and the
 `app.js` module keep their fixed load order, declared in `app/layout.tsx` and mirrored in
-`index.html`. Deploy the exported `out/` as a static site; on Vercel the
-Next.js preset detects `output: 'export'`. No server, runtime or backend is needed.
+`index.html`. Deploy the exported `out/` as a static site. On Vercel, `vercel.json` sets the
+install/build commands and `outputDirectory: "out"` explicitly — without it an "Other"
+project defaults to `public/`, which has no `index.html` and returns 404. Vercel also blocks
+commits whose git author email is not linked to a GitHub account with access to the project.
+No server, runtime or backend is needed.
 
 Checks (full suite):
 
@@ -153,8 +157,8 @@ Chrome connections. The active pixel baseline is versioned `next-v1` v2 in
 - Production CSP lives in `vercel.json`: `script-src 'self' 'unsafe-inline'` (Next's
   static-export hydration payloads need inline execution); `connect-src`, `base-uri`,
   `form-action` and `frame-ancestors` remain `'none'`. No authored inline `<script>` in
-  served sources; `npm run csp:check` enforces this (the `mascot-concepts.html` ideation
-  page is the sole explicit exemption). `'unsafe-eval'` and HMR websockets are dev-only
+  served sources; `npm run csp:check` enforces this (no file exemptions remain).
+  `'unsafe-eval'` and HMR websockets are dev-only
   in `next.config.mjs` and must never reach production.
 - Persistence is `localStorage` only, under `boxes-and-arrows-v3` (progress, XP, hearts,
   streak, quiz answers) and `boxes-and-arrows-theme` (colour theme). Theme defaults to

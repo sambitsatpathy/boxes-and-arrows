@@ -4,26 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Boxes & Arrows is a static, no-backend, no-build course app for learning system design.
-Everything runs in the browser: a home "course map" of units, and a step-by-step lesson
-walker where each step is a short walkthrough with a boxes-and-arrows SVG diagram. Units are
-gated by a **section exam** (pass at 70%) that unlocks the next unit. Progress is stored in
-`localStorage`. There is no server, no AI service and no bundler. There **is** a regression
-suite (see Commands). Current content: **18 units / 71 lessons / 885 steps**, with 90 quiz
-steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
+Boxes & Arrows is a no-backend course app for learning system design, built with **Next.js
+as a static export** (`output: 'export'` → `out/`). Everything runs in the browser: a home
+"course map" of units, and a step-by-step lesson walker where each step is a short
+walkthrough with a boxes-and-arrows SVG diagram. Units are gated by a **section exam** (pass
+at 70%) that unlocks the next unit. Progress is stored in `localStorage`. There is no
+server, no AI service and no Node runtime in production.
+
+Next is only the shell (document, splash, SVG sprite, script loading). The course engine is
+the original vanilla JS — classic course-data scripts plus the `app.js` ES module — and it is
+**not** bundled or rewritten in React (ADR-0001, `docs/nextjs-migration-plan.md`). There is a
+full regression suite (see Commands). Current content: **18 units / 71 lessons / 885 steps**,
+with 90 quiz steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
 
 ## Commands
 
-Run locally (serves `index.html` and the JS/CSS at the root):
-
 ```sh
-npx serve .
-# or: python3 -m http.server 8080
+npm ci                # install (Vercel runs this too)
+npm run dev           # next dev with HMR; dev-only relaxed CSP from next.config.mjs
+npm run build         # static export into out/ (3 prerendered pages)
+npm run start         # python3 http.server on :3000 serving out/ (build first)
+npm run typecheck     # tsc --noEmit
 ```
 
-The app can also be opened directly with `open index.html` (with a documented `file://` drop).
-Deploy on Vercel: framework preset "Other", no build command, output directory `.`. Any static
-host works.
+Opening `index.html` directly or via `file://` is **not supported** — serve over HTTP. The
+root `index.html` is only the parity/DOM fixture source and is never deployed.
 
 Syntax-check all scripts (course files + module files):
 
@@ -31,26 +36,74 @@ Syntax-check all scripts (course files + module files):
 for f in *.js render/*.js; do node --check "$f"; done
 ```
 
-Regression gates:
+Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                              # node --import ./tests/register.mjs --test tests/*.test.mjs — 13 tests
-npm run smoke                         # 4 structural HTML fixtures (quiz step, diagram step, result card)
-node tests/pixel-baseline.mjs compare  # 40 exact pixel baselines, captured from clean 806caf9
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 13 tests
+npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
+npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
+npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
+node tests/pixel-baseline.mjs compare  # 40 exact pixel baselines, "next-v1" v2 (APP_URL, default :8771)
+node tests/next-parity.mjs             # DOM/focus/sprite parity against out/ (APP_URL, default :8768)
+node tests/next-parity-report.mjs      # 40 shell, script-order, public/-copy and parity assertions
 ```
 
-There is no lint or build step. Changes appear on a browser refresh. Asset URLs in `index.html`
-carry cache-busting query strings (`?v=...`); bump them when editing a file so cached copies are
-invalidated. Re-read these files before editing if another session has touched the repo — the
-cache-buster counter is shared. Keep this file in sync with any structural change; it is the
-primary context future agents get.
+The smoke / pixel / parity harnesses need a server already serving `out/` at `APP_URL`
+(e.g. `python3 -m http.server 8771 --directory out`, or `npm run start` with
+`APP_URL=http://127.0.0.1:3000/`). Do not use the retired `:8765` host. `tests/PIXELS.md` has
+the capture protocol; the legacy `6caa406` baseline is archived in `tests/pixels/archive/`.
+
+**Editing rule — root files are the source, `public/` is a copy.** Next serves static assets
+from `public/`, which must stay **byte-identical** to the root originals (checked by
+`next-parity-report.mjs`). After editing any root `*.js`, `render/*.js`, `styles.css` or
+`favicon.svg`, sync and rebuild:
+
+```sh
+for f in *.js render/*.js styles.css favicon.svg; do cp "$f" "public/$f"; done
+npm run build
+```
+
+There are no cache-busting `?v=` query strings (retired in Phase 3) — do not reintroduce them.
+Keep this file in sync with any structural change; it is the primary context future agents get.
+
+## Deployment (Vercel)
+
+`vercel.json` pins the build so it does not depend on the dashboard preset:
+`"framework": null`, `"installCommand": "npm ci"`, `"buildCommand": "npm run build"`,
+`"outputDirectory": "out"`, plus `cleanUrls` and the security headers/CSP. Keep the output
+directory at `out/`: Vercel's default for an "Other" project with a build script is `public/`,
+which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once).
+
+- Vercel blocks deployments whose **git author email is not linked to a GitHub account that
+  has access to the project** ("GitHub couldn't verify an account for the commit" / "Git
+  author … must have access to the project"). Commit with a GitHub-verified email, e.g.
+  `git config user.email "<verified address or …@users.noreply.github.com>"`.
+- After an Instant Rollback Vercel stops auto-promoting new deployments to the production
+  domain; promote the new deployment manually.
+- Any static host also works: deploy `out/` after `npm run build`.
 
 ## Architecture
 
 **Files and ownership**
 
-- `index.html` — page shell, SVG icon symbols, cache-busted `<script>`/`<link>` tags, noscript
-  fallback, and the `#splash` overlay (outside `#app`).
+- `app/layout.tsx` — the **real page shell** (Server Component): metadata/viewport, Google
+  Fonts links, SVG sprite, the `#splash` overlay (outside `#app`), the Boxy mascot dock, the
+  noscript fallback, and the ten classic scripts loaded in fixed order via `next/script`
+  `strategy="beforeInteractive"` (no callbacks). `app/page.tsx` renders only an empty
+  `<div id="app" />`; the legacy module owns that subtree.
+- `app/AppBoot.tsx`, `app/AppModule.tsx` — client-only bootstrap (`dynamic(..., {ssr:false})`):
+  after hydration, an effect injects `<script type="module" src="/app.js">`. `app.js` is
+  never bundled by Next and never server-rendered.
+- `app/sprite.ts` — single source of truth for the ~30 `<symbol id="i-*">` icon definitions
+  (byte-identical to the symbols in `index.html`).
+- `index.html` — the original static shell, kept only as the parity/DOM fixture source. It is
+  **not served**; keep its script order in sync with `app/layout.tsx` anyway.
+- `next.config.mjs` — `output: 'export'`, `reactStrictMode`, `agentRules: false`, and the
+  **dev-only** relaxed CSP headers (`'unsafe-eval'`, HMR websockets). `tsconfig.json` is the
+  Next/TypeScript config (`npm run typecheck`).
+- `public/` — byte-identical copies of the root assets (`*.js`, `render/*.js`, `styles.css`,
+  `favicon.svg`) that Next serves from the site root. Root files are the source; see the
+  editing rule under Commands.
 - `styles.css` — all styling (mobile-first, light/dark). Unit accents are CSS vars `--u1` … `--u18`,
   defined in the light `:root`, the `prefers-color-scheme:dark` block, and the
   `:root[data-theme="dark"]` block — update all three when adding a unit.
@@ -63,9 +116,9 @@ primary context future agents get.
   `.src` body line.
 - `course-quizzes.js` — the quiz bank as a plain global: `QUIZ_BANK`, exposed before `app.js`.
   Feeds the inline "Quick check" steps, the section exams (`examPool`) and Review mode.
-- `file-notice.js` — small notice for the `file://` drop.
-- `app.js` — **module bootstrap/orchestration entry only** (`type="module"`). Wires storage,
-  state, events and renderers; no longer contains the whole app.
+- `app.js` — **module bootstrap/orchestration entry only** (`type="module"`, injected after
+  hydration by `app/AppModule.tsx`). Wires storage, state, events and renderers; no longer
+  contains the whole app.
 - `storage.js` — versioned validation, backup-before-save, export/import, theme persistence.
 - `state.js` — `UNITS` / `session` / `nextLesson` and derived progress state.
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,
@@ -75,20 +128,28 @@ primary context future agents get.
 - `util.js` — shared helpers (`esc()` etc.).
 - `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/mascot.js`,
   `render/quiz-view.js`, `render/result.js` — all HTML-string view builders.
-- `mascot-concepts.html` — standalone ideation page with animated mascot concepts; **not** loaded by the app.
-- `vercel.json` — static hosting + security headers (CSP). Keep changes CSP-compatible.
-- `docs/system-guides-inventory.md` — 63 mapped ByteByteGo guides and the unit plan drawn from them.
-- `docs/a11y-visual-nonregression-spec.md` — the a11y + visual contract verified against the served app.
-- `tests/PIXELS.md`, `tests/pixels/` — 40-case pixel-baseline provenance and manifest.
-- `tests/*.test.mjs`, `tests/smoke.mjs`, `tests/fixtures/` — regression harness.
+- `vercel.json` — build/output settings (see Deployment), security headers and the production
+  CSP. Keep changes CSP-compatible.
+- `docs/` — `nextjs-migration-plan.md` and `adr-0001-nextjs-csp-and-export.md` (the migration
+  contract and accepted static-export/CSP decision), `phase2`–`phase5` reports,
+  `system-guides-inventory.md` (63 mapped ByteByteGo guides and the unit plan),
+  `a11y-visual-nonregression-spec.md` (the a11y + visual contract verified against the app).
+- `tests/PIXELS.md`, `tests/pixels/` — 40-case pixel-baseline protocol and manifest.
+- `tests/*.test.mjs` (unit tests), `tests/smoke.mjs`, `tests/pixel-baseline.mjs`,
+  `tests/next-parity*.mjs`, `tests/csp-*.mjs`, `tests/fixtures/` — regression harness.
+
+Retired — do not reintroduce: `file-notice.js` and `file://` support, cache-busting `?v=`
+queries, `mascot-concepts.html`.
 
 **Script order matters:** `course.js` → `course-judgement.js` → `course-enhance.js` →
 `course-unit13.js` → `course-unit14.js` → `course-unit15.js` → `course-unit16.js` →
-`course-unit17.js` → `course-unit18.js` → `course-quizzes.js` → `file-notice.js` → `app.js`.
-The course files are **classic scripts** that mutate the globals; only `app.js` is
-`type="module"` and imports the modules above. Adding a unit = push a unit object onto
-`COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, add the file to `index.html` before
-`course-quizzes.js`, define `--uN` in all three theme blocks in `styles.css`, and bump cache-busters.
+`course-unit17.js` → `course-unit18.js` → `course-quizzes.js` → `app.js` (module, injected
+after hydration). The ten course files are **classic scripts** that mutate the globals; only
+`app.js` is `type="module"` and imports the modules above. Adding a unit = push a unit object
+onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, add the file (root **and** `public/`)
+to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (and mirror it in
+`index.html`), define `--uN` in all three theme blocks in `styles.css`, copy changed files to
+`public/`, and run `npm run build` plus the regression gates.
 
 **Data model (course files)**
 
@@ -123,7 +184,9 @@ The course files are **classic scripts** that mutate the globals; only `app.js` 
   current view (used by the theme toggle).
 - UI is event-driven by delegation: one click listener on `#app` reads `data-act`
   (`open`, `home`, `next`, `prev`, `theme`, `dismiss`, `continue`, `review`, `exam`, `answer`).
-  Keyboard: ←/→ step, 1–4 answer a quiz, Esc home.
+  Keyboard (`interactions.js`): ←/→ step (held-key repeats ignored), 1–4 answer an
+  unanswered quiz step, Esc leaves to home from every non-home view, Shift+E / Shift+I
+  export / import progress.
 - Finishing the last step marks `S.done[lesson]=true` and shows a pass/fail result card.
 
 **Section exams and gating**
@@ -170,7 +233,7 @@ The course files are **classic scripts** that mutate the globals; only `app.js` 
   a dismissed notice never yanks the page. Reduced motion skips both the pulse and the scroll
   animation; focus is never moved. Do **not** add `scroll-margin` — it is inert under
   `block:"center"`. The unit-1 clamp does not occur because the hero gives ~550px of runway.
-- **Loading splash.** `#splash` (in `index.html`, outside `#app`) is a branded, CSS-animated
+- **Loading splash.** `#splash` (in `app/layout.tsx`, outside `#app`) is a branded, CSS-animated
   overlay; `app.js` removes it from the DOM on handover (`revealApp()` / `killSplash()`), with
   `SPLASH_MIN=1200` / `SPLASH_CAP=2500` controlling the beat and `window` error/load fallbacks so
   a failed init cannot strand it. It is themed through the shared theme custom properties —
@@ -180,15 +243,23 @@ The course files are **classic scripts** that mutate the globals; only `app.js` 
 **Rendering conventions**
 
 - Templates are plain HTML strings built with `+` concatenation in `render/*`; icons via `ic(name)`
-  referencing the SVG symbols in `index.html`. Escape user-facing data with `esc()`.
+  referencing the SVG symbols in `app/sprite.ts`. Escape user-facing data with `esc()`.
 - State mutations then re-render; no virtual DOM, no framework.
 
 **Constraints to respect**
 
-- CSP in `vercel.json`: `script-src 'self'`, `connect-src 'none'`, `base-uri 'none'`,
-  `form-action 'none'`. No inline scripts, `eval`, network calls or base-tag usage. All code
-  stays in the served `.js` files; external network is limited to the declared Google Fonts.
+- Production CSP lives in `vercel.json`: `script-src 'self' 'unsafe-inline'` (Next's
+  static-export hydration payloads, `self.__next_f.push(...)`, need inline execution — ADR-0001),
+  `connect-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'`.
+  `'unsafe-eval'` and HMR websockets are **dev-only** (`next.config.mjs`) and must never reach
+  `vercel.json` or a production build. Do not author inline `<script>`s, `eval`, network
+  calls or base-tag usage in served sources (`npm run csp:check` enforces it). External network
+  is limited to the declared Google Fonts. No Proxy/middleware, nonce, Node runtime or dynamic
+  rendering — the export must stay fully static.
+- Accepted limitation: an explicit light/dark override that differs from the OS preference
+  flashes the OS theme before hydration, because ADR-0001 forbids an authored inline boot
+  script. This is accepted, not a defect.
 - `localStorage` is the only persistence. Bumping the storage shape should migrate via the
   `Object.assign({done:{},step:{}}, o)` semantics used in `load()`, with a backup before save.
-- Keep the classic course-file → `app.js` module script order in `index.html`; never reword
-  course content as part of a structural change.
+- Keep the classic course-file → `app.js` module script order in `app/layout.tsx` (mirrored in
+  `index.html`); never reword course content as part of a structural change.
