@@ -3,6 +3,7 @@
 import {session, byId} from "../state.js";
 import {isAnswered, answer, goNext, goPrev} from "../quiz.js";
 import {measureTop} from "./render/chrome.js";
+import {choiceOrder} from "./util.js";
 
 export function bindEvents(app, actions) {
   app.addEventListener("click", function(e) {
@@ -36,7 +37,8 @@ export function bindEvents(app, actions) {
     var L = byId(session.curId); if (!L) return;
     var st = L.steps[session.step];
     if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key >= "1" && e.key <= "4") {
-      if (st && st.quiz && !isAnswered(st)) { var i = +e.key - 1; if (st.quiz.choices[i]) answer(i); }
+      /* Keys follow the DISPLAYED order; answer() takes the original option index. */
+      if (st && st.quiz && !isAnswered(st)) { var i = choiceOrder(st.quiz)[+e.key - 1]; if (i != null) answer(i); }
       return;
     }
     /* Held arrows must not skip several steps; Escape and digits are untouched. */

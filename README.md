@@ -96,7 +96,7 @@ Checks (full suite):
 ```sh
 npm run build                          # static export, 3/3 prerendered pages
 npm run typecheck                      # tsc --noEmit
-npm test                               # 13 tests
+npm test                               # 19 tests
 npm run smoke                          # 4 rendered-HTML fixtures against out/
 node tests/pixel-baseline.mjs compare  # 40-case §4 pixel gate against out/
 npm run csp:check                      # no authored inline <script> in served sources

@@ -1,6 +1,7 @@
 /* Render a quick-check question, including feedback for an answered one. */
 import {S, session} from "../state.js";
 import {esc} from "./chrome.js";
+import {choiceOrder} from "../util.js";
 
 /* ---------- quiz rendering ---------- */
 export function quizHTML(st){
@@ -12,11 +13,13 @@ export function quizHTML(st){
   var h='<div class="quiz">';
   h+='<div class="q-q">'+esc(q.q)+'</div>';
   h+='<div class="q-opts">';
-  q.choices.forEach(function(c,i){
-    var cls="q-opt";
+  /* Choices are shown in a stable shuffled order; data-i and S.quiz[qk].picked
+     stay the ORIGINAL option index, the number key shown is the display slot. */
+  choiceOrder(q).forEach(function(i,pos){
+    var c=q.choices[i],cls="q-opt";
     if(ans){if(c.ok)cls+=" correct";else if(i===chosen)cls+=" wrong";else cls+=" dim";}
     h+='<button class="'+cls+'" data-act="answer" data-i="'+i+'"'+(ans?" disabled":"")+'>'+
-      '<span class="q-key">'+(i+1)+'</span><span class="q-t">'+esc(c.t)+'</span>'+
+      '<span class="q-key">'+(pos+1)+'</span><span class="q-t">'+esc(c.t)+'</span>'+
       (ans&&i===chosen?'<span class="q-mark">'+(c.ok?"✓":"✕")+'</span>':"")+
       '</button>';
   });
@@ -24,9 +27,14 @@ export function quizHTML(st){
   if(ans){
     var good=!!q.choices[chosen].ok;
     var why=good?(q.choices[chosen].why||""):(correct?correct.why||"":"");
+    /* A wrong pick also gets its own written reason, then the right answer's. */
+    var pickedWhy=good?"":(q.choices[chosen].why||"");
+    var body=pickedWhy&&why
+      ?'<p><b>Your pick:</b> '+esc(pickedWhy)+'</p><p><b>The answer:</b> '+esc(why)+'</p>'
+      :(why?'<p>'+esc(why)+'</p>':"");
     h+='<div class="q-fb '+(good?"good":"bad")+'" role="status" aria-live="polite">'+
       '<div class="q-fb-h">'+(good?'Correct! +10 XP':"Not quite — the answer is: "+esc(correct?correct.t:""))+'</div>'+
-      (why?'<p>'+esc(why)+'</p>':"")+'</div>';
+      body+'</div>';
   }else{
     h+='<div class="q-hint">Pick one to continue.</div>';
   }

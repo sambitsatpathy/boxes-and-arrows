@@ -1,0 +1,104 @@
+# Roadmap and tracker
+
+The plan comes from the learner-and-teacher review of the app (12/2026). The review doc is
+<https://claude.ai/artifact/HuSPKQc8eVqp9nKRDZBBJd>. This file is the **single source of truth** for what
+is planned, in progress and done. It is worked over many chat sessions, so keep it accurate.
+
+## How a session uses this file
+
+1. Read this file first, then `CLAUDE.md`. Pick the **In progress** item, or the first **Todo** item whose
+   dependencies are Done. Work **one item at a time**.
+2. Set the item to **In progress** and commit that change with the first piece of work.
+3. Finish it only when its acceptance criteria hold and the regression gates in `CLAUDE.md` pass.
+4. Before ending the session: set the status, add one line to the session log, and commit and push.
+   If an item is left half done, leave it In progress and write what remains in its Notes.
+
+Statuses: **Todo**, **In progress**, **Done**, **Blocked** (say why in Notes).
+Effort is a rough guess: S is a few hours, M a few days, L a week or more of content writing.
+
+## Tracker
+
+| ID | When | Item | Status | Effort | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Now | Shuffle quiz choices with a stable per-question order | Done | S | none |
+| R1b | Now | Even out option lengths so the correct answer is not the longest (content pass) | Todo | M | none |
+| R2 | Now | Show the reason for the option the learner picked, not only the correct one | Done | S | none |
+| R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Todo | M | none |
+| R4 | Next | Predict-before-reveal on the 83 "Case:" steps | Todo | M | none |
+| R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Todo | L | R1 |
+| R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Todo | M | R5 |
+| R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Todo | S-M | none |
+| R8 | Later | Design studio: blank brief, guided steps, self-check against a reference design | Todo | L | R5 |
+| R9 | Later | Glossary, search, placement check, visible export and import | Todo | M | none |
+| R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Todo | M | R9 |
+| R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
+| R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
+
+## Item details and acceptance criteria
+
+**R1 Shuffle quiz choices.** Today 85 of 90 correct answers sit in slots 1 or 2 and choices are never shuffled.
+- Display order is a deterministic shuffle seeded from the question text, so a question looks the same in a
+  lesson, an exam and review.
+- Saved progress still stores the **original** option index (`S.quiz[qk].picked`), so existing progress and
+  export/import keep working.
+- Keys 1-4 and the visible numbers follow the displayed order.
+- A test proves the order is stable, is a permutation, and that correct answers spread across all four slots.
+
+Done 2026-12-03: `choiceOrder()` in `util.js`, used by `render/quiz-view.js` and the number keys in
+`interactions.js`. The seed salt `#78` was chosen so the shipped bank spreads 23/22/22/23 across slots A-D.
+Tests in `tests/quiz-order.test.mjs`. Adding questions later keeps the same salt; re-check the spread then.
+
+**R1b Option length bias.** The correct option is the longest in 56 of 90 questions (chance is about 25%).
+This edits course content, so do it as its own commit, wording only, and keep every meaning. Done when the
+correct option is the longest in no more than about 35% of questions.
+
+**R2 Reason for the picked option.** Every wrong option has its own `why`, but the app shows only the correct
+one. On a wrong answer show why the picked option is wrong, then why the right one is right. Done when a test
+shows both reasons render and a correct answer is unchanged.
+
+Done 2026-12-03: a wrong answer now shows "Your pick:" with that option's reason, then "The answer:".
+Covered by `tests/quiz-order.test.mjs`.
+
+**R12 Pixel re-baseline.** R1 and R2 intentionally change five pixel cases (two widths each, 10 images):
+`04-quiz-unanswered`, `05-quiz-correct`, `05-quiz-wrong`, `10-exam-question`, `11-review-question`. The
+baselines come from the Mac Chrome described in `tests/PIXELS.md`, which this cloud environment cannot
+reproduce, so `node tests/pixel-baseline.mjs compare` will fail on those 10 until someone re-baselines.
+On the Mac: `npm run build`, serve `out/` on :8771, then
+`INTENTIONAL_REBASELINE=1 node tests/pixel-baseline.mjs capture` with a new manifest version and label
+(for example v3, `next-v2`), as `tests/PIXELS.md` requires. Review the five cases by eye first.
+
+**R3 Real spaced review.** Replace the random draw (`startReview`) with per-question boxes in `S`, a due count
+on the home screen, and missed questions returning first. Needs a storage migration with backup, per the
+constraints in `CLAUDE.md`. Otherwise rename the mode so it does not claim "spaced".
+
+**R4 Predict before reveal.** On "Case:" steps, ask "what breaks next?" with a few options before the diagram
+changes. Reuses the existing scenes. Needs a small step type and a test fixture.
+
+**R5 More and varied questions.** Target at least 300 questions: numeric estimate, ordering, read the diagram,
+tradeoff, failure diagnosis. Each tagged to a lesson goal so a miss names the goal.
+
+**R6 Held-out exams.** Today exams re-ask lesson questions and Shipping has two. Draw exams from questions never
+shown inline, at least 8 per unit.
+
+**R7 Unit order.** Idempotency (unit 12) is used in 8 earlier lessons, DNS (unit 11) in 5, API gateway in 4.
+Move these topics earlier and split Data & Storage (11 lessons, about 15% of the course). Migrate saved progress
+and exam records so nobody is locked out.
+
+**R8-R11** are described in the review doc. Expand each here when it becomes the next item.
+
+## Session log
+
+| Date | Session work | Result |
+| --- | --- | --- |
+| 2026-12-03 | Review written, tracker created; R1 and R2 implemented | Done. 19 unit tests, build, typecheck, CSP, parity 40/40 and smoke (quiz fixture updated) pass here. Pixel gate needs R12 on the Mac |
+
+## Notes
+
+- Vercel blocks commits whose git author email is not linked to a GitHub account with access to the project.
+  Commit with a verified email (see `CLAUDE.md`, Deployment).
+- Smoke in this cloud environment reports `home` as failed only because Google Fonts is blocked
+  (console error); its HTML still matches. Use `CHROME_PATH` to point the harnesses at Chromium here.
+- `interactions.js` and `quiz.js` import `"../state.js"` and `"../quiz.js"` from the repo root. It works
+  at a domain root because the URL clamps, but `./` is correct and would survive a sub-path deploy.
+  Small fix, not yet done.
+- Root files are the source and `public/` is a byte-identical copy. Sync, then `npm run build`, before pushing.

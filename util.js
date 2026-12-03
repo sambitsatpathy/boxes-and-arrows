@@ -4,3 +4,26 @@ export function esc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
   });
 }
+
+/* Display order of a question's choices, as original indices. The order is a
+   deterministic shuffle seeded from the question text, so the same question
+   looks the same in a lesson, an exam and review, and saved progress (which
+   stores the ORIGINAL option index in S.quiz[qk].picked) keeps working.
+   The "#78" salt was picked so the shipped 90-question bank puts the correct
+   answer in slots A-D 23/22/22/23 times; changing it reshuffles every question. */
+export function choiceOrder(q) {
+  var n = q.choices.length, order = [], i, a = 2166136261, s = String(q.q) + "#78";
+  for (i = 0; i < s.length; i++) { a ^= s.charCodeAt(i); a = Math.imul(a, 16777619) >>> 0; }
+  for (i = 0; i < n; i++) order.push(i);
+  function rnd() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  for (i = n - 1; i > 0; i--) {
+    var j = Math.floor(rnd() * (i + 1)), x = order[i];
+    order[i] = order[j]; order[j] = x;
+  }
+  return order;
+}

@@ -17,6 +17,12 @@ the original vanilla JS — classic course-data scripts plus the `app.js` ES mod
 full regression suite (see Commands). Current content: **18 units / 71 lessons / 885 steps**,
 with 90 quiz steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
 
+## Roadmap
+
+Planned work lives in **`docs/ROADMAP.md`**, the tracker for the multi-session improvement plan. Read it at
+the start of every session, work one item at a time, and update the item's status and the session log before
+you finish. Do not start an item whose dependencies are not Done.
+
 ## Commands
 
 ```sh
@@ -39,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 13 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 19 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
