@@ -26,6 +26,21 @@ export function focusAfterRender(fallback){
   if(!el)return;
   if(el.tabIndex<0)el.setAttribute("tabindex","-1");
   try{el.focus({preventScroll:true});}catch(e){el.focus();}
+  if(want==="feedback")revealFeedback(el);
+}
+
+/* On phones the answer feedback starts below the fold, under the fixed action bar.
+   Scroll just far enough to show it, but never so far that its top slides under the
+   sticky bars. Smooth unless the learner prefers reduced motion. */
+function revealFeedback(el){
+  var r=el.getBoundingClientRect(),foot=document.querySelector(".lfoot");
+  var bottomLimit=window.innerHeight-(foot?foot.offsetHeight:0)-12;
+  var lh=document.querySelector(".lhead");
+  var topLimit=(lh?lh.getBoundingClientRect().bottom:0)+8;
+  var dy=Math.min(r.bottom-bottomLimit,r.top-topLimit);
+  if(dy<=1)return;
+  var reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  window.scrollBy({top:dy,behavior:reduced?"auto":"smooth"});
 }
 
 /* The top bar's height isn't a constant (brand wraps, stats reflow), so measure it

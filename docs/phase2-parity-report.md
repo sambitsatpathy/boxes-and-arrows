@@ -1,6 +1,6 @@
 # Phase 2 parity report — Next static export
 
-Generated 2026-12-01T03:33:33.800Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
+Generated 2026-12-03T08:00:04.000Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
 
 ## Result
 
@@ -26,7 +26,7 @@ Generated 2026-12-01T03:33:33.800Z from `http://127.0.0.1:8768/` (served `out/`)
 | ASSET /course-unit18.js | PASS | HTTP 200, 60904 bytes, public copy 60904 |
 | ASSET /course-quizzes.js | PASS | HTTP 200, 42383 bytes, public copy 42383 |
 | ASSET /app.js | PASS | HTTP 200, 5612 bytes, public copy 5612 |
-| ASSET /styles.css | PASS | HTTP 200, 26880 bytes, public copy 26880 |
+| ASSET /styles.css | PASS | HTTP 200, 27406 bytes, public copy 27406 |
 | ASSET /favicon.svg | PASS | HTTP 200, 506 bytes, public copy 506 |
 | DOM_SNAPSHOT home | PASS | 31941 chars, exact match |
 | DOM_SNAPSHOT lessonProse | PASS | 3886 chars, exact match |

@@ -51,6 +51,7 @@ npm run csp:headers                    # prod CSP from vercel.json + dev-only re
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
 node tests/pixel-baseline.mjs compare  # 40 exact pixel baselines, "next-v1" v2 (APP_URL, default :8771)
 node tests/next-parity.mjs             # DOM/focus/sprite parity against out/ (APP_URL, default :8768)
+npm run phone                          # phone layout gate, 320/360/390/430px (APP_URL default :8771, CHROME_PATH)
 node tests/next-parity-report.mjs      # 40 shell, script-order, public/-copy and parity assertions
 ```
 
@@ -245,6 +246,10 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
   a failed init cannot strand it. It is themed through the shared theme custom properties —
   there are no splash-specific dark rules. Keep the animation smooth and do **not** add
   "Loading…" copy — there is no work to report.
+
+- **Phone feedback reveal.** After a quiz answer, `focusAfterRender` calls `revealFeedback()`
+  (`render/chrome.js`), which scrolls `.q-fb` clear of the fixed `.lfoot` bar without sliding under `.lhead`.
+  A `max-width:359px` block at the end of `styles.css` keeps the 320px layout from overflowing.
 
 **Rendering conventions**
 

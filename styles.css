@@ -416,3 +416,15 @@ button:disabled{cursor:not-allowed}
 .mascot-inner.good .bx-spark{opacity:1}
 @keyframes bx-settle{0%{transform:rotate(0) scale(1)}100%{transform:rotate(8deg) scale(1.02,.94)}}
 @keyframes bx-droop{0%{opacity:0;transform:scale(1) translate(0,0)}25%{opacity:1}100%{opacity:1;transform:scale(1.8) translate(-4px,12px)}}
+
+/* ---------- Small phones (320-359px) ---------- */
+/* Appended last so these win over the base rules above at equal specificity.
+   At 320px the locked unit header was 12px wider than the screen (the page
+   scrolled sideways) and "Next step" wrapped onto two lines in the action bar. */
+@media (max-width:359px){
+  .unithd{gap:8px}
+  .unithd h2{font-size:21px;min-width:0}
+  .unithd .bar{width:40px}
+  .lfootin{gap:8px}
+  .lfootin .btn{padding-inline:12px;gap:6px;font-size:14px;letter-spacing:.03em;white-space:nowrap}
+}

@@ -32,6 +32,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R9 | Later | Glossary, search, placement check, visible export and import | Todo | M | none |
 | R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Todo | M | R9 |
 | R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
+| R1c | Now | Phone layout audit (320-430px): no sideways scroll, footer buttons on one line, answer feedback visible | Done | S | none |
 | R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
 
 ## Item details and acceptance criteria
@@ -58,6 +59,12 @@ shows both reasons render and a correct answer is unchanged.
 
 Done 2026-12-03: a wrong answer now shows "Your pick:" with that option's reason, then "The answer:".
 Covered by `tests/quiz-order.test.mjs`.
+
+**R1c Phone layout.** Done 2026-12-03: at 320px the home scrolled sideways by 12px and the lesson footer
+buttons wrapped; after a wrong answer the feedback sat under the fixed action bar. Fixed with a
+`max-width:359px` block in `styles.css` and `revealFeedback()` in `render/chrome.js`. Gate: `npm run phone`
+(`tests/phone-layout.mjs`, 320/360/390/430 wide, needs a server on :8771 and `CHROME_PATH`). Left for later:
+the sticky chrome takes about 214px of a 740px screen.
 
 **R12 Pixel re-baseline.** R1 and R2 intentionally change five pixel cases (two widths each, 10 images):
 `04-quiz-unanswered`, `05-quiz-correct`, `05-quiz-wrong`, `10-exam-question`, `11-review-question`. The
@@ -91,6 +98,7 @@ and exam records so nobody is locked out.
 | Date | Session work | Result |
 | --- | --- | --- |
 | 2026-12-03 | Review written, tracker created; R1 and R2 implemented | Done. 19 unit tests, build, typecheck, CSP, parity 40/40 and smoke (quiz fixture updated) pass here. Pixel gate needs R12 on the Mac |
+| 2026-12-03 | Phone layout audit and fixes, `npm run phone` gate | Done. Gate fails without the fixes and passes with them. R3 is next, mobile-first |
 
 ## Notes
 
