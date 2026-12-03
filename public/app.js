@@ -13,7 +13,7 @@ import {goNext, goPrev, startReview, answer} from "./quiz.js";
 import {startLesson, startExam, renderStep} from "./render/lesson.js";
 import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
-import {UNITS, session, nextLesson} from "./state.js";
+import {UNITS, session, nextLesson, dayKey} from "./state.js";
 
 /* The app owns the reader's scroll position: boot lands instantly on the resume
    row. If the browser restores the pre-reload offset afterwards, that landing is
@@ -70,7 +70,7 @@ function importProgress(){
     var f=inp.files&&inp.files[0];if(!f)return;
     f.text().then(function(text){
       if(!window.confirm("Replace all current lessons, quiz answers and exam results with this export? The old state is kept in a backup key."))return;
-      var r=importState(null,text,UNITS);
+      var r=importState(null,text,UNITS,dayKey());
       if(!r.ok){session.notice=r.error;session.focusIntent="notice";renderHome();return;}
       location.reload();
     });

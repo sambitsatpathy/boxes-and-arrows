@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 19 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 26 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -131,6 +131,8 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,
   authored `pts` and `style` (`off` / `dashed` / `beat` / `cut`), and loud skipping of dangling refs.
 - `quiz.js` — quiz step logic: `goNext`, `goPrev`, `startReview`, `answer`.
+- `srs.js` — pure spaced-review boxes (`record`, `pickReview`, `seedFromQuiz`); `S.srs = {lessonId#i: {box, due, miss?}}`.
+  Additive to the v3 save, seeded once from existing answers. `reviewItems`/`reviewDue` in `state.js` feed Review and the home "N due" chip.
 - `interactions.js` — delegated event binding (`data-act`), keyboard handling.
 - `util.js` — shared helpers (`esc()` etc.).
 - `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/mascot.js`,

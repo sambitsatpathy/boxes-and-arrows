@@ -1,6 +1,7 @@
 /* Course data is loaded as classic globals before this module runs. All shared,
    mutable app state lives here so render/ and app.js only pass references around. */
 import {loadState, saveState, loadTheme} from "./storage.js";
+import {pickReview, dueCount as srsDue} from "./srs.js";
 
 export const UNITS = COURSE_UNITS;
 export const LESSONS = COURSE_LESSONS;
@@ -14,7 +15,7 @@ UNITS.forEach(function(u, ui) {
 /* loadState() writes the raw backup before validating and performs the exams
    backfill (migrated:true for fully-done units). saveState() writes the version
    tag. Both keep boxes-and-arrows-v3 and the __exam__ qk conventions intact. */
-export const S = loadState(null, UNITS);
+export const S = loadState(null, UNITS, dayKey());
 saveState(null, S);
 export function save() { saveState(null, S); }
 
@@ -43,6 +44,32 @@ export function bumpStreak() {
 export function addXp(n) { S.xp = (S.xp || 0) + n; save(); }
 export function loseHeart() { S.hearts = Math.max(0, hearts() - 1); save(); }
 export function gainHeart() { S.hearts = Math.min(5, hearts() + 1); save(); }
+
+/* ---------- spaced review ---------- */
+/* Questions the learner can be asked: those of finished lessons, plus any already boxed
+   (a lesson can be left half done after answering). Keyed like S.quiz: lessonId#i. */
+export function reviewItems() {
+  /* A brand-new learner still gets a round: with no finished lessons, draw from all of them. */
+  var out = collect(function(f, st) { return S.done[f.id] || (S.srs && S.srs[st.qk]); });
+  return out.length ? out : collect(function() { return true; });
+}
+function collect(want) {
+  var out = [], seen = {};
+  FLAT.forEach(function(f) {
+    var L = LESSONS[f.id]; if (!L) return;
+    L.steps.forEach(function(st) {
+      if (!st.quiz || seen[st.qk] || !want(f, st)) return;
+      seen[st.qk] = 1; out.push({ qk: st.qk, st: st });
+    });
+  });
+  return out;
+}
+/* A brand-new learner (nothing finished, nothing boxed) has nothing "due"; Review still works for them. */
+export function reviewDue() {
+  if (!doneCount() && !Object.keys(S.srs || {}).length) return 0;
+  return srsDue(reviewItems(), S.srs || {}, dayKey());
+}
+export function reviewPlan(n) { return pickReview(reviewItems(), S.srs || {}, dayKey(), n); }
 
 /* ---------- course index / gating ---------- */
 export function byId(id) {

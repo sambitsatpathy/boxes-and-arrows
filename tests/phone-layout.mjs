@@ -53,6 +53,33 @@ try {
       if (fb.bottom > fb.footTop + 1) fail(w, "feedback hidden under the action bar (" + Math.round(fb.bottom - fb.footTop) + "px)");
       if (fb.top < fb.headBottom - 1) fail(w, "feedback top hidden under the sticky header");
     }
+
+    /* Spaced review: an old save (no srs) with one missed question must migrate, show the
+       due chip without overflow, and open Review on that miss first. */
+    const seed = await page.evaluate(() => {
+      const id = Object.keys(COURSE_LESSONS).find((k) => COURSE_LESSONS[k].steps.some((st) => st.quiz));
+      const L = COURSE_LESSONS[id], qs = L.steps.map((st, i) => [st, i]).filter(([st]) => st.quiz);
+      const [st, idx] = qs[qs.length - 1], bad = st.quiz.choices.findIndex((c) => !c.ok);
+      const qk = st.qk || (id + "#" + (qs.length - 1));
+      localStorage.setItem("boxes-and-arrows-v3", JSON.stringify({v: 3, done: {[id]: true},
+        quiz: {[qk]: {picked: bad, ok: false}}, exams: {}, xp: 0, hearts: 5, streak: 0}));
+      return {q: st.quiz.q};
+    });
+    await page.reload({waitUntil: "load"});
+    await page.waitForSelector("#app [data-act='review']");
+    await sleep(1900);
+    const chip = await page.$eval(".duechip", (e) => e.textContent).catch(() => null);
+    if (!chip) fail(w, "no due chip on home for a migrated save");
+    if ((await overflow()) > 0) fail(w, "home with due chip scrolls sideways");
+    const rowH = await page.$eval('[data-act="review"]', (b) => b.getBoundingClientRect().height);
+    if (rowH > 58) fail(w, "Review button wraps (" + Math.round(rowH) + "px)");
+    await page.evaluate(() => window.scrollTo(0, 0));   /* boot lands on the resume row, below the hero */
+    await sleep(200);
+    await page.click('[data-act="review"]');
+    await sleep(400);
+    const first = await page.$eval(".q-q", (e) => e.textContent).catch(() => "");
+    if (!first.includes(seed.q.slice(0, 30))) fail(w, "review did not put the missed question first: got [" + first.slice(0,60) + "] want [" + seed.q.slice(0,60) + "]");
+    if ((await overflow()) > 0) fail(w, "review scrolls sideways");
     console.log("ok " + w + "x" + h);
     await ctx.close();
   }

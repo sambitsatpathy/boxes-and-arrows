@@ -1,6 +1,6 @@
 /* Course map, exam bands, resume scrolling and the home view. */
 import {UNITS, LESSONS, FLAT, S, session, doneCount, hearts, byId, nextLesson,
-  firstLockedUnit, unitUnlocked, unitExamPassed, examCount, resumeTarget} from "../state.js";
+  firstLockedUnit, unitUnlocked, unitExamPassed, examCount, resumeTarget, reviewDue} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
 import {mascotHide} from "./mascot.js";
 
@@ -69,7 +69,9 @@ export function renderHome(opt){
   }else{
     h+='<p class="small">Course complete. Replay any lesson or review to keep it sharp.</p>';
   }
-  h+='<button class="btn ghost wide" data-act="review">'+ic("flame")+' Review</button>';
+  var due=reviewDue();
+  h+='<button class="btn ghost wide" data-act="review">'+ic("flame")+' Review'+
+    (due?'<span class="duechip" aria-label="'+due+' questions due">'+due+' due</span>':'')+'</button>';
   h+='</div>';
 
   h+='<div class="wrap">';

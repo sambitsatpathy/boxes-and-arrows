@@ -1,6 +1,6 @@
 # Phase 2 parity report — Next static export
 
-Generated 2026-12-03T08:00:04.000Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
+Generated 2026-12-03T15:50:23.050Z from `http://127.0.0.1:8768/` (served `out/`) against the frozen legacy fixtures in `tests/fixtures/`.
 
 ## Result
 
@@ -25,8 +25,8 @@ Generated 2026-12-03T08:00:04.000Z from `http://127.0.0.1:8768/` (served `out/`)
 | ASSET /course-unit17.js | PASS | HTTP 200, 54099 bytes, public copy 54099 |
 | ASSET /course-unit18.js | PASS | HTTP 200, 60904 bytes, public copy 60904 |
 | ASSET /course-quizzes.js | PASS | HTTP 200, 42383 bytes, public copy 42383 |
-| ASSET /app.js | PASS | HTTP 200, 5612 bytes, public copy 5612 |
-| ASSET /styles.css | PASS | HTTP 200, 27406 bytes, public copy 27406 |
+| ASSET /app.js | PASS | HTTP 200, 5629 bytes, public copy 5629 |
+| ASSET /styles.css | PASS | HTTP 200, 27574 bytes, public copy 27574 |
 | ASSET /favicon.svg | PASS | HTTP 200, 506 bytes, public copy 506 |
 | DOM_SNAPSHOT home | PASS | 31941 chars, exact match |
 | DOM_SNAPSHOT lessonProse | PASS | 3886 chars, exact match |
@@ -48,7 +48,7 @@ Generated 2026-12-03T08:00:04.000Z from `http://127.0.0.1:8768/` (served `out/`)
 | FOCUS Escape from result | PASS | expected .lrow[data-id="request-lifecycle"], got BUTTON.lrow done "1How a Request Travels10 min · beginner · 12 ste" |
 | FOCUS theme toggle | PASS | expected [data-act="theme"], got BUTTON.iconbtn "" |
 | FOCUS start exam | PASS | expected .q-q, got DIV.q-q "Round-trip time (RTT) is set mainly by…" |
-| FOCUS start review | PASS | expected .q-q, got DIV.q-q "Which EVCache use makes the cache the only store" |
+| FOCUS start review | PASS | expected .q-q, got DIV.q-q "Which Airbnb service role is the entry point for" |
 | FAILED_REQUESTS | PASS | none |
 
 Legacy gates run separately against :8765 (13/13 tests, smoke 4/4, pixels 40/40); no re-baseline.

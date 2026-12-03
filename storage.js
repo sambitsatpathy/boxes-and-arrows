@@ -2,6 +2,7 @@
    the browser passes localStorage explicitly from app.js (and can fall back to
    the global when called without an argument). All keys, the exams backfill and
    the __exam__ qk conventions are owned by the caller, never rewritten here. */
+import { cleanSrs, seedFromQuiz } from "./srs.js";
 export const STORAGE_KEY = "boxes-and-arrows-v3";
 export const THEME_KEY = "boxes-and-arrows-theme";
 export const BACKUP_KEY = "boxes-and-arrows-v3.backup";
@@ -14,7 +15,7 @@ function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 
 export function freshState() {
   return { v: STATE_VERSION, done: {}, last: null, xp: 0, hearts: 5,
-    streak: 0, lastDay: null, quiz: {}, exams: {} };
+    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {} };
 }
 
 /* Copy only well-shaped entries. A corrupted answer object would otherwise be
@@ -46,12 +47,15 @@ function cleanAnswers(v) {
 /* Conservative validation: known fields are repaired independently, unknown
    fields are dropped rather than trusted. A future version is never silently
    downgraded — loadState() keeps the raw string in the backup for recovery. */
-export function normalizeState(raw, units) {
+export function normalizeState(raw, units, today) {
   const o = freshState();
   if (!isObj(raw) || (raw.v !== undefined && raw.v !== STATE_VERSION)) return o;
   o.done = cleanMap(raw.done);
   o.quiz = cleanAnswers(raw.quiz);
   o.exams = cleanMap(raw.exams);
+  /* Additive field, so STATE_VERSION stays 3. A save without it is migrated once from
+     the answers it already holds; the raw value is in the backup written at load. */
+  o.srs = raw.srs === undefined ? (today ? seedFromQuiz(o.quiz, today) : {}) : cleanSrs(raw.srs);
   o.last = str(raw.last, null);
   o.lastDay = str(raw.lastDay, null);
   o.xp = num(raw.xp, 0);
@@ -79,7 +83,7 @@ export function getStorage(arg) {
 
 /* The backup is committed before parsing or validation: the current boot path
    saves immediately, so an unreadable value would be lost without this. */
-export function loadState(storage, units) {
+export function loadState(storage, units, today) {
   const s = getStorage(storage);
   let raw = null;
   try { raw = s && s.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
@@ -88,7 +92,7 @@ export function loadState(storage, units) {
   }
   let parsed = null;
   try { if (raw) parsed = JSON.parse(raw); } catch (e) { parsed = null; }
-  return normalizeState(parsed, units);
+  return normalizeState(parsed, units, today);
 }
 
 export function saveState(storage, state) {
@@ -122,7 +126,7 @@ export function exportState(storage, units) {
     theme: loadTheme(s), raw }, null, 2);
 }
 
-export function importState(storage, text, units) {
+export function importState(storage, text, units, today) {
   let data;
   try { data = JSON.parse(text); } catch (e) { return { ok: false, error: "Not a valid JSON file." }; }
   if (!isObj(data) || data.app !== "boxes-and-arrows" || !isObj(data.state) ||
@@ -133,7 +137,7 @@ export function importState(storage, text, units) {
   try { previous = s && s.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
   /* Keep the state being replaced recoverable, just like a corrupt boot. */
   if (previous) { try { if (s) s.setItem(BACKUP_KEY, previous); } catch (e) { /* ignore */ } }
-  const state = normalizeState(data.state, units);
+  const state = normalizeState(data.state, units, today);
   saveState(s, state);
   saveTheme(s, data.theme);
   return { ok: true, state };

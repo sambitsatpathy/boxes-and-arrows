@@ -1,11 +1,12 @@
 /* Quiz/review evaluation. course-quizzes.js only declares QUIZ_BANK; scoring,
    XP, hearts, exam pass/fail and the review pool all live here. */
-import {UNITS, LESSONS, FLAT, REVIEW_N, S, session, save, byId,
+import {UNITS, REVIEW_N, S, session, save, byId, dayKey, reviewPlan,
   addXp, loseHeart, gainHeart, bumpStreak} from "../state.js";
 import {renderStep} from "./render/lesson.js";
 import {renderHome} from "./render/home.js";
 import {renderResult} from "./render/result.js";
 import {mascotReact} from "./render/mascot.js";
+import {record} from "./srs.js";
 
 export function isLastQuizStep(){
   var L=byId(session.curId);if(!L)return false;
@@ -66,20 +67,13 @@ export function missedList(L,getAns){
 }
 /* ---------- review ---------- */
 export function startReview(){
-  var pool=[];
-  var ids=FLAT.map(function(f){return f.id;});
-  var doneIds=ids.filter(function(id){return S.done[id];});
-  var src=doneIds.length?doneIds:ids;
-  src.forEach(function(id){
-    var L=LESSONS[id];if(!L)return;
-    L.steps.forEach(function(st){if(st.quiz)pool.push({st:st});});
-  });
-  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
-  var pick=pool.slice(0,REVIEW_N);
+  /* Misses first, then the most overdue, then questions not seen yet (srs.js). */
+  var plan=reviewPlan(REVIEW_N),pick=plan.picks;
   if(!pick.length){session.notice="No questions yet — finish a lesson first.";session.focusIntent="notice";renderHome();return;}
+  if(plan.early){session.notice="Nothing is due. Practising what comes due soonest.";}
   session.reviewState={answers:{},total:pick.length};
-  var steps=pick.map(function(p){return {short:"Review",chapter:"quiz",title:"Review",qk:p.st.qk,quiz:p.st.quiz};});
-  session.reviewLesson={id:"__review__",title:"Review",summary:"Spaced practice from your lessons.",minutes:5,level:"review",goals:[],steps:steps};
+  var steps=pick.map(function(p){return {short:"Review",chapter:"quiz",title:"Review",qk:p.qk,quiz:p.st.quiz};});
+  session.reviewLesson={id:"__review__",title:"Review",summary:"Spaced practice: what you missed, then what is due.",minutes:5,level:"review",goals:[],steps:steps};
   session.curId="__review__";session.curUi=0;session.step=0;session.view="lesson";
   renderStep();
 }
@@ -102,6 +96,8 @@ export function answer(i){
        failed exam must not lock anyone out of the way forward. */
     if(!ok&&!isExam)loseHeart();
   }
+  if(!S.srs)S.srs={};
+  record(S.srs,st.qk,ok,dayKey());
   save();session.notice="";
   var force=ok&&!isReview&&isLastQuizStep();
   session.focusIntent="feedback";

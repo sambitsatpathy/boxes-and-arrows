@@ -23,7 +23,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R1 | Now | Shuffle quiz choices with a stable per-question order | Done | S | none |
 | R1b | Now | Even out option lengths so the correct answer is not the longest (content pass) | Todo | M | none |
 | R2 | Now | Show the reason for the option the learner picked, not only the correct one | Done | S | none |
-| R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Todo | M | none |
+| R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Done | M | none |
 | R4 | Next | Predict-before-reveal on the 83 "Case:" steps | Todo | M | none |
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Todo | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Todo | M | R5 |
@@ -78,6 +78,13 @@ On the Mac: `npm run build`, serve `out/` on :8771, then
 on the home screen, and missed questions returning first. Needs a storage migration with backup, per the
 constraints in `CLAUDE.md`. Otherwise rename the mode so it does not claim "spaced".
 
+Done 2026-12-03: `srs.js` (pure Leitner boxes 0-5, intervals 0/1/3/7/14/30 days) keyed by `lessonId#i`;
+`S.srs` is additive (STATE_VERSION stays 3), seeded once from existing answers when a save has none (backup is
+written at load as before). Inline, exam and review answers all record. Review picks misses, then most overdue,
+then unseen; with nothing due it offers the soonest-due and says so. Home shows an "N due" chip. Tests:
+`tests/srs.test.mjs`; the phone gate checks the chip, the Review button and miss-first order at 320-430px.
+Not yet: a visible per-box breakdown, and exams do not draw from `S.srs`.
+
 **R4 Predict before reveal.** On "Case:" steps, ask "what breaks next?" with a few options before the diagram
 changes. Reuses the existing scenes. Needs a small step type and a test fixture.
 
@@ -99,6 +106,7 @@ and exam records so nobody is locked out.
 | --- | --- | --- |
 | 2026-12-03 | Review written, tracker created; R1 and R2 implemented | Done. 19 unit tests, build, typecheck, CSP, parity 40/40 and smoke (quiz fixture updated) pass here. Pixel gate needs R12 on the Mac |
 | 2026-12-03 | Phone layout audit and fixes, `npm run phone` gate | Done. Gate fails without the fixes and passes with them. R3 is next, mobile-first |
+| 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
 
 ## Notes
 
