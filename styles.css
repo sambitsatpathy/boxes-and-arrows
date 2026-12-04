@@ -429,3 +429,4 @@ button:disabled{cursor:not-allowed}
   .lfootin .btn{padding-inline:12px;gap:6px;font-size:14px;letter-spacing:.03em;white-space:nowrap}
 }
 .duechip{margin-left:4px;padding:2px 9px;border-radius:99px;background:var(--accent);color:#fff;font:700 12px var(--font-mono);letter-spacing:.04em;white-space:nowrap}
+.q-tag{justify-self:start;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font:700 11.5px var(--font-mono);letter-spacing:.06em;text-transform:uppercase}

@@ -1,7 +1,8 @@
 /* Central event routing: one delegated click handler on #app, keyboard shortcuts
    and the resize-driven sticky-header measurement. No inline handlers (CSP). */
 import {session, byId} from "../state.js";
-import {isAnswered, answer, goNext, goPrev} from "../quiz.js";
+import {isAnswered, answer, goNext, goPrev, predict} from "../quiz.js";
+import {predictState} from "./render/quiz-view.js";
 import {measureTop} from "./render/chrome.js";
 import {choiceOrder} from "./util.js";
 
@@ -18,6 +19,8 @@ export function bindEvents(app, actions) {
     else if (a === "open") actions.open(t.dataset.id, +t.dataset.ui);
     else if (a === "exam") actions.exam(+t.dataset.ui);
     else if (a === "answer") actions.answer(+t.dataset.i);
+    else if (a === "predict") actions.predict(+t.dataset.i);
+    else if (a === "reveal") actions.reveal();
     else if (a === "next") actions.next();
     else if (a === "prev") actions.prev();
   });
@@ -39,6 +42,9 @@ export function bindEvents(app, actions) {
     if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key >= "1" && e.key <= "4") {
       /* Keys follow the DISPLAYED order; answer() takes the original option index. */
       if (st && st.quiz && !isAnswered(st)) { var i = choiceOrder(st.quiz)[+e.key - 1]; if (i != null) answer(i); }
+      /* A pending prediction takes the digits the same way. */
+      var ps = predictState(st);
+      if (ps && ps.picked === null) { var pi = choiceOrder(st.predict)[+e.key - 1]; if (pi != null) predict(pi); }
       return;
     }
     /* Held arrows must not skip several steps; Escape and digits are untouched. */

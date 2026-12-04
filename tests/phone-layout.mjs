@@ -80,6 +80,31 @@ try {
     const first = await page.$eval(".q-q", (e) => e.textContent).catch(() => "");
     if (!first.includes(seed.q.slice(0, 30))) fail(w, "review did not put the missed question first: got [" + first.slice(0,60) + "] want [" + seed.q.slice(0,60) + "]");
     if ((await overflow()) > 0) fail(w, "review scrolls sideways");
+
+    /* Predict-before-reveal: the prompt replaces the step body, options fit the phone, and a
+       pick reveals the feedback plus the real step without scrolling sideways. */
+    const pid = await page.evaluate(() => {
+      const id = Object.keys(COURSE_LESSONS).find((k) => COURSE_LESSONS[k].steps.some((st) => st.predict));
+      const exams = {}; COURSE_UNITS.forEach((u) => { exams[u.id] = {passed: true, correct: 1, total: 1}; });
+      localStorage.setItem("boxes-and-arrows-v3", JSON.stringify({v: 3, done: {}, exams, hearts: 5}));
+      return {id, step: COURSE_LESSONS[id].steps.findIndex((st) => st.predict)};
+    });
+    await page.reload({waitUntil: "load"});
+    await page.waitForSelector("#app [data-act='open']");
+    await sleep(1900);
+    await page.evaluate((id) => document.querySelector('[data-act="open"][data-id="' + id + '"]').click(), pid.id);
+    await sleep(300);
+    for (let i = 0; i < pid.step; i++) { await page.keyboard.press("ArrowRight"); await sleep(60); }
+    if (!(await page.$(".predict"))) fail(w, "predict prompt missing on its Case step");
+    if (await page.$(".diagram svg")) fail(w, "diagram shown before the prediction");
+    if ((await overflow()) > 0) fail(w, "predict prompt scrolls sideways");
+    const optH = await page.$$eval(".predict .q-opt", (bs) => Math.max(...bs.map((b) => b.getBoundingClientRect().height)));
+    if (optH > 120) fail(w, "predict option too tall (" + Math.round(optH) + "px)");
+    await page.keyboard.press("2");
+    await sleep(900);
+    if (!(await page.$(".q-fb"))) fail(w, "no feedback after predicting");
+    if (!(await page.$(".diagram svg"))) fail(w, "diagram not revealed after predicting");
+    if ((await overflow()) > 0) fail(w, "revealed Case step scrolls sideways");
     console.log("ok " + w + "x" + h);
     await ctx.close();
   }

@@ -646,6 +646,85 @@ var QUIZ_BANK={
 ]
 };
 
+
+/* ---------- Predict-before-reveal (R4) ----------
+   Ungraded "what breaks next?" prompts for "Case:" steps, shown before the step's body and
+   diagram. Keyed by lesson id, then the exact step title. Not part of QUIZ_BANK: they never
+   feed exams, Review or XP. Add a prompt by adding an entry; steps without one are unchanged. */
+function P(q,cs){return{q:q,choices:cs};}
+var PREDICT_BANK={
+"vertical-horizontal":{
+ "Case: the flash sale":P("Two servers handle noon traffic fine. A flash sale makes traffic jump 5× in two minutes, and the autoscaler starts new servers that take about three minutes to boot. What happens in those first minutes?",[
+  C("Two servers cover only part of the load, so users see errors",true,"Autoscaling reacts; it cannot predict. Capacity arrives after the spike does."),
+  C("Nothing, because the autoscaler adds capacity instantly and for free",false,"New servers need minutes to boot and warm up, so the gap is real."),
+  C("The database scales itself up to absorb the extra traffic on its own",false,"The bottleneck is the app tier that is still booting, not the database.")])},
+"load-balancing":{
+ "Case: deploying without downtime":P("You must ship version 2 to three servers behind a load balancer without users seeing an error. What should the balancer do with the first server before it is updated?",[
+  C("Drain it: no new requests, finish in-flight ones, then update",true,"Draining lets in-flight requests complete; the server rejoins after it passes its health check."),
+  C("Restart it immediately and let the clients’ retries sort it out",false,"Cutting live requests off mid-flight shows users errors."),
+  C("Update every server at the same moment so that versions never mix",false,"Updating all at once removes all capacity and guarantees downtime.")])},
+"stateless":{
+ "Case: files on a local disk":P("Alice uploads a new avatar. Server A saves the file to its own disk and shows it fine. Her next page load is served by Server B. What does she see?",[
+  C("A broken image, because Server B does not have the file",true,"Files are state too: a local disk belongs to one server only."),
+  C("The avatar, because the load balancer copies files between servers",false,"Load balancers route requests; they do not replicate disks."),
+  C("Her old avatar, because B caches every upload automatically",false,"B never received the upload, so there is nothing for it to cache.")])},
+"caching":{
+ "Case: the cache stampede":P("The home page is the hottest cache key: 2,000 reads a second, and the database sits at 8% load. The key's TTL runs out. What happens in the next instant?",[
+  C("Every request misses at once and the database stalls",true,"One expiry turns into a wall of identical queries: a cache stampede."),
+  C("The cache quietly refills the key from the database once, and everyone waits",false,"Nothing coordinates a single refill, so each request fetches for itself."),
+  C("The database ignores the repeats, because they are identical queries and merged",false,"The database runs each one; identical queries are not merged for you.")]),
+ "Case: asking for what isn’t there":P("A crawler requests product IDs that do not exist, one after another. Each request misses the cache and the database finds no row. What does the cache do for these requests?",[
+  C("Nothing: with no row to store, every repeat is a miss",true,"With nothing to cache, the cache gives no protection: cache penetration."),
+  C("It stores the empty answer automatically after the very first miss",false,"Plain caches only store what they are given; an empty result is not stored by default."),
+  C("It blocks the crawler once it notices the pattern of requests",false,"A cache has no notion of abusive callers; that is not its job.")])},
+"cdn":{
+ "Case: never cache someone’s cart":P("A config change tells the CDN to cache every page for 5 minutes, including cart pages. Bob opens his cart, then Alice opens hers a second later. What does Alice get?",[
+  C("Bob's cart, served from the edge copy",true,"Pages that depend on who is asking must be marked Cache-Control: private or no-store."),
+  C("Her own cart, because the CDN reads her session cookie",false,"A cache keys on the URL unless told otherwise; it will not vary by user by itself."),
+  C("An error, because two people cannot open one cached page",false,"Edges happily serve one cached copy to many people, which is exactly the problem.")])},
+"sql-nosql":{
+ "Case: “red running shoes”":P("Shoppers type free text into a search box and SQL answers with WHERE name LIKE '%red%' over millions of rows. What is wrong with that approach?",[
+  C("It is slow and cannot rank, forgive typos or match “shoes”",true,"A search engine builds an inverted index: for each word, the documents containing it."),
+  C("It returns wrong rows, because LIKE is case sensitive everywhere",false,"Case handling is a detail; the real limits are speed and relevance."),
+  C("It cannot run at all on tables with millions of rows, so it times out",false,"It runs, just slowly, and with no ranking or typo tolerance.")])},
+"indexes":{
+ "Case: queries the index can’t help":P("There is an index on email. Marketing runs WHERE email LIKE '%@gmail.com'. What does the database do?",[
+  C("A full scan: the index is sorted by the start of each email",true,"A leading wildcard defeats a sorted index; so do functions like LOWER(email) on a plain index."),
+  C("It uses the index and finds every Gmail address quickly, in order",false,"The index orders values by their beginning, not their ending."),
+  C("It builds a new index on the fly for this one query, then drops it",false,"Databases do not create indexes for you mid-query.")]),
+ "Case: the index nobody uses":P("Support queries WHERE country = 'US', and 40% of the 20 million rows match. You add an index on country. Will the database use it?",[
+  C("Probably not: a full read of the table is cheaper",true,"An index pays off when it is selective, narrowing the search to a small fraction of rows."),
+  C("Yes, an index always speeds up an equality filter, whatever the data",false,"With so many matches, following the index costs more than a plain scan."),
+  C("Yes, and it also makes every insert cheaper than before",false,"Every extra index makes each insert do more work, for nothing here.")])},
+"storage-engines":{
+ "Case: a firehose of writes":P("A B-tree database now takes 200,000 small writes a second, each for a different key. The log keeps up because it is sequential. What becomes the limit?",[
+  C("Flushing scattered dirty pages: slow random disk writes",true,"Checkpoints fall behind; throughput is capped by random write speed."),
+  C("The log, which cannot append that fast even though it is sequential",false,"The log is sequential, so it keeps up easily."),
+  C("Memory, because the keys cannot be hashed fast enough on the CPU",false,"The cost is flushing pages, not computing hashes.")]),
+ "Case: where is my key?":P("In an LSM tree, a key last written long ago, or one that does not exist, could be in any SSTable. Checking newest to oldest, what does a lookup cost?",[
+  C("A search of every file, hence Bloom filters per file",true,"A Bloom filter says “definitely not in this file” without touching the disk."),
+  C("Nothing extra, because the memtable always holds every key ever written",false,"The memtable holds only recent writes."),
+  C("One read, because all keys are stored together in a single sorted file",false,"Writes create many SSTables; one sorted file exists only after merging them.")]),
+ "Case: rows or columns?":P("An analyst runs SELECT SUM(price) over two billion orders with 40 columns. In a row store, how much of the data does the query read?",[
+  C("All 40 columns of every row, just to add up one",true,"A column store reads only price, about a fortieth of the data, and compresses it well."),
+  C("Only the price column, because the engine skips the rest",false,"A row store keeps each row together, so it cannot skip columns on disk."),
+  C("Just the index, because aggregates are stored there",false,"A plain index does not hold running sums for arbitrary queries.")])},
+"replication":{
+ "Case: the 20-minute report":P("Finance points a 20-minute report at a follower that also serves the app's reads. What happens to that follower?",[
+  C("It grinds to a halt and falls minutes behind",true,"Give heavy queries a dedicated analytics replica the app never reads from."),
+  C("Nothing, because followers are only ever used for backups and failover",false,"Followers serve reads, which is why this one is shared with the app."),
+  C("The leader takes over the report automatically and finishes it faster",false,"Replication does not move queries to the leader.")]),
+ "Case: the migration with no WHERE":P("A deploy runs UPDATE users SET email = NULL with no WHERE clause. The leader obeys. What do the followers do?",[
+  C("Copy the mistake to every replica within a second",true,"Replicas protect against a machine failing, not a bad write; you need backups and point-in-time recovery."),
+  C("Refuse the change because it affects too many rows at once",false,"Followers apply whatever the leader sends."),
+  C("Keep the old emails until an administrator confirms the change",false,"Replication has no confirmation step.")])},
+"sharding":{
+ "Case: the celebrity":P("Hashing spreads keys evenly across shards A to D. A pop star with 50 million followers lives on shard C like any other user. What happens to shard C?",[
+  C("It melts under their traffic; the others stay fine",true,"Hashing spreads keys, not traffic: a hot key, or the celebrity problem."),
+  C("Nothing, because an even spread of keys means an even load",false,"Even keys do not mean even traffic when one key is far hotter."),
+  C("All four shards slow down equally as the load is shared out",false,"The load lands on the one shard that owns the key.")])}
+};
+
 /* Expose for the app (Review) and inject checkpoints into every lesson. */
 var G=(typeof window!=="undefined")?window:globalThis;
 if(G)G.QUIZ_BANK=QUIZ_BANK;
@@ -660,4 +739,11 @@ if(typeof COURSE_LESSONS!=="undefined"){
     L.steps.splice.apply(L.steps,[idx,0].concat(qs));
   });
 }
+if(typeof COURSE_LESSONS!=="undefined"){
+  Object.keys(PREDICT_BANK).forEach(function(id){
+    var L=COURSE_LESSONS[id];if(!L||!L.steps)return;
+    L.steps.forEach(function(s){var p=PREDICT_BANK[id][s.title];if(p)s.predict=p;});
+  });
+}
+if(G)G.PREDICT_BANK=PREDICT_BANK;
 })();

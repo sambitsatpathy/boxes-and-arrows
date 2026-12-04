@@ -9,7 +9,7 @@
 import {loadTheme, saveTheme, exportState, importState} from "./storage.js";
 import {bindEvents} from "./interactions.js";
 import {renderResult} from "./render/result.js";
-import {goNext, goPrev, startReview, answer} from "./quiz.js";
+import {goNext, goPrev, startReview, answer, predict, revealPredict} from "./quiz.js";
 import {startLesson, startExam, renderStep} from "./render/lesson.js";
 import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
@@ -115,6 +115,8 @@ bindEvents(app, {
   open: function(id,ui){startLesson(id,ui);},
   exam: function(ui){session.notice="";startExam(ui);},
   answer: answer,
+  predict: predict,
+  reveal: revealPredict,
   next: goNext,
   prev: goPrev,
   exportProgress: exportProgress,

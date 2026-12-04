@@ -3,6 +3,7 @@
 import {UNITS, REVIEW_N, S, session, save, byId, dayKey, reviewPlan,
   addXp, loseHeart, gainHeart, bumpStreak} from "../state.js";
 import {renderStep} from "./render/lesson.js";
+import {predictKey} from "./render/quiz-view.js";
 import {renderHome} from "./render/home.js";
 import {renderResult} from "./render/result.js";
 import {mascotReact} from "./render/mascot.js";
@@ -111,3 +112,16 @@ export function renderReviewDone(){
   renderResult({mode:"review",ui:0,title:"Review",correct:c,total:t,
     missed:missedList(session.reviewLesson,function(s){return a[s.qk];})});
 }
+
+/* Predict-before-reveal on Case steps: ungraded, session-only. -1 means "just show me". */
+export function predict(i){
+  var L=byId(session.curId);if(!L)return;
+  var st=L.steps[session.step];if(!st||!st.predict)return;
+  var k=predictKey();
+  if(session.predicted[k]&&session.predicted[k].picked!==null)return;
+  if(i>=0&&!st.predict.choices[i])return;
+  session.predicted[k]={picked:i};
+  session.notice="";session.focusIntent=i>=0?"feedback":"title";
+  renderStep();
+}
+export function revealPredict(){predict(-1);}

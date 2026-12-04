@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 26 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 36 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -133,6 +133,10 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 - `quiz.js` — quiz step logic: `goNext`, `goPrev`, `startReview`, `answer`.
 - `srs.js` — pure spaced-review boxes (`record`, `pickReview`, `seedFromQuiz`); `S.srs = {lessonId#i: {box, due, miss?}}`.
   Additive to the v3 save, seeded once from existing answers. `reviewItems`/`reviewDue` in `state.js` feed Review and the home "N due" chip.
+- Predict-before-reveal (R4): `PREDICT_BANK` at the end of `course-quizzes.js` (lesson id, then exact "Case:" step
+  title) attaches `step.predict = {q, choices:[{t,ok,why}]}`. While a prediction is pending, `render/lesson.js` shows
+  `predictHTML()` instead of the body and diagram; `predict(i)` / `revealPredict()` in `quiz.js` record the pick in
+  `session.predicted` (session-only, ungraded: no XP, hearts or storage). Digits 1-4 answer it like a quiz.
 - `interactions.js` — delegated event binding (`data-act`), keyboard handling.
 - `util.js` — shared helpers (`esc()` etc.).
 - `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/mascot.js`,
@@ -192,7 +196,7 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
   Each view rebuilds `app.innerHTML` from HTML strings in `render/*`; `rerender()` re-runs the
   current view (used by the theme toggle).
 - UI is event-driven by delegation: one click listener on `#app` reads `data-act`
-  (`open`, `home`, `next`, `prev`, `theme`, `dismiss`, `continue`, `review`, `exam`, `answer`).
+  (`open`, `home`, `next`, `prev`, `theme`, `dismiss`, `continue`, `review`, `exam`, `answer`, `predict`, `reveal`).
   Keyboard (`interactions.js`): ←/→ step (held-key repeats ignored), 1–4 answer an
   unanswered quiz step, Esc leaves to home from every non-home view, Shift+E / Shift+I
   export / import progress.
@@ -252,6 +256,10 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
 - **Phone feedback reveal.** After a quiz answer, `focusAfterRender` calls `revealFeedback()`
   (`render/chrome.js`), which scrolls `.q-fb` clear of the fixed `.lfoot` bar without sliding under `.lhead`.
   A `max-width:359px` block at the end of `styles.css` keeps the 320px layout from overflowing.
+
+- **Diagram labels.** `placeLabels()` in `diagram.js` keeps a link label at its midpoint unless that hits a box,
+  caption, other label or line; then it moves it along or beside the link, or wraps it to 2-3 lines. Link, sub and tag
+  text carry a `var(--surface)` halo. `tests/diagram-labels.test.mjs` checks every scene.
 
 **Rendering conventions**
 

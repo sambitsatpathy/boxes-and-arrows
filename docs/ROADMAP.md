@@ -24,7 +24,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R1b | Now | Even out option lengths so the correct answer is not the longest (content pass) | Done | M | none |
 | R2 | Now | Show the reason for the option the learner picked, not only the correct one | Done | S | none |
 | R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Done | M | none |
-| R4 | Next | Predict-before-reveal on the 83 "Case:" steps | Todo | M | none |
+| R4 | Next | Predict-before-reveal on the 83 "Case:" steps | In progress | M | none |
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Todo | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Todo | M | R5 |
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Todo | S-M | none |
@@ -70,7 +70,7 @@ buttons wrapped; after a wrong answer the feedback sat under the fixed action ba
 (`tests/phone-layout.mjs`, 320/360/390/430 wide, needs a server on :8771 and `CHROME_PATH`). Left for later:
 the sticky chrome takes about 214px of a 740px screen.
 
-**R12 Pixel re-baseline.** R1 and R2 intentionally change five pixel cases (two widths each, 10 images):
+**R12 Pixel re-baseline.** R1 and R2 intentionally change five pixel cases (two widths each, 10 images). The diagram label fix (2026-12-04) also changes every pixel case that shows a diagram, and R4 changes Case steps; review those by eye too. Quiz cases:
 `04-quiz-unanswered`, `05-quiz-correct`, `05-quiz-wrong`, `10-exam-question`, `11-review-question`. The
 baselines come from the Mac Chrome described in `tests/PIXELS.md`, which this cloud environment cannot
 reproduce, so `node tests/pixel-baseline.mjs compare` will fail on those 10 until someone re-baselines.
@@ -92,6 +92,13 @@ Not yet: a visible per-box breakdown, and exams do not draw from `S.srs`.
 **R4 Predict before reveal.** On "Case:" steps, ask "what breaks next?" with a few options before the diagram
 changes. Reuses the existing scenes. Needs a small step type and a test fixture.
 
+Engine done 2026-12-04, content 15 of 83: `PREDICT_BANK` in `course-quizzes.js`, `predict`/`reveal` actions,
+`tests/predict.test.mjs`, phone gate coverage. Done lessons: vertical-horizontal, load-balancing, stateless, caching,
+cdn, sql-nosql, indexes, storage-engines, replication, sharding. Remaining: the other 68 Case steps (units 4-18).
+Deliberately skipped: `request-lifecycle`, whose Case step is a pixel baseline; do it together with R12.
+Rules for new prompts: one right answer, a `why` on every option, the right answer not always the longest, and the
+setup restated in `q` because the body is hidden until the learner commits or taps "Just show me".
+
 **R5 More and varied questions.** Target at least 300 questions: numeric estimate, ordering, read the diagram,
 tradeoff, failure diagnosis. Each tagged to a lesson goal so a miss names the goal.
 
@@ -112,6 +119,7 @@ and exam records so nobody is locked out.
 | 2026-12-03 | Phone layout audit and fixes, `npm run phone` gate | Done. Gate fails without the fixes and passes with them. R3 is next, mobile-first |
 | 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
 | 2026-12-04 | R1b option-length pass | Done. Correct option longest in 29% of questions |
+| 2026-12-04 | Diagram label overlap fix (reported from a phone screenshot); R4 engine and 15 predictions | Label hard collisions 541 -> 0 of 770. Gates pass; R12 now also covers diagram cases |
 
 ## Notes
 

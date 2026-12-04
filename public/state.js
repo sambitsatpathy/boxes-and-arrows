@@ -24,7 +24,7 @@ export function save() { saveState(null, S); }
 export const session = {
   view: "home", curId: null, curUi: 0, step: 0,
   reviewState: null, reviewLesson: null, examLesson: null,
-  lastResult: null, notice: "", theme: loadTheme(null), resumeRow: null
+  lastResult: null, predicted: {}, notice: "", theme: loadTheme(null), resumeRow: null
 };
 
 /* ---------- gamification ---------- */

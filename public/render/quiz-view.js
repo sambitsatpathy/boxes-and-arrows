@@ -41,3 +41,33 @@ export function quizHTML(st){
   h+='</div>';
   return h;
 }
+
+/* ---------- predict-before-reveal (Case steps) ---------- */
+export function predictKey(){return session.curId+"#"+session.step;}
+export function predictState(st){
+  if(!st||!st.predict)return null;
+  return session.predicted[predictKey()]||{picked:null};
+}
+/* The prompt shown INSTEAD of the step body until the learner commits or skips.
+   Ungraded: no XP, no hearts, nothing saved. Same stable shuffle as quizzes. */
+export function predictHTML(st){
+  var p=st.predict,h='<div class="quiz predict">';
+  h+='<div class="q-tag">Predict first</div><div class="q-q">'+esc(p.q)+'</div><div class="q-opts">';
+  choiceOrder(p).forEach(function(i,pos){
+    h+='<button class="q-opt" data-act="predict" data-i="'+i+'"><span class="q-key">'+(pos+1)+'</span><span class="q-t">'+esc(p.choices[i].t)+'</span></button>';
+  });
+  h+='</div><button class="btn ghost wide" data-act="reveal">Just show me</button></div>';
+  return h;
+}
+/* After committing: what they guessed, and why it was or wasn't the break. */
+export function predictFeedbackHTML(st,ps){
+  var p=st.predict;
+  if(ps.picked==null||ps.picked<0)return"";
+  var c=p.choices[ps.picked],right=null;
+  p.choices.forEach(function(x){if(x.ok)right=x;});
+  var good=!!c.ok;
+  var body=good?'<p>'+esc(c.why||"")+'</p>'
+    :'<p><b>Your guess:</b> '+esc(c.why||"")+'</p><p><b>What breaks:</b> '+esc(right?right.t+" \u2014 "+(right.why||""):"")+'</p>';
+  return '<div class="q-fb '+(good?"good":"bad")+'" role="status" aria-live="polite" tabindex="-1">'+
+    '<div class="q-fb-h">'+(good?"You called it":"Not this time \u2014 that is how you learn it")+'</div>'+body+'</div>';
+}

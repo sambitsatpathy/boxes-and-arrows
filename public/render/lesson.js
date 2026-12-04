@@ -4,7 +4,7 @@ import {UNITS, S, session, save, byId, unitOf, unitUnlocked, examPool, hearts} f
 import {esc, ic, topBar, noticeBar, measureTop, chLabel, chIcon, focusAfterRender} from "./chrome.js";
 import {mascotHide} from "./mascot.js";
 import {renderHome} from "./home.js";
-import {quizHTML} from "./quiz-view.js";
+import {quizHTML, predictState, predictHTML, predictFeedbackHTML} from "./quiz-view.js";
 import {diagramSVG} from "../diagram.js";
 import {startReview} from "../quiz.js";
 
@@ -55,9 +55,13 @@ export function renderStep(){
   h+='<h1 class="ltitle">'+esc(st.title)+'</h1>';
   h+='<div class="lshort">'+esc(st.short)+'</div>';
 
+  var ps=predictState(st);
   if(st.quiz){
     h+=quizHTML(st);
+  }else if(ps&&ps.picked===null){
+    h+=predictHTML(st);
   }else{
+    if(ps)h+=predictFeedbackHTML(st,ps);
     h+='<div class="prose">'+st.body.map(function(p){return"<p>"+p+"</p>";}).join("")+'</div>';
     if(st.callout){
       var k=st.callout.kind||"tip";
@@ -94,5 +98,5 @@ export function renderStep(){
   app.innerHTML=h;
   measureTop();
   window.scrollTo(0,0);
-  focusAfterRender(st&&st.quiz?"quiz":"title");
+  focusAfterRender(st&&st.quiz?"quiz":(session.focusIntent==="feedback"?"feedback":"title"));
 }
