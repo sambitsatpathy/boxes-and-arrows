@@ -25,7 +25,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R2 | Now | Show the reason for the option the learner picked, not only the correct one | Done | S | none |
 | R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Done | M | none |
 | R4 | Next | Predict-before-reveal on the 83 "Case:" steps | In progress | M | none |
-| R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Todo | L | R1 |
+| R5 | Next | Four or more varied questions per lesson, each tagged to a goal | In progress | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Todo | M | R5 |
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Todo | S-M | none |
 | R8 | Later | Design studio: blank brief, guided steps, self-check against a reference design | Todo | L | R5 |
@@ -102,6 +102,15 @@ setup restated in `q` because the body is hidden until the learner commits or ta
 **R5 More and varied questions.** Target at least 300 questions: numeric estimate, ordering, read the diagram,
 tradeoff, failure diagnosis. Each tagged to a lesson goal so a miss names the goal.
 
+Engine done 2026-12-04, content 20 new of about 210 needed: typed questions (`X()` in `course-quizzes.js`), goal
+tags and "Goal to revisit" on a miss, the kind chip, diagram questions, tests in `tests/predict.test.mjs`. The bank is
+110 questions (90 original, 20 typed). Lessons with 4 new typed questions: caching, load-balancing, indexes,
+replication, sharding. Remaining: the other 66 lessons, about 3 each, then tag the 90 original questions with a goal
+and kind. Authoring rules: append with `push()`, exactly one right answer, a `why` on every option, the right answer
+not always the longest (`tests/quiz-order.test.mjs`), and the spread across slots A-D stays even. Note that inline
+checks block "Next" until answered, so five checks in a row per lesson is the ceiling; consider moving extras to
+Review only when R6 adds held-out questions.
+
 **R6 Held-out exams.** Today exams re-ask lesson questions and Shipping has two. Draw exams from questions never
 shown inline, at least 8 per unit.
 
@@ -120,6 +129,7 @@ and exam records so nobody is locked out.
 | 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
 | 2026-12-04 | R1b option-length pass | Done. Correct option longest in 29% of questions |
 | 2026-12-04 | Diagram label overlap fix (reported from a phone screenshot); R4 engine and 15 predictions | Label hard collisions 541 -> 0 of 770. Gates pass; R12 now also covers diagram cases |
+| 2026-12-04 | R5 engine + 20 typed questions; diagram edge-clipping fix (170 scenes) | Tests 42. Quiz and diagram pixel cases need R12 |
 
 ## Notes
 

@@ -45,6 +45,17 @@ export function addXp(n) { S.xp = (S.xp || 0) + n; save(); }
 export function loseHeart() { S.hearts = Math.max(0, hearts() - 1); save(); }
 export function gainHeart() { S.hearts = Math.min(5, hearts() + 1); save(); }
 
+/* ---------- question goals (R5) ---------- */
+/* The lesson goal a question is tagged to, or null. qk may be an exam key (__exam__<unit>::<lesson>#<i>). */
+export function goalFor(qk) {
+  var k = String(qk || ""), c = k.indexOf("::"); if (c >= 0) k = k.slice(c + 2);
+  var h = k.lastIndexOf("#"); if (h < 0) return null;
+  var id = k.slice(0, h), i = +k.slice(h + 1), L = LESSONS[id], bank = (typeof QUIZ_BANK !== "undefined") ? QUIZ_BANK[id] : null;
+  var q = bank && bank[i];
+  if (!L || !q || q.goal == null || !L.goals || !L.goals[q.goal]) return null;
+  return { text: L.goals[q.goal].text, step: L.goals[q.goal].step, lessonId: id, lessonTitle: L.title };
+}
+
 /* ---------- spaced review ---------- */
 /* Questions the learner can be asked: those of finished lessons, plus any already boxed
    (a lesson can be left half done after answering). Keyed like S.quiz: lessonId#i. */

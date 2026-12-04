@@ -1,6 +1,6 @@
 /* Quiz/review evaluation. course-quizzes.js only declares QUIZ_BANK; scoring,
    XP, hearts, exam pass/fail and the review pool all live here. */
-import {UNITS, REVIEW_N, S, session, save, byId, dayKey, reviewPlan,
+import {UNITS, REVIEW_N, S, session, save, byId, dayKey, reviewPlan, goalFor,
   addXp, loseHeart, gainHeart, bumpStreak} from "../state.js";
 import {renderStep} from "./render/lesson.js";
 import {predictKey} from "./render/quiz-view.js";
@@ -62,7 +62,8 @@ export function missedList(L,getAns){
     var a=getAns(s);
     if(a&&a.ok)return;
     var correct=null;s.quiz.choices.forEach(function(c){if(c.ok)correct=c;});
-    out.push({q:s.quiz.q,right:correct?correct.t:"",picked:a?s.quiz.choices[a.picked].t:""});
+    var g=goalFor(s.qk);
+    out.push({q:s.quiz.q,right:correct?correct.t:"",picked:a?s.quiz.choices[a.picked].t:"",goal:g?g.text:""});
   });
   return out;
 }

@@ -1,9 +1,11 @@
 /* Render a quick-check question, including feedback for an answered one. */
-import {S, session} from "../state.js";
+import {S, session, goalFor} from "../state.js";
+import {diagramSVG} from "../diagram.js";
 import {esc} from "./chrome.js";
 import {choiceOrder} from "../util.js";
 
 /* ---------- quiz rendering ---------- */
+var KIND={estimate:"Estimate",order:"Put in order",diagram:"Read the diagram",tradeoff:"Trade-off",diagnose:"Diagnose"};
 export function quizHTML(st){
   var q=st.quiz,isReview=session.curId==="__review__";
   var ans=isReview?(session.reviewState&&session.reviewState.answers[st.qk]):S.quiz[st.qk];
@@ -11,7 +13,9 @@ export function quizHTML(st){
   var correct=null;
   q.choices.forEach(function(c){if(c.ok)correct=c;});
   var h='<div class="quiz">';
+  if(q.kind&&KIND[q.kind])h+='<div class="q-tag">'+KIND[q.kind]+'</div>';
   h+='<div class="q-q">'+esc(q.q)+'</div>';
+  if(q.scene)h+='<div class="diagram">'+diagramSVG(q.scene,{step:900,warn:false})+'</div>';
   h+='<div class="q-opts">';
   /* Choices are shown in a stable shuffled order; data-i and S.quiz[qk].picked
      stay the ORIGINAL option index, the number key shown is the display slot. */
@@ -32,6 +36,8 @@ export function quizHTML(st){
     var body=pickedWhy&&why
       ?'<p><b>Your pick:</b> '+esc(pickedWhy)+'</p><p><b>The answer:</b> '+esc(why)+'</p>'
       :(why?'<p>'+esc(why)+'</p>':"");
+    var goal=good?null:goalFor(st.qk);
+    if(goal)body+='<p class="q-goal"><b>Goal to revisit:</b> '+esc(goal.text)+' <span>('+esc(goal.lessonTitle)+')</span></p>';
     h+='<div class="q-fb '+(good?"good":"bad")+'" role="status" aria-live="polite">'+
       '<div class="q-fb-h">'+(good?'Correct! +10 XP':"Not quite — the answer is: "+esc(correct?correct.t:""))+'</div>'+
       body+'</div>';

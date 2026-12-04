@@ -33,8 +33,8 @@ test("course bundles load in classic-global order with the reviewed counts", () 
       if (l.style) styles[l.style] = (styles[l.style] || 0) + 1;
     });
   }));
-  assert.equal(steps, 885);
-  assert.equal(quizSteps, 90);
+  assert.equal(steps, 905);
+  assert.equal(quizSteps, 110);
   assert.equal(scenes, 795);
   assert.equal(links, 2801);
   assert.equal(pts, 2045);

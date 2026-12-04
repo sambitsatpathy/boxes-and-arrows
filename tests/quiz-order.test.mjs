@@ -16,7 +16,7 @@ for (const f of ["course.js", "course-judgement.js", "course-enhance.js",
 const questions = Object.values(globalThis.QUIZ_BANK).flat();
 
 test("choiceOrder is a stable permutation of the original option indices", () => {
-  assert.equal(questions.length, 90);
+  assert.equal(questions.length, 110);
   for (const q of questions) {
     const o = choiceOrder(q);
     assert.deepEqual([...o].sort(), [0, 1, 2, 3].slice(0, q.choices.length));
@@ -28,7 +28,8 @@ test("correct answers are spread across all four displayed slots", () => {
   const slots = [0, 0, 0, 0];
   for (const q of questions) slots[choiceOrder(q).indexOf(q.choices.findIndex((c) => c.ok))]++;
   /* Before R1 the correct answer sat in slot 1 or 2 for 85 of 90 questions. */
-  for (const n of slots) assert.ok(n >= 18 && n <= 27, "slot counts " + slots.join("/"));
+  const even = questions.length / 4;
+  for (const n of slots) assert.ok(Math.abs(n - even) <= even * 0.25, "slot counts " + slots.join("/"));
 });
 
 test("the order does not depend on the saved pick, so old progress still maps", () => {

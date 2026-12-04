@@ -8,6 +8,10 @@
 "use strict";
 function C(t,ok,why){return{t:t,ok:!!ok,why:why||""};}
 function Q(q,cs){return{q:q,choices:cs};}
+/* R5: a typed question tagged to a lesson goal. kind: estimate | order | diagram | tradeoff | diagnose.
+   goal = index into the lesson's goals[]. sceneStep (diagram kind) = index of the lesson step whose
+   scene is shown with the question. Append new questions: indexes are saved in progress. */
+function X(kind,goal,q,cs,sceneStep){var o=Q(q,cs);o.kind=kind;o.goal=goal;if(sceneStep!=null)o.sceneStep=sceneStep;return o;}
 
 var QUIZ_BANK={
 
@@ -725,6 +729,121 @@ var PREDICT_BANK={
   C("All four shards slow down equally as the load is shared out",false,"The load lands on the one shard that owns the key.")])}
 };
 
+
+/* ---------- R5 additions: typed questions tagged to lesson goals ----------
+   Appended with push() so existing question indexes (saved in progress) never move.
+   kind: estimate | order | diagram | tradeoff | diagnose; goal indexes the lesson's goals[]. */
+QUIZ_BANK["caching"].push(
+ X("estimate",2,"Without a cache the database serves 2,000 reads a second. With a 90% hit rate, about how many reads still reach it?",[
+  C("About 200 a second",true,"Only the 10% of reads that miss go to the database: 10% of 2,000."),
+  C("About 1,800 a second",false,"That is the hits, not the misses. Hits never reach the database."),
+  C("About 20 a second",false,"That would be a 99% hit rate."),
+  C("Still about 2,000 a second",false,"The cache absorbs every hit, so database load drops sharply.")]),
+ X("diagram",1,"In this diagram, which statement is true about the app server?",[
+  C("It talks to the cache and to the database",true,"The cache-aside pattern: the app checks the cache, and on a miss reads the database itself."),
+  C("It talks only to the cache, and the cache reads the database",false,"In cache-aside the cache never reads the database; the app does."),
+  C("The users talk to the cache directly",false,"Users reach the app server; the app server uses the cache."),
+  C("The database writes into the cache by itself",false,"Nothing links the database to the cache; the app fills the cache.")],2),
+ X("tradeoff",3,"You cut every TTL from 10 minutes to 10 seconds. What is the main trade-off?",[
+  C("Fresher data, but more misses and more database load",true,"Short TTLs shrink staleness and lower the hit rate, so more reads reach the database."),
+  C("Staler data, but fewer database reads",false,"A shorter TTL makes data fresher, not staler."),
+  C("No change, because TTLs only affect eviction order",false,"A TTL sets when an entry expires; eviction order is a separate policy (LRU)."),
+  C("Fewer misses, because entries are replaced sooner",false,"Entries expiring sooner means more misses, not fewer.")]),
+ X("diagnose",4,"500 keys were cached at deploy time with the same 60-second TTL, and the database spikes every minute. What fixes it?",[
+  C("Add random jitter to each TTL",true,"Jitter stops many keys from expiring in the same moment."),
+  C("Use a bigger cache",false,"Size is not the problem; the keys all expire together."),
+  C("Switch eviction from LRU to LFU",false,"Eviction decides what to drop when full. These keys expire by TTL."),
+  C("Remove the TTL from every key",false,"Without TTLs, stale data would never disappear if an invalidation were missed.")])
+);
+QUIZ_BANK["load-balancing"].push(
+ X("estimate",2,"Three servers each handle 100 requests a second. Health checks pull one out. What can the pool handle now?",[
+  C("About 200 requests a second",true,"Two healthy servers remain, 2 × 100."),
+  C("Still 300, because the balancer makes up for it",false,"A balancer spreads load; it does not create capacity."),
+  C("About 100 requests a second",false,"Two servers are still in the pool, not one."),
+  C("Nothing, because the pool stops accepting traffic",false,"Pulling a dead server out is exactly what keeps the pool serving.")]),
+ X("diagnose",1,"Every third request is a heavy export, and under round robin they all land on Server B. What helps most?",[
+  C("Least connections",true,"A server stuck on slow work holds more open connections, so it gets less new work."),
+  C("More round-robin rotations per second",false,"Round robin counts requests, not work, however fast it turns."),
+  C("Remove the health checks",false,"Health checks detect failure; they do not affect how work is split."),
+  C("Add a second DNS record",false,"That adds another front door but does not fix uneven request costs.")]),
+ X("diagram",3,"In this diagram, what is the Standby LB there for?",[
+  C("To take over the shared address if the active LB fails",true,"They exchange heartbeats; the standby claims the virtual IP when they stop."),
+  C("To serve half of the traffic alongside the active LB",false,"Active-passive means the standby carries no traffic until failover."),
+  C("To store copies of the requests for later",false,"A load balancer forwards requests; it is not a store."),
+  C("To check the health of Servers A, B and C",false,"Health checks are the active balancer's job; the standby watches the active LB.")],7),
+ X("tradeoff",4,"You want /api/* on one server pool and /images/* on another. What do you need?",[
+  C("A layer 7 balancer",true,"Only layer 7 reads the HTTP path, so it can route by it."),
+  C("A layer 4 balancer",false,"Layer 4 sees only IP addresses and ports, so it cannot tell the paths apart."),
+  C("Round robin across all servers",false,"That would send images and API calls to the same servers."),
+  C("Least connections",false,"That is a choice of server, not a way to read the URL path.")])
+);
+QUIZ_BANK["indexes"].push(
+ X("estimate",1,"Halving 50 million sorted entries until one is left takes roughly how many steps?",[
+  C("About 26",true,"2²⁶ is about 67 million, so about 26 halvings narrow 50 million down to one."),
+  C("About 500",false,"Halving shrinks the range far faster than that."),
+  C("About 50,000",false,"That is closer to reading a thousandth of the table; halving needs far fewer steps."),
+  C("About 25 million",false,"That is the number of steps if you checked half the rows one by one.")]),
+ X("diagnose",4,"There is an index on email, yet WHERE LOWER(email) = 'a@b.com' scans the whole table. Why?",[
+  C("The index stores the original values, not lowercased ones",true,"A function on the column hides the stored order, so a plain index cannot help."),
+  C("Indexes only work on numbers",false,"B-trees index text just fine."),
+  C("The table is too small for an index",false,"The table is large; the scan is the problem."),
+  C("LOWER cannot run inside a WHERE clause",false,"It runs fine, just without using the plain index.")]),
+ X("tradeoff",2,"A table takes 5,000 inserts a second and few queries, and someone adds 8 indexes “just in case”. What do you mostly get?",[
+  C("Slower inserts and more disk and memory use",true,"Every insert must also update each index, which also takes space."),
+  C("Faster inserts, because rows are sorted",false,"Sorting is work done at write time, which slows inserts down."),
+  C("Nothing at all, because unused indexes are free",false,"They cost write time and space whether or not queries use them."),
+  C("Faster inserts and queries together",false,"Indexes help queries and cost inserts.")]),
+ X("diagnose",3,"A table has an index on (country, city). Which query can use it?",[
+  C("WHERE country = 'US'",true,"The index is sorted by country first, so the leftmost column works on its own."),
+  C("WHERE city = 'Paris'",false,"Without the leftmost column the index cannot narrow the search, so it falls back to a scan."),
+  C("Neither, composite indexes cannot be used alone",false,"The leftmost column on its own is exactly what it supports."),
+  C("Any query on either column",false,"Order matters: it works from the leftmost column.")])
+);
+QUIZ_BANK["replication"].push(
+ X("estimate",1,"One leader is 90% busy, mostly with reads, and you add two followers that take all the reads. Roughly what is the leader's load afterwards?",[
+  C("Much lower, near the share spent on writes",true,"The reads move away, leaving mainly the writes."),
+  C("Still about 90%, since writes follow reads",false,"Writes stay on the leader but reads leave it."),
+  C("About 30% of the original, split evenly between three machines",false,"The leader still takes every write, so it is not an even three-way split."),
+  C("Zero, because followers take over all work",false,"The leader still takes every write.")]),
+ X("diagram",0,"In this diagram, what flows out of the leader?",[
+  C("Replication to each follower",true,"The leader streams every change to the followers."),
+  C("Reads from the app",false,"The app sends reads to the followers in this picture."),
+  C("Writes to the users",false,"Writes come into the leader from the app; they do not go out to users."),
+  C("Nothing, the followers copy it on their own",false,"The leader ships the changes through the replication log.")],2),
+ X("diagnose",2,"Alice renames herself, reloads, and sees her old name. What is going on?",[
+  C("The read hit a follower that has not caught up yet",true,"Async replication ships changes a moment later, so followers can lag."),
+  C("The leader lost the write",false,"The leader confirmed the write, so it has the new name."),
+  C("The cache of her browser is broken",false,"This is the classic replication-lag symptom, not a browser fault."),
+  C("Followers refuse writes from the leader",false,"Followers replay the leader's changes; they do not refuse them.")]),
+ X("tradeoff",3,"The leader dies and a follower that was a few seconds behind is promoted. What can happen?",[
+  C("Writes the old leader had not shipped may be lost",true,"Async followers can be behind, so the last few changes may vanish."),
+  C("Nothing, because followers are always identical",false,"Asynchronous followers can lag behind the leader."),
+  C("Reads stop working until the old leader returns",false,"Reads keep working because the followers still have the data."),
+  C("The new leader refuses writes forever",false,"After promotion the app points its writes at it and writes resume.")])
+);
+QUIZ_BANK["sharding"].push(
+ X("estimate",3,"A query that must ask every one of 8 shards and merge the answers is as slow as…",[
+  C("The slowest shard",true,"Scatter–gather waits for every shard to answer."),
+  C("The fastest shard",false,"The merge cannot finish until all shards have replied."),
+  C("The average of the shards",false,"A single slow shard holds up the whole answer."),
+  C("One shard, divided by 8",false,"Splitting does not make this query 8 times faster; it waits for the last reply.")]),
+ X("estimate",4,"You grow from 4 shards to 5 with hash % N. About what share of users change shard?",[
+  C("About 80%",true,"For most keys the remainder changes when N changes from 4 to 5."),
+  C("About 20%",false,"That is the share that stays put, not the share that moves."),
+  C("None, only new users move",false,"The formula changes for existing keys too."),
+  C("Only the users on the new shard",false,"The new shard starts empty; most keys change their remainder.")]),
+ X("diagnose",1,"New signups all land on the last shard and it is overloaded, while the first sits idle. Which shard key was likely used?",[
+  C("A range of user id",true,"Ids grow with time, so the newest range gets all the new writes."),
+  C("A hash of user id",false,"Hashing scatters consecutive ids across shards."),
+  C("A random number per row",false,"Random placement would spread load rather than pile it up."),
+  C("The row's timezone",false,"That is not what the lesson describes; ordered ids create this hot spot.")]),
+ X("diagnose",2,"A pop star's like counter melts one shard. Which fix suits a write-hot key?",[
+  C("Split the counter into several keys and add them up on read",true,"Writes spread across shards, and a read sums the pieces."),
+  C("Put a cache in front of the counter",false,"A cache helps read-hot keys, not a counter that is written constantly."),
+  C("Add followers to the shard",false,"Followers help reads; every write still goes through the leader."),
+  C("Move the pop star to range partitioning",false,"Ranges tend to create hot spots rather than remove them.")])
+);
+
 /* Expose for the app (Review) and inject checkpoints into every lesson. */
 var G=(typeof window!=="undefined")?window:globalThis;
 if(G)G.QUIZ_BANK=QUIZ_BANK;
@@ -732,6 +851,7 @@ if(typeof COURSE_LESSONS!=="undefined"){
   Object.keys(QUIZ_BANK).forEach(function(id){
     var L=COURSE_LESSONS[id];if(!L||!L.steps)return;
     var qs=QUIZ_BANK[id].map(function(q,i){
+      if(q.sceneStep!=null&&L.steps[q.sceneStep])q.scene=L.steps[q.sceneStep].scene||null;
       return {short:"Check",chapter:"quiz",title:"Quick check",qk:id+"#"+i,quiz:q};
     });
     var idx=L.steps.length;

@@ -14,8 +14,8 @@ server, no AI service and no Node runtime in production.
 Next is only the shell (document, splash, SVG sprite, script loading). The course engine is
 the original vanilla JS — classic course-data scripts plus the `app.js` ES module — and it is
 **not** bundled or rewritten in React (ADR-0001, `docs/nextjs-migration-plan.md`). There is a
-full regression suite (see Commands). Current content: **18 units / 71 lessons / 885 steps**,
-with 90 quiz steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
+full regression suite (see Commands). Current content: **18 units / 71 lessons / 905 steps**,
+with 110 quiz steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
 
 ## Roadmap
 
@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 36 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 42 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -131,6 +131,10 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,
   authored `pts` and `style` (`off` / `dashed` / `beat` / `cut`), and loud skipping of dangling refs.
 - `quiz.js` — quiz step logic: `goNext`, `goPrev`, `startReview`, `answer`.
+- Typed questions (R5): a bank entry may carry `kind` (estimate / order / diagram / tradeoff / diagnose), `goal` (index into
+  the lesson's `goals[]`) and, for `diagram`, `sceneStep` (the lesson step whose scene is drawn above the choices). Build them
+  with `X(kind, goal, q, choices, sceneStep)` and **append** with `QUIZ_BANK[id].push(...)` so saved `lessonId#i` keys never
+  move. A miss shows "Goal to revisit" (`goalFor()` in `state.js`) and the result card lists it.
 - `srs.js` — pure spaced-review boxes (`record`, `pickReview`, `seedFromQuiz`); `S.srs = {lessonId#i: {box, due, miss?}}`.
   Additive to the v3 save, seeded once from existing answers. `reviewItems`/`reviewDue` in `state.js` feed Review and the home "N due" chip.
 - Predict-before-reveal (R4): `PREDICT_BANK` at the end of `course-quizzes.js` (lesson id, then exact "Case:" step
@@ -182,7 +186,8 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
   `from`/`to` must match an entity `k` in the same scene. `pts` (2,045 authored) are trimmed to
   the boundary of each box in SVG space; `style` ∈ off / dashed / beat / cut. Seven dangling
   refs are invalid and skipped loudly, never guessed.
-- `diagramSVG` auto-scales coordinates to a 360×258 viewBox; coordinates are arbitrary units.
+- `diagramSVG` auto-scales coordinates to a 360×258 viewBox; coordinates are arbitrary units. `diagramLayout` widens the margin
+  on an axis when an edge box would be cut off (170 of 702 scenes were), so scenes that already fit are unchanged.
   A scene with only `panel` entities renders no SVG (just the panel cards).
 
 **App state (storage.js / state.js / app.js)**

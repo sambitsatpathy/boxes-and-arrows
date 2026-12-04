@@ -132,10 +132,6 @@ export function diagramLayout(scene){
   });
   if(!isFinite(minx)){minx=0;miny=0;maxx=1;maxy=1;}
   var bw=Math.max(maxx-minx,1),bh=Math.max(maxy-miny,1);
-  var sc=Math.min((W-2*pad)/bw,(H-2*pad)/bh);
-  var ox=(W-2*pad-bw*sc)/2,oy=(H-2*pad-bh*sc)/2;
-  function X(x){return pad+ox+(x-minx)*sc;}
-  function Y(y){return pad+oy+(y-miny)*sc;}
   var minD=Infinity;
   for(var i=0;i<centers.length;i++)for(var j=i+1;j<centers.length;j++){
     var dx=centers[i][0]-centers[j][0],dy=centers[i][1]-centers[j][1];
@@ -143,8 +139,29 @@ export function diagramLayout(scene){
     if(d>0.001&&d<minD)minD=d;
   }
   if(!isFinite(minD))minD=bw;
-  var boxW=Math.max(46,Math.min(126,minD*sc*0.86));
-  var boxH=Math.max(30,Math.min(48,boxW*0.4));
+  /* Boxes are centred on their points, so the outermost ones used to poke out of the
+     360x258 canvas (170 of 702 scenes). Grow the margin on the axis that overflows,
+     which shrinks the scale a little; scenes that already fit are untouched. */
+  var padX=pad,padY=pad,sc,ox,oy,boxW,boxH,minx0=minx,miny0=miny;
+  for(var it=0;it<5;it++){
+    sc=Math.min((W-2*padX)/bw,(H-2*padY)/bh);
+    ox=(W-2*padX-bw*sc)/2;oy=(H-2*padY-bh*sc)/2;
+    boxW=Math.max(46,Math.min(126,minD*sc*0.86));
+    boxH=Math.max(30,Math.min(48,boxW*0.4));
+    var over=0,overY=0;
+    plot.forEach(function(e,k){
+      if(e.type==="zone")return;
+      var cx=padX+ox+(centers[k][0]-minx0)*sc,cy=padY+oy+(centers[k][1]-miny0)*sc;
+      var hw=(e.type==="crowd"?Math.max(boxW,110):boxW)/2,hh=boxH/2+(e.sub?14:0);
+      over=Math.max(over,hw+3-cx,cx+hw+3-W);
+      overY=Math.max(overY,boxH/2+3-cy,cy+hh+3-H);
+    });
+    if(over<=0.5&&overY<=0.5)break;
+    if(over>0.5)padX+=over+1;
+    if(overY>0.5)padY+=overY+1;
+  }
+  function X(x){return padX+ox+(x-minx0)*sc;}
+  function Y(y){return padY+oy+(y-miny0)*sc;}
   var byK={};ents.forEach(function(e){byK[e.k]=e;});
   return {ents:ents,plot:plot,links:(scene&&scene.links)||[],W:W,H:H,pad:pad,
     sc:sc,X:X,Y:Y,minx:minx,miny:miny,boxW:boxW,boxH:boxH,byK:byK};

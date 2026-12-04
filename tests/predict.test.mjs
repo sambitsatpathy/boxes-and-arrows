@@ -75,3 +75,58 @@ test("predictState is null for ordinary steps and pending until a choice is reco
   assert.equal(predictState(st).picked, 1);
   delete session.predicted[predictKey()];
 });
+
+/* ---------- R5: typed, goal-tagged questions ---------- */
+const typed = Object.entries(globalThis.QUIZ_BANK).flatMap(([id, qs]) => qs.map((q, i) => ({id, i, q}))).filter((x) => x.q.kind);
+const KINDS = ["estimate", "order", "diagram", "tradeoff", "diagnose"];
+
+test("typed questions have a known kind, a real lesson goal, one right answer and a reason per option", () => {
+  assert.ok(typed.length >= 20);
+  for (const {id, i, q} of typed) {
+    const L = globalThis.COURSE_LESSONS[id], name = id + "#" + i;
+    assert.ok(KINDS.includes(q.kind), name + " kind " + q.kind);
+    assert.ok(Number.isInteger(q.goal) && L.goals[q.goal], name + " needs a goal that exists");
+    assert.equal(q.choices.filter((c) => c.ok).length, 1, name);
+    assert.ok(q.choices.length >= 3 && q.choices.every((c) => c.t && c.why), name);
+  }
+});
+
+test("a diagram question carries the scene of the step it points at", () => {
+  const withScene = typed.filter((x) => x.q.sceneStep != null);
+  assert.ok(withScene.length >= 3);
+  for (const {id, q} of withScene) {
+    assert.ok(q.scene && q.scene.entities.length, id + " scene missing");
+    assert.equal(q.kind, "diagram");
+  }
+});
+
+const {quizHTML} = await import("../render/quiz-view.js");
+const {S, goalFor} = await import("../state.js");
+
+test("goalFor finds the tagged goal for lesson, exam and review keys, and null when untagged", () => {
+  const {id, i, q} = typed[0], g = globalThis.COURSE_LESSONS[id].goals[q.goal];
+  assert.equal(goalFor(id + "#" + i).text, g.text);
+  assert.equal(goalFor("__exam__u1::" + id + "#" + i).text, g.text);
+  assert.equal(goalFor(id + "#0"), null, "the original question is untagged");
+  assert.equal(goalFor("nope#3"), null);
+});
+
+test("a miss names the goal to revisit; a hit does not; the kind chip shows", () => {
+  const {id, i, q} = typed.find((x) => x.q.kind === "estimate");
+  const wrong = q.choices.findIndex((c) => !c.ok), right = q.choices.findIndex((c) => c.ok);
+  const qk = id + "#" + i, st = {qk, quiz: q};
+  assert.ok(quizHTML(st).includes("Estimate"));
+  S.quiz[qk] = {picked: wrong, ok: false};
+  const miss = quizHTML(st);
+  assert.ok(miss.includes("Goal to revisit:") && miss.includes(globalThis.COURSE_LESSONS[id].goals[q.goal].text));
+  S.quiz[qk] = {picked: right, ok: true};
+  assert.ok(!quizHTML(st).includes("Goal to revisit"));
+  delete S.quiz[qk];
+});
+
+test("a diagram question renders its picture", () => {
+  const {id, i, q} = typed.find((x) => x.q.kind === "diagram");
+  delete S.quiz[id + "#" + i];
+  const html = quizHTML({qk: id + "#" + i, quiz: q});
+  assert.ok(html.includes("<svg") && html.includes("Read the diagram"));
+});

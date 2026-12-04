@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import {fileURLToPath} from "node:url";
-import {diagramLayout, linkGeometry, placeLabels, diagramSVG} from "../diagram.js";
+import {diagramLayout, linkGeometry, placeLabels, diagramSVG, entityBox} from "../diagram.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 for (const f of ["course.js", "course-judgement.js", "course-enhance.js",
@@ -56,4 +56,18 @@ test("two links with long labels end up on different spots", () => {
   const L = diagramLayout(sc), [p, q] = placeLabels(L, geomsOf(L));
   assert.ok(p.cx !== q.cx || p.by !== q.by);
   assert.ok(p.score < 500 && q.score < 500);
+});
+
+test("boxes stay inside the canvas in (almost) every scene, so edge boxes are not cut off", () => {
+  let clipped = 0;
+  scenes.forEach((sc) => {
+    const L = diagramLayout(sc); if (!L.plot.length) return;
+    const bad = L.plot.some((e) => {
+      if (e.type === "zone") return false;
+      const b = entityBox(e, L);
+      return b.x0 < -2 || b.x1 > L.W + 2 || b.y0 < -2 || b.y1 + (e.sub ? 14 : 0) > L.H + 2;
+    });
+    if (bad) clipped++;
+  });
+  assert.ok(clipped <= 3, clipped + " scenes still clip a box (was 170 before the margin fix)");
 });

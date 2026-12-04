@@ -64,7 +64,7 @@ export function renderResult(o){
   '</div>';
   if(o.missed&&o.missed.length){
     h+='<div class="missed"><span class="ch">Review these</span><ul>'+
-      o.missed.map(function(m){return '<li><b>'+esc(m.q)+'</b><span>Answer: '+esc(m.right)+'</span></li>';}).join("")+
+      o.missed.map(function(m){return '<li><b>'+esc(m.q)+'</b><span>Answer: '+esc(m.right)+'</span>'+(m.goal?'<span>Revisit: '+esc(m.goal)+'</span>':'')+'</li>';}).join("")+
       '</ul></div>';
   }
   h+='<div class="result-actions">';
