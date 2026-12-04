@@ -1,8 +1,9 @@
 /* Diagram geometry + SVG. Pure helpers (layout, box sizing, boundary
    intersections and authored waypoint resolution) are exported for node:test.
-   diagramSVG() keeps the legacy centre-to-centre lines by default: this refactor
-   must not change a single rendered pixel. Pass {authored:true} to draw the
-   boundary-trimmed polylines that honour authored pts/style in SVG space. */
+   diagramSVG() keeps the legacy centre-to-centre lines by default. Pass {authored:true}
+   to draw the boundary-trimmed polylines that honour authored pts/style in SVG space.
+   Link labels start at the line's midpoint, as they always did, and are moved only when
+   that spot collides with a box, a caption, another label or a line (placeLabels). */
 import {esc} from "./util.js";
 
 export var PALETTE={
@@ -227,6 +228,118 @@ export function linkGeometry(L,link,opts){
     style:(link.style===undefined?null:link.style),heads:link.heads,label:link.label};
 }
 
+
+/* ---------- link-label placement ----------
+   A label keeps its classic spot (midpoint, 7px above the line) unless that rectangle hits a
+   box (with its sub/tag captions), a zone caption, an already placed label or any link line.
+   Then candidates are tried along the link (above, below, left, right of it) and finally a
+   two-line split; the least-colliding one wins. Text is monospace 10px, about 6.1px a glyph. */
+var LBL_CH=6.1,LBL_LH=11;
+function polyAt(pts,t){
+  var tot=0,i,segs=[];
+  for(i=0;i<pts.length-1;i++){var d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(d);tot+=d;}
+  var want=tot*t,acc=0;
+  for(i=0;i<segs.length;i++){
+    if(acc+segs[i]>=want||i===segs.length-1){
+      var f=segs[i]?(want-acc)/segs[i]:0;
+      return {x:pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y:pts[i][1]+(pts[i+1][1]-pts[i][1])*f};
+    }
+    acc+=segs[i];
+  }
+  return {x:pts[0][0],y:pts[0][1]};
+}
+function hits(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
+function segHits(pts,r){
+  var n=0;
+  for(var i=0;i<pts.length-1;i++){
+    var ax=pts[i][0],ay=pts[i][1],bx=pts[i+1][0],by=pts[i+1][1],len=Math.hypot(bx-ax,by-ay),k=Math.max(1,Math.ceil(len/2)),inside=false;
+    for(var j=0;j<=k&&!inside;j++){
+      var x=ax+(bx-ax)*j/k,y=ay+(by-ay)*j/k;
+      if(x>r[0]-1&&x<r[2]+1&&y>r[1]-1&&y<r[3]+1)inside=true;
+    }
+    if(inside)n++;
+  }
+  return n;
+}
+export function labelObstacles(L){
+  var out=[];
+  L.plot.forEach(function(e){
+    var b=entityBox(e,L);
+    if(e.type==="zone"){
+      if(e.label)out.push([b.x0+6,b.y0+3,b.x0+10+String(e.label).length*5.9,b.y0+19]);
+      return;
+    }
+    var bottom=b.y1;
+    if(e.sub)bottom+=14;
+    if(e.tags&&e.tags.length)bottom=Math.max(bottom,b.y1+13+(Math.min(2,e.tags.length)-1)*12);
+    out.push([b.x0-1,b.y0-1,b.x1+1,bottom+2]);
+  });
+  return out;
+}
+/* One to three lines, split at “ · ” first and otherwise at the space nearest an even share. */
+function wrapLabel(text){
+  var out=[[text]];
+  [2,3].forEach(function(n){
+    var parts=text.split(" \u00b7 ");
+    var lines=null;
+    if(parts.length===n)lines=parts;
+    else{
+      var words=text.split(" ");if(words.length<n)return;
+      var target=Math.ceil(text.length/n),cur="";lines=[];
+      words.forEach(function(wd){
+        if(cur&&(cur+" "+wd).length>target&&lines.length<n-1){lines.push(cur);cur=wd;}else cur=cur?cur+" "+wd:wd;
+      });
+      lines.push(cur);
+      if(lines.length!==n)return;
+    }
+    out.push(lines);
+  });
+  return out;
+}
+/* geoms: [{pts:[[x,y]...],label,mx,my}] -> [{lines:[...],cx,by,score}] (null when unlabeled). */
+export function placeLabels(L,geoms,noMove){
+  var obstacles=labelObstacles(L),allPts=geoms.filter(Boolean).map(function(g){return g.pts;}),placed=[],out=[];
+  function rectOf(c,n,w){return [c.cx-w/2,c.by-(n-1)*LBL_LH-9,c.cx+w/2,c.by+3];}
+  function score(r){
+    var s=0;
+    if(r[0]<2||r[2]>L.W-2||r[1]<2||r[3]>L.H-2)s+=500;
+    obstacles.forEach(function(o){if(hits(r,o))s+=1000;});
+    placed.forEach(function(o){if(hits(r,[o[0]-2,o[1]-1,o[2]+2,o[3]+1]))s+=1000;});
+    allPts.forEach(function(p){s+=10*segHits(p,r);});
+    return s;
+  }
+  geoms.forEach(function(g){
+    if(!g||g.label===undefined||g.label===null||g.label==="")return out.push(null);
+    var text=String(g.label),best=null;
+    var splits=wrapLabel(text);
+    for(var si=0;si<(noMove?1:splits.length)&&!(best&&best.score<1);si++){
+      var lines=splits[si],w=Math.max.apply(null,lines.map(function(x){return x.length;}))*LBL_CH+2;
+      var cands=[{cx:g.mx,by:g.my-7,d:0}];
+      [0.5,0.4,0.6,0.3,0.7,0.2,0.8].forEach(function(t,ti){
+        var q=polyAt(g.pts,t);
+        cands.push({cx:q.x,by:q.y-7,d:ti},{cx:q.x,by:q.y+15+(lines.length-1)*LBL_LH,d:ti},
+          {cx:q.x+w/2+7,by:q.y+3,d:ti},{cx:q.x-w/2-7,by:q.y+3,d:ti});
+      });
+      /* then any free spot near the midpoint, nearest first */
+      var ring=[];
+      for(var dx=-96;dx<=96;dx+=12)for(var dy=-48;dy<=48;dy+=8)ring.push({cx:g.mx+dx,by:g.my+dy,d:1+Math.hypot(dx,dy*1.5)/20});
+      ring.sort(function(u,v){return u.d-v.d;});
+      cands=cands.concat(ring);
+      if(noMove)cands.length=1;
+      for(var ci=0;ci<cands.length;ci++){
+        var c=cands[ci];
+        c.cx=Math.max(w/2+2,Math.min(L.W-w/2-2,c.cx));
+        var r=rectOf(c,lines.length,w),sc=score(r)+(si?3:0)+c.d*0.5;
+        if(!best||sc<best.score)best={lines:lines,cx:c.cx,by:c.by,score:sc,rect:r};
+        if(sc<5)break;
+      }
+    }
+    placed.push(best.rect);
+    out.push(best);
+  });
+  return out;
+}
+
 export function diagramSVG(scene,opts){
   opts=opts||{};
   var L=diagramLayout(scene);
@@ -250,23 +363,35 @@ export function diagramSVG(scene,opts){
 
   /* links: legacy straight centre-to-centre lines by default; authored routing
      is opt-in so existing diagrams do not change in this refactor. */
-  L.links.forEach(function(l){
+  var geoms=L.links.map(function(l){
     var g=linkGeometry(L,l,{authored:!!opts.authored});
     if(!g.valid){
       if(opts.warn!==false)console.warn("Boxes & Arrows: skipped diagram link with unresolved from/to: "+JSON.stringify([l.from,l.to]));
-      return;
+      return null;
     }
-    var x1=g.x1,y1=g.y1,x2=g.x2,y2=g.y2;
-    var mx=(x1+x2)/2,my=(y1+y2)/2;
+    var mx=(g.x1+g.x2)/2,my=(g.y1+g.y2)/2,pts=[[g.x1,g.y1],[g.x2,g.y2]];
     if(g.authored&&g.points.length>2){
-      var mid=g.points[Math.floor(g.points.length/2)];mx=mid[0];my=mid[1];
+      var mid=g.points[Math.floor(g.points.length/2)];mx=mid[0];my=mid[1];pts=g.points;
+    }
+    return {g:g,pts:pts,mx:mx,my:my,label:l.label};
+  });
+  var spots=placeLabels(L,geoms);
+  geoms.forEach(function(m,i){
+    if(!m)return;
+    var g=m.g,x1=g.x1,y1=g.y1,x2=g.x2,y2=g.y2;
+    if(g.authored&&g.points.length>2){
       h+='<polyline points="'+g.points.map(function(p){return p[0]+","+p[1];}).join(" ")+
         '" fill="none" stroke="var(--muted)" stroke-width="2"'+styleAttrs(g.style)+
         ' marker-end="url(#ah)"'+(g.heads==="both"?' marker-start="url(#ahs)"':"")+'/>';
     }else{
       h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--muted)" stroke-width="2" marker-end="url(#ah)"'+(g.heads==="both"?' marker-start="url(#ahs)"':"")+'/>';
     }
-    if(l.label)h+='<text x="'+mx+'" y="'+(my-7)+'" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted)">'+esc(l.label)+'</text>';
+    var sp=spots[i];
+    if(sp){
+      var top=sp.by-(sp.lines.length-1)*LBL_LH;
+      h+='<text x="'+sp.cx+'" y="'+top+'" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--muted)" stroke="var(--surface)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">'+
+        (sp.lines.length===1?esc(sp.lines[0]):sp.lines.map(function(ln,k){return'<tspan x="'+sp.cx+'" y="'+(top+k*LBL_LH)+'">'+esc(ln)+'</tspan>';}).join(""))+'</text>';
+    }
   });
 
   /* entities */
@@ -303,11 +428,11 @@ export function diagramSVG(scene,opts){
       '<text text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="11" fill="'+p.t+'">'+
         lines2.map(function(ln,i){return'<tspan x="'+x+'" y="'+(startY+i*lh)+'">'+esc(ln)+'</tspan>';}).join("")+
       '</text></g>';
-    if(e.sub)h+='<text x="'+x+'" y="'+(y+hh/2+12)+'" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--muted)">'+esc(e.sub)+'</text>';
+    if(e.sub)h+='<text x="'+x+'" y="'+(y+hh/2+12)+'" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--muted)" stroke="var(--surface)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">'+esc(e.sub)+'</text>';
     if(e.tags&&e.tags.length){
       var ty2=y+hh/2+13;
       e.tags.slice(0,2).forEach(function(t,i){
-        h+='<text x="'+x+'" y="'+(ty2+i*12)+'" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted)">'+esc(t.text)+'</text>';
+        h+='<text x="'+x+'" y="'+(ty2+i*12)+'" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted)" stroke="var(--surface)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">'+esc(t.text)+'</text>';
       });
     }
   });
