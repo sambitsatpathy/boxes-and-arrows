@@ -21,7 +21,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | ID | When | Item | Status | Effort | Depends on |
 | --- | --- | --- | --- | --- | --- |
 | R1 | Now | Shuffle quiz choices with a stable per-question order | Done | S | none |
-| R1b | Now | Even out option lengths so the correct answer is not the longest (content pass) | Todo | M | none |
+| R1b | Now | Even out option lengths so the correct answer is not the longest (content pass) | Done | M | none |
 | R2 | Now | Show the reason for the option the learner picked, not only the correct one | Done | S | none |
 | R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Done | M | none |
 | R4 | Next | Predict-before-reveal on the 83 "Case:" steps | Todo | M | none |
@@ -52,6 +52,10 @@ Tests in `tests/quiz-order.test.mjs`. Adding questions later keeps the same salt
 **R1b Option length bias.** The correct option is the longest in 56 of 90 questions (chance is about 25%).
 This edits course content, so do it as its own commit, wording only, and keep every meaning. Done when the
 correct option is the longest in no more than about 35% of questions.
+
+Done 2026-12-04: 79 option texts reworded (wording only, same meaning, `why` lines untouched; mostly lengthened
+distractors, a few correct options trimmed). Correct is now the unique longest in 26 of 90 (29%, was 56). Guarded
+by a test in `tests/quiz-order.test.mjs`. Question text is unchanged, so display order and saved progress hold.
 
 **R2 Reason for the picked option.** Every wrong option has its own `why`, but the app shows only the correct
 one. On a wrong answer show why the picked option is wrong, then why the right one is right. Done when a test
@@ -107,6 +111,7 @@ and exam records so nobody is locked out.
 | 2026-12-03 | Review written, tracker created; R1 and R2 implemented | Done. 19 unit tests, build, typecheck, CSP, parity 40/40 and smoke (quiz fixture updated) pass here. Pixel gate needs R12 on the Mac |
 | 2026-12-03 | Phone layout audit and fixes, `npm run phone` gate | Done. Gate fails without the fixes and passes with them. R3 is next, mobile-first |
 | 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
+| 2026-12-04 | R1b option-length pass | Done. Correct option longest in 29% of questions |
 
 ## Notes
 

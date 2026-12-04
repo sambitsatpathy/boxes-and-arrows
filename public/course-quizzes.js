@@ -61,14 +61,14 @@ var QUIZ_BANK={
 ],
 "caching":[
  Q("A cache stampede happens when…",[
-  C("the cache is too small",false,"Size affects hit rate, not a stampede."),
-  C("a popular key expires and many requests all try to refill it at once",true,"Let one request refill it (single-flight) so the rest wait."),
-  C("the database is down",false,"That is a different failure."),
-  C("two keys collide",false,"Collisions are not a stampede.")])
+  C("the cache is too small, so entries are evicted early",false,"Size affects hit rate, not a stampede."),
+  C("a popular key expires and many requests refill it at once",true,"Let one request refill it (single-flight) so the rest wait."),
+  C("the database is down, so every read to it fails for a while",false,"That is a different failure."),
+  C("two different keys collide on the same hash slot",false,"Collisions are not a stampede.")])
 ],
 "cdn":[
  Q("Why give every asset version a new name (a content hash)?",[
-  C("to make the files smaller",false,"Hashing does not compress."),
+  C("to make the files smaller and cheaper to cache at the edge",false,"Hashing does not compress."),
   C("so updates appear immediately despite long TTLs",true,"A new URL is a new cache key, so the new logo shows up at once."),
   C("to hide the asset from users",false,"The opposite — it is a public URL."),
   C("to reduce the number of requests",false,"It does not change request count.")])
@@ -90,10 +90,10 @@ var QUIZ_BANK={
 ],
 "storage-engines":[
  Q("What does the write-ahead log (WAL) give you?",[
-  C("Faster reads",false,"The WAL is about not losing writes."),
+  C("Faster reads, because the log is kept sorted by key for lookups",false,"The WAL is about not losing writes."),
   C("Durability — committed writes survive a crash",true,"After a crash the engine replays the log."),
-  C("Compression",false,"Not its job."),
-  C("Automatic sharding",false,"Not its job.")])
+  C("Compression, so the data files shrink on disk",false,"Not its job."),
+  C("Automatic sharding, so data spreads across machines",false,"Not its job.")])
 ],
 "replication":[
  Q("Sending reads to followers does NOT help which workload?",[
@@ -104,24 +104,24 @@ var QUIZ_BANK={
 ],
 "sharding":[
  Q("A shard key must spread…",[
-  C("only the data",false,"Traffic matters as much as data."),
+  C("only the data, since traffic follows it automatically",false,"Traffic matters as much as data."),
   C("both the data and the traffic",true,"Otherwise you get hot spots."),
   C("only the traffic",false,"Data must also be spread."),
   C("the indexes",false,"Indexes follow the data.")])
 ],
 "consistent-hashing":[
  Q("Adding a server with consistent hashing moves about…",[
-  C("all of the keys",false,"That is hash % N when N changes."),
+  C("all of the keys, because every hash value changes",false,"That is hash % N when N changes."),
   C("1/N of the keys — the minimum possible",true,"Only the arc the new server takes over moves."),
   C("half of the keys",false,"Far more than necessary."),
   C("none of the keys",false,"Some keys must move to use the new server.")])
 ],
 "unique-ids":[
  Q("Why put the time at the front of an id (e.g. UUIDv7)?",[
-  C("to make the id unguessable",false,"Randomness gives secrecy, not order."),
-  C("so ids sort by creation time and the index stays append-friendly",true,"New ids land at the right edge of the B-tree."),
-  C("to make the id smaller",false,"It does not shrink the id."),
-  C("to remove the need for a primary key",false,"You still need a key.")])
+  C("to make the id unguessable, so it can be shown safely in public URLs",false,"Randomness gives secrecy, not order."),
+  C("so ids sort by creation time and indexes stay append-friendly",true,"New ids land at the right edge of the B-tree."),
+  C("to make the id smaller than a random UUID, saving storage on every row",false,"It does not shrink the id."),
+  C("to remove the need for a primary key on the table",false,"You still need a key.")])
 ],
 "cap":[
  Q("When a network partition happens, CAP forces a choice between…",[
@@ -146,7 +146,7 @@ var QUIZ_BANK={
 ],
 "files":[
  Q("Where do file bytes belong?",[
-  C("In the database, next to the facts",false,"Shipping megabytes through the database is expensive."),
+  C("In the database, in a blob column right next to the facts",false,"Shipping megabytes through the database is expensive."),
   C("In object storage; the facts stay in the database",true,"The standard split."),
   C("On each server's local disk",false,"Local disk disappears for every other server."),
   C("In the browser's cache",false,"That is not durable storage.")])
@@ -176,9 +176,9 @@ var QUIZ_BANK={
 "realtime":[
  Q("Use WebSockets when…",[
   C("the client talks back often (chat, games, collaborative editing)",true,"You need a two-way, long-lived connection."),
-  C("data changes slowly (a build status)",false,"Plain polling is fine there."),
-  C("you only ever send one-way updates",false,"Server-Sent Events cover one-way streams."),
-  C("you need the simplest fallback",false,"Long polling is the simple fallback.")])
+  C("data changes slowly, like a build status or a nightly report",false,"Plain polling is fine there."),
+  C("you only ever send one-way updates from the server to the page",false,"Server-Sent Events cover one-way streams."),
+  C("you need the simplest possible fallback that works behind any proxy",false,"Long polling is the simple fallback.")])
 ],
 /* ---------- Unit 05 · Reliability ---------- */
 "redundancy":[
@@ -190,14 +190,14 @@ var QUIZ_BANK={
 ],
 "rate-limiting":[
  Q("The token bucket has two numbers:",[
-  C("bucket size (bursts) and refill rate (long-run average)",true,"Two knobs, easy to explain."),
-  C("CPU and memory",false,"Those are capacity, not rate limiting."),
-  C("latency and throughput",false,"Not the bucket's knobs."),
-  C("connections and threads",false,"Not the bucket's knobs.")])
+  C("bucket size (burst) and refill rate (average)",true,"Two knobs, easy to explain."),
+  C("CPU and memory used by each request",false,"Those are capacity, not rate limiting."),
+  C("latency and throughput of the whole service",false,"Not the bucket's knobs."),
+  C("connections and worker threads available per server",false,"Not the bucket's knobs.")])
 ],
 "timeouts-retries":[
  Q("Only retry errors that…",[
-  C("are 400 Bad Request",false,"Retrying a 400 just fails again."),
+  C("are 400 Bad Request errors caused by a malformed call",false,"Retrying a 400 just fails again."),
   C("might succeed next time (timeouts, 503s)",true,"Transient faults are worth another try."),
   C("are authentication failures",false,"Those will keep failing."),
   C("happened more than once",false,"Repetition is not the criterion.")])
@@ -248,10 +248,10 @@ var QUIZ_BANK={
 ],
 "authorization":[
  Q("Hiding a button in the UI is…",[
-  C("authorization",false,"Attackers call your API directly."),
-  C("not authorization — check ownership on every request",true,"Check server-side, every time."),
-  C("a complete security model",false,"Far from it."),
-  C("the same as a random id",false,"A random id helps but is no substitute for the check.")])
+  C("authorization, because the user can no longer see or click it",false,"Attackers call your API directly."),
+  C("not authorization; check ownership on every request",true,"Check server-side, every time."),
+  C("a complete security model if the button is also disabled",false,"Far from it."),
+  C("the same as a random id, because both hide things",false,"A random id helps but is no substitute for the check.")])
 ],
 "encryption":[
  Q("A secret that touched git should be treated as…",[
@@ -351,9 +351,9 @@ var QUIZ_BANK={
 "api-gateway":[
  Q("The gateway's composition job is to…",[
   C("fan out to services and return one response",true,"One client call instead of many."),
-  C("replace the database",false,"No."),
-  C("generate API keys only",false,"That is one small feature."),
-  C("cache every request",false,"Caching is one feature, not the point.")])
+  C("replace the database with a shared service cache",false,"No."),
+  C("generate and rotate API keys, and nothing else",false,"That is one small feature."),
+  C("cache every request, whatever the method and headers",false,"Caching is one feature, not the point.")])
 ],
 /* ---------- Unit 12 · Patterns & Data Modelling ---------- */
 "idempotency":[
@@ -414,10 +414,10 @@ var QUIZ_BANK={
 ],
 "discord-messages":[
  Q("Why move off Cassandra at trillion-message scale?",[
-  C("Cassandra could not store that many rows",false,"Capacity was not the wall — predictability was."),
-  C("Reads were costly, compaction and GC pauses hurt p99, and upkeep got expensive",true,"The LSM read path plus compaction, pauses and maintenance compounded."),
-  C("Cassandra lost the channel data model",false,"The compatible engine kept that model."),
-  C("MongoDB became cheaper again",false,"MongoDB was the store before Cassandra.")]),
+  C("Cassandra could not store that many rows however the cluster was sized",false,"Capacity was not the wall — predictability was."),
+  C("Reads were costly, compaction and GC pauses hurt p99, and upkeep grew",true,"The LSM read path plus compaction, pauses and maintenance compounded."),
+  C("Cassandra lost support for the channel and message data model entirely",false,"The compatible engine kept that model."),
+  C("MongoDB became cheaper again, so they moved back to it",false,"MongoDB was the store before Cassandra.")]),
  Q("Why partition messages by channel and time bucket?",[
   C("so each message can be indexed by its author",false,"That is not the hot read."),
   C("so 'newest N in this channel' is one contiguous scan",true,"Key the store for the read you do most often."),
@@ -426,24 +426,24 @@ var QUIZ_BANK={
 ],
 "slack-message":[
  Q("Which server decides which Channel Server owns a channel?",[
-  C("WebApp",false,"WebApp is the client API."),
-  C("Admin Server, with consistent hashing on the channel ID",true,"Mapping channel IDs to owners is the Admin Server's job."),
-  C("Gateway Server",false,"Gateways hold device subscriptions, not channel ownership."),
-  C("Envoy",false,"Envoy is the edge proxy.")]),
+  C("WebApp, the server that handles API calls",false,"WebApp is the client API."),
+  C("Admin Server, using consistent hashing on channel ID",true,"Mapping channel IDs to owners is the Admin Server's job."),
+  C("Gateway Server, which holds all the client WebSocket connections",false,"Gateways hold device subscriptions, not channel ownership."),
+  C("Envoy, the proxy in front of the servers",false,"Envoy is the edge proxy.")]),
  Q("Why WebSocket rather than SSE for a chat client?",[
-  C("SSE cannot push from server to browser",false,"SSE does push — it is just one-way."),
+  C("SSE cannot push from server to browser, so it only works for polling",false,"SSE does push — it is just one-way."),
   C("WebSocket is full duplex, so both sides can send with low latency",true,"Chat needs replies and pushes over one cheap channel."),
-  C("WebSocket needs no connection upgrade",false,"It begins with an upgrade."),
-  C("SSE is not supported in browsers",false,"It is supported; the limitation is direction.")])
+  C("WebSocket needs no connection upgrade, so it works over any plain HTTP request",false,"It begins with an upgrade."),
+  C("SSE is not supported in any modern browser, only in native apps",false,"It is supported; the limitation is direction.")])
 ],
 
 /* ---------- Unit 14 · Build the Giants: Media ---------- */
 "youtube-uploads":[
  Q("Why did YouTube build VCUs instead of just adding more general-purpose servers?",[
-  C("VCUs are cheap, off-the-shelf parts",false,"Custom silicon is an investment, not a bargain-bin component."),
-  C("Encoding is one narrow, enormous job, and VCUs do it far more efficiently",true,"Hardware built for transcoding delivered the reported 20–33× efficiency gain."),
-  C("VCUs remove the need to store several renditions",false,"The ladder still has to be produced and stored."),
-  C("Software cannot produce 720p or 4K at all",false,"Software can — the problem was cost and speed.")]),
+  C("VCUs are cheap, off-the-shelf parts that any data center already stocks",false,"Custom silicon is an investment, not a bargain-bin component."),
+  C("Encoding is one narrow, huge job, and VCUs do it far more efficiently",true,"Hardware built for transcoding delivered the reported 20–33× efficiency gain."),
+  C("VCUs remove the need to store several renditions of each uploaded video",false,"The ladder still has to be produced and stored."),
+  C("Software cannot produce 720p or 4K video at all, only hardware can",false,"Software can — the problem was cost and speed.")]),
  Q("Why transcode an upload into a ladder of resolutions and bitrates?",[
   C("so every device downloads the same number of bytes",false,"The whole point is that the renditions differ in size."),
   C("so the player can pick a rung that suits its screen and connection",true,"Renditions are the raw material of adaptive bitrate playback."),
@@ -453,9 +453,9 @@ var QUIZ_BANK={
 "live-streaming":[
  Q("Why cut a live video into segments only a few seconds long?",[
   C("so each piece can be fetched quickly and recovered from a hiccup",true,"Short, keyframe-aligned segments give fast start and quick recovery."),
-  C("to make the video smaller on disk",false,"Compression does that; segmentation does not."),
-  C("to avoid producing multiple bitrates",false,"Several bitrates are produced alongside segmentation."),
-  C("to remove the need for a CDN",false,"Segments are exactly what CDNs distribute to viewers.")]),
+  C("to make the video smaller on disk, since short segments compress better",false,"Compression does that; segmentation does not."),
+  C("to avoid producing multiple bitrates for different network speeds and screens",false,"Several bitrates are produced alongside segmentation."),
+  C("to remove the need for a CDN, as segments are tiny and cheap",false,"Segments are exactly what CDNs distribute to viewers.")]),
  Q("A viewer's bandwidth drops mid-broadcast. What keeps the stream playing?",[
   C("the server resends the whole video at a lower resolution",false,"There is no finished video in a live stream — only recent segments."),
   C("the player switches to a lower-bitrate rung listed in the manifest",true,"Adaptive bitrate streaming is built from the ladder made during encoding."),
@@ -464,12 +464,12 @@ var QUIZ_BANK={
 ],
 "netflix-caching":[
  Q("Which EVCache use makes the cache the only store read online?",[
-  C("Lookaside caching",false,"In lookaside, the database is still the source of truth."),
-  C("Precomputed home pages written nightly and read as a primary store",true,"The home page is built offline, and online services only read EVCache."),
-  C("Playback session state",false,"Sessions are transient state shared across services."),
-  C("UI strings and translations",false,"Those are async-published, high-volume data — not the whole read path.")]),
+  C("Lookaside caching, where the cache sits beside the database",false,"In lookaside, the database is still the source of truth."),
+  C("Home pages precomputed nightly and read as a primary store",true,"The home page is built offline, and online services only read EVCache."),
+  C("Playback session state, kept while a title is streaming",false,"Sessions are transient state shared across services."),
+  C("UI strings and translations, served to every device",false,"Those are async-published, high-volume data — not the whole read path.")]),
  Q("In a lookaside cache, what happens when a key is missing?",[
-  C("the request fails until somebody refills the cache",false,"The request continues to the backend."),
+  C("the request fails until somebody manually refills the cache entry",false,"The request continues to the backend."),
   C("the service reads the database and fills the cache for next time",true,"Miss → backend service → database → cache fill."),
   C("the cache silently returns an empty home page",false,"That is the failure mode of a primary-store cache, not a lookaside one."),
   C("the viewer is redirected to another region",false,"Regions do not fix a cache miss.")])
@@ -479,37 +479,37 @@ var QUIZ_BANK={
 "twitter-for-you":[
  Q("Why cut roughly 500 million candidate tweets down to about 1,500 before ranking?",[
   C("so the ranking model can see only posts from people you follow",false,"Follow graph is only one candidate source — the cut is about cost, not ownership."),
-  C("the expensive scorer can only afford a small pool, and cheap rules can remove obvious non-candidates first",true,"Global filtering throws away most of the pool so the neural ranker sees a manageable set."),
-  C("because a neural network cannot process more than 1,500 inputs at all",false,"The limit is a latency and cost choice, not a hard model limit."),
+  C("the heavy scorer can only afford a small pool, so cheap rules prune first",true,"Global filtering throws away most of the pool so the neural ranker sees a manageable set."),
+  C("because a neural network cannot process more than 1,500 inputs at all, whatever hardware it runs on",false,"The limit is a latency and cost choice, not a hard model limit."),
   C("so that ads can be inserted before the tweets are scored",false,"Ads are injected at the final mixing stage, after ranking.")]),
  Q("A ranked feed is dominated by the same author and the same story. Which stage should fix that?",[
-  C("candidate sourcing",false,"Sourcing adds choices; it does not remove repetition from the chosen set."),
-  C("feature hydration",false,"Hydration gathers signals for scoring; it does not enforce variety."),
-  C("diversity filtering, which caps repeated authors and near-duplicate content",true,"That is exactly the job of the second filtering stage."),
-  C("global filtering",false,"Global filtering happens before ranking and checks eligibility, not variety.")])
+  C("candidate sourcing, the first stage of the pipeline",false,"Sourcing adds choices; it does not remove repetition from the chosen set."),
+  C("feature hydration, which attaches data before scoring",false,"Hydration gathers signals for scoring; it does not enforce variety."),
+  C("diversity filtering (caps repeat authors)",true,"That is exactly the job of the second filtering stage."),
+  C("global filtering, applied to every tweet alike",false,"Global filtering happens before ranking and checks eligibility, not variety.")])
 ],
 "design-gmail":[
  Q("Alice sends a message to Bob's Gmail address. How does Bob's client normally read it?",[
-  C("SMTP pushes it from Gmail straight onto Bob's screen",false,"SMTP moves mail between servers; clients retrieve it another way."),
+  C("SMTP pushes it from Gmail straight onto Bob's screen as soon as it arrives",false,"SMTP moves mail between servers; clients retrieve it another way."),
   C("through IMAP or POP3, pulling from the mailbox stored on Gmail's servers",true,"Retrieval is a pull from a mailbox that has already been filled."),
   C("by querying DNS MX records each time it opens",false,"MX records tell senders where to deliver, not recipients how to read."),
   C("the message waits in Alice's client until Bob comes online",false,"The sender's server accepts and stores it; Alice can go offline.")]),
  Q("The next mail server is down for an hour. What should the sending MTA do?",[
-  C("drop the message and ask Alice to send it again",false,"A mail server queues and retries rather than discarding accepted mail."),
+  C("drop the message and ask Alice to send it again once the server is back",false,"A mail server queues and retries rather than discarding accepted mail."),
   C("deliver it to a CDN edge instead",false,"CDNs are not part of the SMTP relay path here."),
   C("hold it in a durable queue and retry until it can be accepted",true,"Store-and-forward makes an outage a delay, not a loss."),
   C("forward it to Bob's phone directly over IMAP",false,"IMAP is a retrieval protocol to a client, not a relay mechanism.")])
 ],
 "reddit-architecture":[
  Q("Why are votes and link submissions sent through RabbitMQ instead of being handled inline?",[
-  C("so the request returns quickly and workers can absorb bursts and retry expensive work",true,"The guide describes expensive operations being deferred to async job workers."),
-  C("because Postgres cannot store votes at all",false,"Postgres is Reddit's core data store; the queue is about load and latency."),
-  C("so that Fastly can cache the vote response at the edge",false,"A CDN caches reads, not user writes."),
-  C("because GraphQL Federation requires a message queue",false,"Federation and the write path are independent choices.")]),
+  C("so requests return fast and workers absorb bursts and retry work",true,"The guide describes expensive operations being deferred to async job workers."),
+  C("because Postgres cannot store votes at all, even at small scale",false,"Postgres is Reddit's core data store; the queue is about load and latency."),
+  C("so that Fastly can cache the vote response at the edge for every other reader of the thread",false,"A CDN caches reads, not user writes."),
+  C("because GraphQL Federation requires a message queue between every pair of subgraphs",false,"Federation and the write path are independent choices.")]),
  Q("What problem does Debezium's change data capture solve in Reddit's stack?",[
-  C("it replaces Postgres with Cassandra for core entities",false,"The two stores coexist for different workloads."),
+  C("it replaces Postgres with Cassandra for all the core entities Reddit stores",false,"The two stores coexist for different workloads."),
   C("it compresses memcached entries so more fit in memory",false,"Compression is not what CDC is for."),
-  C("it streams database changes so caches and replicas stay consistent after a write",true,"CDC publishes changes from the source database instead of relying on multiple coordinated writes."),
+  C("it streams DB changes so caches and replicas stay consistent after writes",true,"CDC publishes changes from the source database instead of relying on multiple coordinated writes."),
   C("it authenticates GraphQL queries from mobile apps",false,"Authentication is not the role of CDC.")])
 ],
 
@@ -550,10 +550,10 @@ var QUIZ_BANK={
   C("Procurement settles invoices with suppliers",false,"That is a separate business-area flow.")
  ]),
  Q("In Amazon’s Brazil build system, what is a version set?",[
-  C("A private collection of package versions for a package and its dependencies",true,"Version sets give teams an isolated space for their dependency choices."),
-  C("A list of planned release dates",false,"It is a collection of package versions, not a schedule."),
-  C("The ARM build target",false,"ARM is one of the platforms the package builder supports."),
-  C("The public CI schedule for master commits",false,"The public default space is called ‘live’, not a version set.")
+  C("A private set of package versions for a package’s dependencies",true,"Version sets give teams an isolated space for their dependency choices."),
+  C("A list of planned release dates for each package in the build",false,"It is a collection of package versions, not a schedule."),
+  C("The ARM build target that CI compiles every package for",false,"ARM is one of the platforms the package builder supports."),
+  C("The public CI schedule that decides when master commits are built",false,"The public default space is called ‘live’, not a version set.")
  ])
 ],
 
@@ -567,7 +567,7 @@ var QUIZ_BANK={
  ]),
  Q("Which mismatch is treated as a temporary break in reconciliation?",[
   C("An internal record at 23:59:55 appearing as 00:00:30 externally",true,"The guide labels this cut-off case a temporary break and re-checks it against the next day's records."),
-  C("A buyer debit without a matching seller credit",false,"That is a real bookkeeping error, not a cut-off break."),
+  C("A buyer debit that has no matching seller credit anywhere in the ledger",false,"That is a real bookkeeping error, not a cut-off break."),
   C("Two systems using different date formats",false,"Format differences are handled by a normalisation layer."),
   C("A PSP that never sends any settlement file",false,"That is a missing file, not a cut-off mismatch.")
  ])
@@ -575,8 +575,8 @@ var QUIZ_BANK={
 "upi-in-india":[
  Q("What does NPCI do when Bob links his SBI account to bob@axis?",[
   C("Acts as a switch and resolves the VPA to the issuing bank",true,"The guide describes NPCI switching between acquiring and issuing banks to resolve account details from a VPA."),
-  C("Creates the VPA without involving a bank",false,"The payment app creates the VPA with the acquiring bank."),
-  C("Moves Bob's money into an NPCI wallet",false,"The rail coordinates accounts; the money stays at the banks."),
+  C("Creates the VPA on its own without involving any bank or app",false,"The payment app creates the VPA with the acquiring bank."),
+  C("Moves Bob's money into an NPCI wallet that holds it until he pays",false,"The rail coordinates accounts; the money stays at the banks."),
   C("Removes the need for a PIN",false,"Bob still sets a PIN for two-factor authentication at the issuing bank.")
  ]),
  Q("Which two account movements does NPCI instruct in the direct-payment example?",[
@@ -589,7 +589,7 @@ var QUIZ_BANK={
 "avoiding-double-payment":[
  Q("How does the guide build an exactly-once payment?",[
   C("Retry for at least once, plus an idempotency check for at most once",true,"Exactly-once is defined as the combination of the two guarantees."),
-  C("Send every payment twice and compare the results",false,"That would create duplicates rather than prevent them."),
+  C("Send every payment twice and compare both results before charging the buyer",false,"That would create duplicates rather than prevent them."),
   C("Remove retries so each request is sent only once",false,"That gives at-most-once but loses the at-least-once guarantee."),
   C("Let the PSP decide how many times to charge",false,"The design places the responsibility on the payment system's own API.")
  ]),
@@ -618,10 +618,10 @@ var QUIZ_BANK={
 ],
 "design-google-maps":[
  Q("Why does the Maps guide serve tiles through a CDN?",[
-  C("Tiles are static and change rarely, so caching them near users is fast and cheap",true,"The guide calls tiles static and recommends a CDN backed by cloud storage."),
-  C("Every user needs a uniquely generated tile",false,"The same static tile serves every user; that is what makes caching worthwhile."),
-  C("The CDN recomputes the best route",false,"Routing is the navigation service's job, not the tile path's."),
-  C("Tiles are encrypted separately for each viewer",false,"Nothing in the design calls for per-viewer tile encryption.")
+  C("Tiles are static and rarely change, so caching them near users is cheap",true,"The guide calls tiles static and recommends a CDN backed by cloud storage."),
+  C("Every user needs a uniquely generated tile, so nothing could be reused or cached",false,"The same static tile serves every user; that is what makes caching worthwhile."),
+  C("The CDN recomputes the best route for each user’s request",false,"Routing is the navigation service's job, not the tile path's."),
+  C("Tiles are encrypted separately for each viewer by the CDN edge",false,"Nothing in the design calls for per-viewer tile encryption.")
  ]),
  Q("What does the route planner do first in the navigation flow?",[
   C("Calculate the top-K shortest paths between A and B",true,"The guide lists three steps in order: shortest paths, time estimates, then ranking."),

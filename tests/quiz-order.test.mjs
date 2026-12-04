@@ -77,3 +77,12 @@ test("a correct pick keeps the single explanation", () => {
   assert.ok(!html.includes("Your pick"));
   delete S.quiz["t#2"];
 });
+
+test("the correct option is the unique longest in no more than 35% of questions (R1b)", () => {
+  const longest = questions.filter((q) => {
+    const L = q.choices.map((c) => c.t.length), max = Math.max(...L);
+    const ok = q.choices.findIndex((c) => c.ok);
+    return L[ok] === max && L.filter((n) => n === max).length === 1;
+  }).length;
+  assert.ok(longest / questions.length <= 0.35, longest + " of " + questions.length + " correct options are the longest");
+});
