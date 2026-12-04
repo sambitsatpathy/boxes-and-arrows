@@ -15,7 +15,7 @@ Next is only the shell (document, splash, SVG sprite, script loading). The cours
 the original vanilla JS — classic course-data scripts plus the `app.js` ES module — and it is
 **not** bundled or rewritten in React (ADR-0001, `docs/nextjs-migration-plan.md`). There is a
 full regression suite (see Commands). Current content: **18 units / 71 lessons / 905 steps**,
-with 110 quiz steps, 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
+with 110 inline quiz steps (plus 21 held-out exam questions), 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
 
 ## Roadmap
 
@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 42 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 48 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -219,6 +219,9 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
   answered correctly inline are dropped, but the pool never falls below 2 — thin banks
   (e.g. Shipping's 2) still demand a real pass. `startExam` clears that unit's previous exam
   answers so a retake is a fresh attempt; export/import must preserve the qk namespacing.
+  **Held-out (R6):** a bank entry built with `H(...)` carries `held:true`. Inline injection skips it, so it is only seen in
+  exams (and in Review once it has an `S.srs` entry). A unit with at least `EXAM_MIN` (8) held questions is examined on
+  those alone; fewer are topped up from inline questions. Append held questions like any other so keys never move.
 - Pass is `correct*10 >= total*7` (integer compare, no floats). Exams award XP but never deduct
   hearts — they are the unlock path.
 - `nextLesson()` and `startLesson` both enforce the lock, so Continue cannot walk into a locked

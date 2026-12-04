@@ -11,6 +11,9 @@ function Q(q,cs){return{q:q,choices:cs};}
 /* R5: a typed question tagged to a lesson goal. kind: estimate | order | diagram | tradeoff | diagnose.
    goal = index into the lesson's goals[]. sceneStep (diagram kind) = index of the lesson step whose
    scene is shown with the question. Append new questions: indexes are saved in progress. */
+/* R6: H() is X() for a held-out question. It is never shown inline in a lesson; it only feeds the
+   section exam (state.js examPool) and, once answered there, Review. Append like any other. */
+function H(kind,goal,q,cs,sceneStep){var o=X(kind,goal,q,cs,sceneStep);o.held=true;return o;}
 function X(kind,goal,q,cs,sceneStep){var o=Q(q,cs);o.kind=kind;o.goal=goal;if(sceneStep!=null)o.sceneStep=sceneStep;return o;}
 
 var QUIZ_BANK={
@@ -844,15 +847,147 @@ QUIZ_BANK["sharding"].push(
   C("Move the pop star to range partitioning",false,"Ranges tend to create hot spots rather than remove them.")])
 );
 
+
+/* ---------- R6 additions: held-out exam questions (never shown inline) ---------- */
+QUIZ_BANK["vertical-horizontal"].push(
+ H("estimate",0,"A server can serve 400 requests a second and 480 arrive every second. About what share of requests cannot be served?",[
+  C("About 17%",true,"80 of the 480 arriving requests exceed capacity, so 80 ÷ 480."),
+  C("About 20%",false,"That divides by capacity (80 ÷ 400) instead of by what arrives."),
+  C("About 83%",false,"That is the share that can be served, not the share that cannot."),
+  C("None, because requests simply queue forever",false,"Queues grow, latency balloons and some requests time out, so some are lost.")]),
+ H("tradeoff",2,"Four 96-vCPU servers or one huge machine: what do you mainly gain from the four?",[
+  C("No hard ceiling, and failures are partial",true,"Scaling out adds servers freely and each is a small slice of the whole."),
+  C("No code changes at all",false,"That is the appeal of scaling up; scaling out needs some code changes, such as stateless servers."),
+  C("Faster single requests",false,"One request still runs on one server, so it is not faster."),
+  C("Cheaper at every size",false,"Mid-size machines are good value, but the lesson makes no such claim at every size.")]),
+ H("diagnose",3,"A shop's servers sit near 5% CPU every night yet cost the same as at the 8 p.m. peak. What addresses the waste?",[
+  C("An autoscaler that scales in overnight",true,"It follows demand, scaling in overnight (never below two) and out again in the evening."),
+  C("Buying a larger machine",false,"A bigger machine would be idle even more of the time."),
+  C("Adding a standby for every server",false,"Standbys add cost rather than remove it."),
+  C("Turning off the load balancer at night",false,"The balancer is what lets traffic reach the remaining servers.")])
+);
+QUIZ_BANK["load-balancing"].push(
+ H("diagnose",2,"Server C crashed and users noticed nothing. Which feature made that possible?",[
+  C("Health checks that drop a failing server",true,"A server that misses several probes in a row is removed until it recovers."),
+  C("Sticky sessions",false,"Sticky sessions pin users to a server, which makes a crash more visible."),
+  C("Round robin",false,"Round robin keeps handing out servers in turn, including dead ones, unless health checks remove them."),
+  C("Layer 7 routing",false,"Reading the path does not detect a crashed server.")]),
+ H("estimate",3,"The active load balancer dies and a standby takes over its virtual IP. What is the worst case for clients?",[
+  C("A few in-flight requests are retried",true,"Clients keep the same address; only requests mid-flight at that instant are retried."),
+  C("Hours of downtime until someone repairs it",false,"The standby claims the address within seconds."),
+  C("Every client must learn a new address",false,"The virtual IP is the address clients use, so it does not change."),
+  C("All servers behind it must restart",false,"The servers were healthy throughout.")])
+);
+QUIZ_BANK["stateless"].push(
+ H("diagnose",1,"A site uses sticky sessions and Server A crashes. What do the users pinned to A experience?",[
+  C("They are signed out and their carts are empty",true,"Their session lived in A's memory, which died with it."),
+  C("Nothing, because the session is copied everywhere",false,"With sticky sessions the state lives only on the server that created it."),
+  C("A slower site until A returns",false,"The state is gone, not merely delayed."),
+  C("Their cookies are deleted by the load balancer",false,"The cookie is fine; the session it points to no longer exists.")]),
+ H("tradeoff",3,"What is the main drawback of carrying state in a signed token such as a JWT?",[
+  C("It cannot easily be cancelled before it expires",true,"Servers just verify the signature; there is no central record to revoke."),
+  C("Every server must store every user's session",false,"Tokens avoid exactly that: no store is needed."),
+  C("It needs sticky sessions",false,"Any server can verify a token, so stickiness is not needed."),
+  C("It cannot be verified without a database lookup",false,"Verifying the signature needs no lookup.")])
+);
+QUIZ_BANK["caching"].push(
+ H("order",1,"On a cache miss in the cache-aside pattern, which order is right?",[
+  C("Cache, then database, then fill the cache",true,"The app owns the whole sequence; the next read for the same key is a hit."),
+  C("Read the database, check the cache, return",false,"The cache is checked first so that hits skip the database."),
+  C("Check the cache, return empty, let the cache fetch the data",false,"In cache-aside the cache never fetches; the app does."),
+  C("Write to the cache first, then read the database",false,"There is nothing to write until the database has been read.")]),
+ H("diagnose",4,"A crawler asks for thousands of product ids that do not exist, and every request reaches the database. Which pair of fixes helps?",[
+  C("Negative caching plus a Bloom filter",true,"Remember “not found” for repeats, and rule out never-seen ids cheaply."),
+  C("A longer TTL plus more followers",false,"Missing ids leave nothing to cache, so TTL length does not matter."),
+  C("LFU eviction plus a larger cache",false,"Eviction and size do nothing for keys that were never stored."),
+  C("Request coalescing alone",false,"That helps one hot key at expiry, not many different missing ids.")])
+);
+QUIZ_BANK["cdn"].push(
+ H("diagnose",2,"You replaced logo.png but users still see the old logo for hours. What is the lasting fix?",[
+  C("Fingerprint the file name per version",true,"A new name can never be mistaken for the old file, so files can be cached for a year."),
+  C("Lower the TTL on the HTML to zero",false,"The edges cache the image, not just the page that points to it."),
+  C("Ask users to clear their cache",false,"That does not scale and cannot reach every copy."),
+  C("Move the origin closer to users",false,"Distance is not the problem; stale cached copies are.")]),
+ H("tradeoff",4,"A file goes viral and hundreds of edge servers all miss at once. What shields the origin?",[
+  C("An origin shield, a mid-tier cache",true,"Only the shield asks the origin, so each file is fetched once."),
+  C("A longer round trip to the origin",false,"Slowing the trip does not reduce the number of requests."),
+  C("Purging every edge",false,"Purging would make every edge miss again."),
+  C("Marking the file Cache-Control: private",false,"Private would stop edges from caching it at all.")])
+);
+QUIZ_BANK["sql-nosql"].push(
+ H("diagnose",1,"A catalog table has grown hundreds of mostly-empty columns because every product type has different fields. What fits that data better?",[
+  C("A document store with per-record shapes",true,"A shoe and a laptop can hold different fields with no migration."),
+  C("More indexes on the table",false,"Indexes speed lookups; they do not fix a table with the wrong shape."),
+  C("A key–value store with joins",false,"Key–value stores have no joins."),
+  C("A bigger database server",false,"The shape of the data is the issue, not machine size.")]),
+ H("tradeoff",3,"Which choice fits an app that moves money between accounts?",[
+  C("A relational database with transactions",true,"Both updates happen or neither does."),
+  C("A key–value store, because it is fastest",false,"Speed does not give you multi-record transactions."),
+  C("A search engine as the source of truth",false,"Search stores are copies fed from the source of truth."),
+  C("A document store with no schema",false,"Flexible shapes do not make a transfer all-or-nothing.")])
+);
+QUIZ_BANK["indexes"].push(
+ H("estimate",0,"A table has 50 million rows and no index on email. A login lookup by email must do what?",[
+  C("Scan the rows one after another",true,"With nothing to guide it the database does a full table scan."),
+  C("Read about 26 rows",false,"That is roughly how many halvings a sorted index needs, not a scan."),
+  C("Read a single page",false,"Only an index can narrow the search to a few pages."),
+  C("Nothing, because the primary key helps",false,"The primary key is a different column from email.")]),
+ H("diagnose",4,"A query on country = 'US' ignores the index although 40% of the rows match. Why is that sensible?",[
+  C("Per-row page hops cost more than one scan",true,"An index pays off only when it narrows the search to a small fraction."),
+  C("The index must be corrupt",false,"The planner chose a plain scan because it is cheaper."),
+  C("Indexes never work on text columns",false,"Text columns index fine."),
+  C("The planner cannot read the index",false,"It can; here it estimates a scan to be cheaper.")])
+);
+QUIZ_BANK["storage-engines"].push(
+ H("diagnose",0,"A database confirms every write as “saved” from memory and copies pages to disk every few seconds. Power fails. What is lost?",[
+  C("Changes since the last background copy",true,"Memory vanishes when the process stops, so unsaved changes are gone."),
+  C("Nothing, because memory survives a power cut",false,"Memory is the part that does not survive."),
+  C("Only the oldest rows",false,"The newest changes are at risk, not the oldest."),
+  C("Only the indexes",false,"Any change not yet on disk can be lost.")]),
+ H("diagnose",3,"A key was last written long ago in an LSM tree, and a lookup checks every file. Which trick avoids most of that work?",[
+  C("A Bloom filter on each file",true,"It says “definitely not in this file” without reading it."),
+  C("A bigger memtable",false,"The memtable holds only recent writes."),
+  C("Skipping compaction",false,"Compaction reduces the number of files to search."),
+  C("Writing in place",false,"LSM trees never update in place; that is the point.")])
+);
+QUIZ_BANK["replication"].push(
+ H("diagnose",4,"A deploy runs UPDATE users SET email = NULL with no WHERE clause. Which protection brings the data back?",[
+  C("A backup plus the archived log",true,"Replicas copied the mistake; only a snapshot plus the log can rewind it."),
+  C("Another follower",false,"A follower would copy the damage within a second."),
+  C("Synchronous replication",false,"It makes the copy of the mistake arrive sooner."),
+  C("Read-your-writes routing",false,"That affects where reads go, not what the data contains.")]),
+ H("estimate",2,"With synchronous replication, the leader waits for a follower before saying “saved”. What is the cost?",[
+  C("Slower writes, and stalls if it is down",true,"The leader cannot confirm until the follower does."),
+  C("Stale reads on the leader",false,"The leader always has the latest data."),
+  C("More lag on the followers",false,"Synchronous replication removes lag for that follower."),
+  C("Lost writes on failover",false,"A synchronous follower is exactly what avoids that.")])
+);
+QUIZ_BANK["sharding"].push(
+ H("tradeoff",1,"Which shard key spreads new signups across shards instead of piling them on one?",[
+  C("A hash of the user id",true,"Hashing scatters consecutive ids across shards."),
+  C("The user id range",false,"New ids always land in the newest range."),
+  C("The signup date",false,"Data that arrives in order piles onto one shard."),
+  C("The first letter of the name",false,"Alphabetical ranges are uneven and still skewed.")]),
+ H("tradeoff",3,"What makes a query like “top 10 users by followers” slow on a sharded database?",[
+  C("Every shard is asked, then results merge",true,"The query is not keyed by the shard key, so it scatters and gathers."),
+  C("The hash function is slow",false,"Hashing is cheap; the cost is asking every shard."),
+  C("Followers are stored only on the leader",false,"The issue is not replication."),
+  C("Shards cannot run SQL",false,"They can; the cost is spanning all of them.")])
+);
+
 /* Expose for the app (Review) and inject checkpoints into every lesson. */
 var G=(typeof window!=="undefined")?window:globalThis;
 if(G)G.QUIZ_BANK=QUIZ_BANK;
 if(typeof COURSE_LESSONS!=="undefined"){
   Object.keys(QUIZ_BANK).forEach(function(id){
     var L=COURSE_LESSONS[id];if(!L||!L.steps)return;
-    var qs=QUIZ_BANK[id].map(function(q,i){
+    QUIZ_BANK[id].forEach(function(q){
       if(q.sceneStep!=null&&L.steps[q.sceneStep])q.scene=L.steps[q.sceneStep].scene||null;
-      return {short:"Check",chapter:"quiz",title:"Quick check",qk:id+"#"+i,quiz:q};
+    });
+    var qs=[];
+    QUIZ_BANK[id].forEach(function(q,i){
+      if(q.held)return;   /* held-out: exam only, never inline */
+      qs.push({short:"Check",chapter:"quiz",title:"Quick check",qk:id+"#"+i,quiz:q});
     });
     var idx=L.steps.length;
     if(L.steps.length&&L.steps[L.steps.length-1].chapter==="recap")idx=L.steps.length-1;

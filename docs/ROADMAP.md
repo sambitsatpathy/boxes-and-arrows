@@ -26,7 +26,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Done | M | none |
 | R4 | Next | Predict-before-reveal on the 83 "Case:" steps | In progress | M | none |
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | In progress | L | R1 |
-| R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Todo | M | R5 |
+| R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | In progress | M | R5 |
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Todo | S-M | none |
 | R8 | Later | Design studio: blank brief, guided steps, self-check against a reference design | Todo | L | R5 |
 | R9 | Later | Glossary, search, placement check, visible export and import | Todo | M | none |
@@ -114,6 +114,12 @@ Review only when R6 adds held-out questions.
 **R6 Held-out exams.** Today exams re-ask lesson questions and Shipping has two. Draw exams from questions never
 shown inline, at least 8 per unit.
 
+Engine done 2026-12-04, content 21 held-out questions in 2 of 18 units (Scaling 11, Data 10). Started while R5 is still In
+progress (a deliberate deviation from the dependency rule: the engine does not need R5's content). `H()` in
+`course-quizzes.js` marks a question `held`; held questions are skipped by inline injection, drive `examPool` alone when a
+unit has at least `EXAM_MIN` (8), otherwise top up from inline questions, and join Review once seen. Remaining: the
+other 16 units, then mark Done. Tests in `tests/held-exam.test.mjs`.
+
 **R7 Unit order.** Idempotency (unit 12) is used in 8 earlier lessons, DNS (unit 11) in 5, API gateway in 4.
 Move these topics earlier and split Data & Storage (11 lessons, about 15% of the course). Migrate saved progress
 and exam records so nobody is locked out.
@@ -129,6 +135,7 @@ and exam records so nobody is locked out.
 | 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
 | 2026-12-04 | R1b option-length pass | Done. Correct option longest in 29% of questions |
 | 2026-12-04 | Diagram label overlap fix (reported from a phone screenshot); R4 engine and 15 predictions | Label hard collisions 541 -> 0 of 770. Gates pass; R12 now also covers diagram cases |
+| 2026-12-04 | R6 held-out exam engine + 21 questions (Scaling, Data) | Tests 48. 16 units still need held-out questions |
 | 2026-12-04 | R5 engine + 20 typed questions; diagram edge-clipping fix (170 scenes) | Tests 42. Quiz and diagram pixel cases need R12 |
 
 ## Notes

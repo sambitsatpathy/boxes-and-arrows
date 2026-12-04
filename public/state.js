@@ -62,6 +62,13 @@ export function goalFor(qk) {
 export function reviewItems() {
   /* A brand-new learner still gets a round: with no finished lessons, draw from all of them. */
   var out = collect(function(f, st) { return S.done[f.id] || (S.srs && S.srs[st.qk]); });
+  /* Held-out questions have no lesson step; once an exam has boxed one, Review can ask it too. */
+  FLAT.forEach(function(f) {
+    (BANK[f.id] || []).forEach(function(q, i) {
+      var k = f.id + "#" + i;
+      if (q.held && S.srs && S.srs[k]) out.push({ qk: k, st: { quiz: q } });
+    });
+  });
   return out.length ? out : collect(function() { return true; });
 }
 function collect(want) {
@@ -111,24 +118,38 @@ export function nextLesson() {
 }
 /* Every bank question in the unit. Questions already answered correctly inline
    are dropped, but never below 2 so a thin bank still demands a real pass. */
+export const EXAM_MIN = 8;
+/* R6: a unit's exam is drawn from its held-out questions (never shown inline). With 8 or more
+   it uses only those; with fewer it tops up from the inline questions the learner has not
+   already answered correctly; with none it keeps the original behaviour (all inline questions). */
 export function examPool(ui) {
-  var uid = UNITS[ui].id, full = [], filtered = [];
+  var uid = UNITS[ui].id, held = [], full = [], filtered = [];
   UNITS[ui].lessons.forEach(function(l) {
     var qs = BANK[l.id] || [];
     qs.forEach(function(q, i) {
       var p = { qk: "__exam__" + uid + "::" + l.id + "#" + i,
         srcQk: l.id + "#" + i, quiz: q };
+      if (q.held) { held.push(p); return; }
       full.push(p);
       var a = S.quiz[p.srcQk];
       if (!(a && a.ok)) filtered.push(p);
     });
   });
-  var pick = filtered.length >= 2 ? filtered : full;
-  for (var i = pick.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1)), t = pick[i];
-    pick[i] = pick[j]; pick[j] = t;
+  var inline = filtered.length >= 2 ? filtered : full;
+  shuffle(inline);
+  var pick;
+  if (!held.length) pick = inline;
+  else if (held.length >= EXAM_MIN) pick = held;
+  else pick = held.concat(inline.slice(0, EXAM_MIN - held.length));
+  if (pick.length < 2) pick = held.concat(inline);
+  return shuffle(pick);
+}
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+    a[i] = a[j]; a[j] = t;
   }
-  return pick;
+  return a;
 }
 export function examCount(ui) { return examPool(ui).length; }
 export function lessonUnit(id) {

@@ -16,7 +16,7 @@ for (const f of ["course.js", "course-judgement.js", "course-enhance.js",
 const questions = Object.values(globalThis.QUIZ_BANK).flat();
 
 test("choiceOrder is a stable permutation of the original option indices", () => {
-  assert.equal(questions.length, 110);
+  assert.equal(questions.length, 131); /* 110 inline + 21 held-out (R6) */
   for (const q of questions) {
     const o = choiceOrder(q);
     assert.deepEqual([...o].sort(), [0, 1, 2, 3].slice(0, q.choices.length));
