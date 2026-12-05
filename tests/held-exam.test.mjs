@@ -59,3 +59,7 @@ test("exam keys are namespaced, unique and point back at the source question", (
 test("every unit still has a pool of at least 2 questions", () => {
   for (let ui = 0; ui < UNITS.length; ui++) assert.ok(examPool(ui).length >= 2, UNITS[ui].id);
 });
+
+test("every unit has at least EXAM_MIN held-out questions (R6)", () => {
+  for (let ui = 0; ui < UNITS.length; ui++) assert.ok(heldIn(ui).length >= EXAM_MIN, UNITS[ui].id + " has " + heldIn(ui).length);
+});

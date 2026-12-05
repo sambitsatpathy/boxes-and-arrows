@@ -975,6 +975,1103 @@ QUIZ_BANK["sharding"].push(
   C("Shards cannot run SQL",false,"They can; the cost is spanning all of them.")])
 );
 
+/* ---------- R6 additions (batch A): held-out exam questions for units 1, 4, 5, 6 ---------- */
+
+/* ===== Unit 01 · Foundations ===== */
+QUIZ_BANK["request-lifecycle"].push(
+ H("estimate",1,"A browser opens a brand-new connection to a server whose round-trip time is 100 ms. About how long until the request has reached the server, counting the TCP and TLS handshakes?",[
+  C("About 300 ms",true,"TCP and TLS each cost a round trip, and the request itself needs one more: three round trips."),
+  C("About 100 ms",false,"That is a single round trip; the handshakes alone take two before the request is sent."),
+  C("About 200 ms",false,"That counts the two handshakes but forgets the round trip that carries the request."),
+  C("About 600 ms",false,"That would need six round trips; a new connection needs three before the page starts to download.")]),
+ H("diagnose",0,"A shopper revisits the site two minutes after their first visit. The page loads about 20 ms faster, though nothing changed on the server. What most likely explains it?",[
+  C("The DNS answer was cached",false,"The cached lookup is part of the answer but is stated too loosely here; see the next option."),
+  C("The browser skipped the DNS lookup",true,"The earlier answer is still within its time-to-live, so the roughly 20 ms lookup is skipped entirely."),
+  C("The database got faster in between",false,"Nothing in the lesson changes the database between visits; the saving is on the lookup step."),
+  C("The TLS handshake costs nothing on repeat visits",false,"The handshake still costs round trips on a new connection; the saved 20 ms matches the DNS lookup.")]),
+ H("tradeoff",3,"A page references about 40 images, scripts and stylesheets. What does moving from HTTP/1.1 to HTTP/2 change for loading them?",[
+  C("They share one connection and go at once",true,"HTTP/2 sends them all over the single connection already opened instead of queueing behind about 6 connections."),
+  C("Each file loads in less time on the wire",false,"File size and download time are unchanged; the change is in how requests share the connection."),
+  C("The DNS lookup is skipped for every file",false,"DNS is about finding the server's address and is unrelated to how many requests one connection carries."),
+  C("The browser opens 40 connections in parallel",false,"That is the opposite: HTTP/2 uses fewer connections, while HTTP/1.1 had browsers juggle about 6.")])
+);
+QUIZ_BANK["latency-throughput"].push(
+ H("estimate",4,"A service handles 200 requests a second and each takes about 0.25 s. About how many requests are in flight at any moment?",[
+  C("About 800",false,"That divides throughput by latency; Little's Law multiplies them."),
+  C("About 50",true,"In flight = throughput × latency = 200 × 0.25."),
+  C("About 200",false,"That is the throughput; it ignores how long each request stays in the system."),
+  C("About 5",false,"That is far too low; it comes from dividing 200 by 40 or similar, not from the law.")]),
+ H("estimate",2,"A page makes 10 requests and each has a 1% chance of landing in the slow tail (the p99). Roughly how often does a page load hit at least one slow request?",[
+  C("About 1 load in 10",true,"1 − 0.99¹⁰ is about 10%, so tails that look rare per request show up often per page."),
+  C("About 1 load in 100",false,"That is the single-request chance; with 10 requests the odds multiply up."),
+  C("About 1 load in 2",false,"That needs far more requests; the lesson's 30-request page only reaches about 1 in 4."),
+  C("About 1 load in 1,000",false,"The chance of hitting a slow request goes up with more requests, not down.")]),
+ H("diagnose",1,"Traffic grows by a third and the server goes from 70% to 96% busy. Throughput barely rises, but latency jumps about sevenfold. Why?",[
+  C("Bursts pile up behind waiting requests",true,"With only 4% spare capacity there is no room to absorb bursts, so queues build and take ages to clear."),
+  C("The server's CPU got slower at high load",false,"The server is no slower per request; the delay is waiting in line, not working."),
+  C("Each request now does more work",false,"The work per request is unchanged; the time is spent in the queue."),
+  C("The network between client and server degraded",false,"Distance and network are unchanged here; the added time is queueing at the server.")]),
+ H("estimate",3,"A server is 4,000 km away and light in fibre covers about 200 km per millisecond. What is the lowest possible round-trip time?",[
+  C("About 40 ms",true,"4,000 km out and 4,000 km back is 8,000 km, at 200 km per ms."),
+  C("About 20 ms",false,"That is only the one-way trip; a round trip goes there and back."),
+  C("About 4 ms",false,"That is off by a factor of ten; 4,000 km ÷ 200 km/ms is 20 ms one way."),
+  C("About 80 ms",false,"That doubles the real figure; it assumes the practical overhead is the physical minimum.")])
+);
+QUIZ_BANK["napkin-math"].push(
+ H("estimate",0,"An app gets 50 million requests a day. Using about 100,000 seconds in a day, roughly how many requests per second is that on average?",[
+  C("About 500",true,"50,000,000 ÷ 100,000 = 500 requests per second."),
+  C("About 50",false,"That is off by ten; it divides by a million instead of by 100,000."),
+  C("About 5,000",false,"That is ten times too high; it divides by 10,000."),
+  C("About 50,000",false,"That is the requests per day divided by 1,000, not by the seconds in a day.")]),
+ H("estimate",2,"Users upload 100,000 photos a day at 5 MB each and everything is stored three times. About how much storage is that for the first year?",[
+  C("About 180 TB",false,"That is one copy for a year; it forgets that data is stored three times."),
+  C("About 550 TB",true,"100,000 × 5 MB = 500 GB a day, about 180 TB a year, and three copies gives about 550 TB."),
+  C("About 1.8 PB",false,"That is ten times too much; check the per-day figure of 500 GB."),
+  C("About 1.5 TB",false,"That is roughly three days of uploads, not a whole year.")]),
+ H("estimate",1,"The daily average load is 2,000 requests a second, the peak is 3× that, and one server handles 1,000 a second. At least how many servers does the peak need, before any headroom?",[
+  C("6 servers",true,"Peak is 6,000 requests a second, and 6,000 ÷ 1,000 = 6."),
+  C("2 servers",false,"That sizes for the average, which is down at exactly the moment most people use it."),
+  C("3 servers",false,"That is the 3× multiplier applied to nothing useful; peak load divided by capacity is the rule."),
+  C("12 servers",false,"That doubles the real minimum; headroom is a separate extra on top of 6.")]),
+ H("estimate",3,"A million users each view 50 photos a day as 200 KB thumbnails. Roughly what is the average outbound bandwidth, using 100,000 seconds a day?",[
+  C("About 100 MB/s",true,"1M × 50 × 200 KB is 10 TB a day, and 10 TB ÷ 100,000 s is about 100 MB/s."),
+  C("About 100 KB/s",false,"That is a thousand times too small; check the 10 TB a day total."),
+  C("About 10 GB/s",false,"That is a hundred times too large; 10 TB a day is spread over 100,000 seconds."),
+  C("About 10 TB/s",false,"That confuses the daily total with a per-second rate.")])
+);
+
+/* ===== Unit 04 · Communication ===== */
+QUIZ_BANK["apis"].push(
+ H("tradeoff",4,"You want to rename the field name to display_name, yet millions of phones still run last year's app. What is the safest approach?",[
+  C("Add the new field and keep the old one",true,"APIs evolve additively; remove the old field only once almost nobody calls it."),
+  C("Rename it and ask users to update",false,"Mobile apps cannot be forced to update, so old versions would crash on their profile screens."),
+  C("Rename it and keep the app unchanged",false,"The old app still reads name, so it would break the moment the field disappears."),
+  C("Wait until every phone has updated, then rename",false,"You never reach every phone; measure who still calls the field instead of waiting for all.")]),
+ H("estimate",2,"A phone makes three dependent calls at about 100 ms of network round trip each. One GraphQL query returns the same data, with the server fetching the parts internally. Roughly how long does the phone now wait on the network?",[
+  C("About 100 ms",true,"One query means one round trip over the slow link; the fan-out happens inside the data center."),
+  C("About 300 ms",false,"That is the original sequential cost, which the single query removes."),
+  C("About 33 ms",false,"Splitting three calls into one does not make the round trip itself faster."),
+  C("About 0 ms",false,"The phone still makes one request over the network, and that round trip still costs time.")]),
+ H("diagnose",1,"A client times out after POST /orders and sends it again. The customer now has two orders. What principle was missed?",[
+  C("POST is not idempotent",true,"Repeating a POST can create another resource, unlike GET, PUT and DELETE, so retries need care."),
+  C("POST responses cannot be cached by anything",false,"Caching is not the issue; the duplicate came from the retry repeating a non-idempotent call."),
+  C("The server should have returned 200 not 201",false,"Which success code was used has no effect on whether a repeated POST creates another order."),
+  C("PUT should be used to create every resource",false,"PUT is idempotent but is for updates; the fix is a key or a design that tolerates repeats.")])
+);
+QUIZ_BANK["queues"].push(
+ H("diagnose",3,"A worker finishes transcoding a video but crashes before acknowledging the job. What happens, and what does it demand of the job?",[
+  C("The job reruns, so it must be idempotent",true,"With no ack inside the timeout the job reappears and another worker runs it again."),
+  C("The job is lost and the video never appears",false,"The job is only hidden while a worker holds it, so it comes back instead of vanishing."),
+  C("The queue knows it finished and deletes it",false,"Only an acknowledgement tells the queue the work is done; the crash prevented it."),
+  C("Exactly-once delivery stops it running twice",false,"Exactly-once is very hard; queues give at-least-once delivery and jobs must tolerate repeats.")]),
+ H("estimate",2,"Jobs arrive at 120 a second but the workers together finish only 100 a second, for a whole hour. About how big is the backlog afterwards?",[
+  C("About 432,000 jobs",false,"That is every arriving job in the hour; it ignores the ones the workers did finish."),
+  C("About 72,000 jobs",true,"The backlog grows by 20 jobs a second, and 20 × 3,600 is 72,000."),
+  C("About 20 jobs",false,"The backlog grows every second rather than staying at the rate gap."),
+  C("None, because the queue absorbs the spike",false,"A queue buys time, not capacity; when arrivals exceed throughput for hours the backlog keeps growing.")]),
+ H("tradeoff",4,"Account events (created, email changed, deleted) must be processed in order per account, but you still want many workers. What do you use?",[
+  C("Partitions keyed by account id",true,"The same key always goes to one partition read by one worker, so order holds per account while accounts run in parallel."),
+  C("A single consumer for every message",false,"That does give global order, but it removes the parallelism you wanted."),
+  C("More workers all pulling from one queue",false,"Parallel competing consumers lose ordering: a slow worker can finish an earlier event after a later one."),
+  C("A dead-letter queue for out-of-order events",false,"A DLQ parks messages that repeatedly fail; it does not restore order.")])
+);
+QUIZ_BANK["pubsub"].push(
+ H("estimate",0,"Checkout calls five other services in turn and needs every one to succeed. If each is 99.9% available, checkout availability is about…",[
+  C("99.5%",true,"Availabilities multiply: 0.999⁵ is about 0.995."),
+  C("99.9%",false,"That would be true for one service; with five in a row the chances multiply down."),
+  C("99.0%",false,"That is too low; five services at 99.9% lose about half a percent, not a full one."),
+  C("95%",false,"That is far lower than the multiplication gives; each 99.9% service costs only about 0.1%.")]),
+ H("diagnose",4,"The order service saves an order, then crashes before it publishes OrderPlaced. The order exists but nobody is told. What fixes it?",[
+  C("The transactional outbox",true,"The event is written in the same database transaction as the order, and a relay publishes it afterwards."),
+  C("Publish first, then save the order",false,"That only flips the failure: an event could now announce an order that was never saved."),
+  C("Have every subscriber poll the order database",false,"That brings back the coupling that publishing events removed."),
+  C("Replay the topic from 30 days ago",false,"Replay helps with a bug in a subscriber; an event that was never published is not in the log.")]),
+ H("tradeoff",2,"The email service runs 3 instances and each OrderPlaced event should lead to one email. The fraud service also needs every event. How should this be wired?",[
+  C("Each service gets its own queue of events",true,"Every subscribing service receives every event, and its own instances share that queue's work."),
+  C("One shared queue for all the services",false,"A queue hands each job to one consumer, so the fraud service would miss events the email service took."),
+  C("Every instance subscribes separately",false,"Then all 3 email instances would each get a copy and send 3 emails."),
+  C("Have the order service call each instance",false,"That is the direct-call design with all its coupling and fragility.")])
+);
+QUIZ_BANK["realtime"].push(
+ H("estimate",1,"200,000 users each poll for new messages every 5 seconds. About how many requests per second hit the servers?",[
+  C("About 40,000",true,"200,000 ÷ 5 = 40,000 requests a second, mostly answered with nothing new."),
+  C("About 1,000,000",false,"That multiplies by 5 instead of dividing, and mixes up users and requests."),
+  C("About 200,000",false,"That would mean every user polls once a second."),
+  C("About 4,000",false,"That is ten times too low; the division gives 40,000.")]),
+ H("diagnose",4,"Alice's phone goes offline in the subway while Bob keeps messaging her. How does she get the missed messages?",[
+  C("She fetches everything after her last-seen id",true,"Messages are saved first, so on reconnect the app asks for everything after, say, message 1041."),
+  C("The server keeps her socket open for her",false,"The socket dropped with the connection, so the server has nowhere to push to."),
+  C("The push notification carries the messages",false,"A mobile push only wakes the phone; the stored messages remain the source of truth."),
+  C("Bob's phone resends everything it sent",false,"Delivery is the server's job; the sender does not need to be online or to retry.")]),
+ H("tradeoff",2,"A live scores page only receives updates, the client never sends anything back, and you want automatic reconnects over plain HTTP. What is the simplest fit?",[
+  C("Server-Sent Events",true,"SSE is one-way server to client over plain HTTP, and browsers reconnect by themselves."),
+  C("WebSockets",false,"They are for when the client talks back often, such as chat or games; here a two-way channel is more than needed."),
+  C("Short polling every 2 seconds",false,"It delays updates by up to the interval and wastes most requests on empty answers."),
+  C("Hold a fresh long-poll request for each score",false,"Long polling works but has to re-ask after every answer, and SSE streams over a single response.")]),
+ H("tradeoff",3,"Bob's socket is on chat server 2 and Alice's is on server 1. How does his message reach her?",[
+  C("Server 2 publishes to Alice's channel",true,"Whichever server holds her socket is subscribed to that channel and forwards the message."),
+  C("Server 2 opens a direct socket to Alice",false,"Phones sit behind networks that block incoming connections, so servers cannot dial them."),
+  C("Alice's phone polls every server in turn",false,"That gives up the instant delivery and wastes requests on servers that do not hold her."),
+  C("Both users are moved onto the same server",false,"At a million users one server cannot hold every socket, so relaying across servers is needed.")])
+);
+
+/* ===== Unit 05 · Reliability ===== */
+QUIZ_BANK["redundancy"].push(
+ H("estimate",0,"A stack at 99.7% availability is down about 26 hours a year. If redundancy adds one more nine, about how much downtime a year is that?",[
+  C("About 2.6 hours",true,"Each extra nine cuts allowed downtime by 10×."),
+  C("About 13 hours",false,"That only halves it; a whole extra nine is a tenfold cut."),
+  C("About 26 minutes",false,"That is a hundredfold cut, which would be two extra nines."),
+  C("About 26 hours",false,"Adding a nine changes the downtime; it does not stay the same.")]),
+ H("diagnose",2,"A system has two app servers and two database copies, but all four sit in one data center. A power outage there takes everything down. What was missing?",[
+  C("Copies in separate failure domains",true,"Redundancy only helps if copies fail independently, so spread them across availability zones."),
+  C("A third app server",false,"A third copy in the same building would still go down in the same outage."),
+  C("A faster database follower",false,"Speed does not help when a shared power failure removes every copy together."),
+  C("A larger load balancer",false,"Capacity is not the issue; the shared building is a correlated failure.")]),
+ H("diagnose",4,"A buggy release goes to every app server in both zones at once and all of them crash on the same request. What practice limits the damage?",[
+  C("A canary at 1% of traffic first",true,"Compare the canary's errors and latency, then roll out to 10%, 50% and 100%, or roll back early."),
+  C("Adding a third availability zone",false,"All copies run the same broken code, so extra copies fail identically."),
+  C("Moving to synchronous replication",false,"Replication settings govern data loss, not a bug shipped to every server."),
+  C("Running chaos tests only on weekends",false,"Practising failures helps, but it does not stop a bad release reaching everyone at once.")]),
+ H("tradeoff",3,"A team wants an RPO of zero when a database follower takes over. What does that cost them?",[
+  C("Slower writes from synchronous replication",true,"The follower is never behind, but each write waits for it."),
+  C("A longer RTO after every failover",false,"RTO measures time to recover service; zero RPO is about not losing recent writes."),
+  C("More availability zones than regions",false,"Zone count does not set RPO; the replication mode does."),
+  C("Nothing, since async already loses nothing",false,"Async replication can leave the follower seconds behind, and those writes are gone.")])
+);
+QUIZ_BANK["rate-limiting"].push(
+ H("estimate",1,"A client's token bucket holds up to 10 tokens and refills at 10 a second. It has been idle and the bucket is full. If it sends 25 requests in the same instant, about how many pass?",[
+  C("About 10",true,"Each request takes a token, and the empty bucket means the rest get 429."),
+  C("About 25",false,"Without a limit all would pass; the bucket caps bursts at its size."),
+  C("About 20",false,"That adds a refill that has not happened yet within the same instant."),
+  C("About 1",false,"The bucket allows short bursts up to its size, not one request at a time.")]),
+ H("diagnose",2,"A client is spread across 10 gateways, each counting on its own, and gets 10× its limit. What fixes it?",[
+  C("Shared counters in a fast store",true,"Gateways do an atomic increment on a shared store such as Redis and check the total."),
+  C("Lower each gateway's limit by half",false,"Each gateway still counts alone, so a client spread across all of them still exceeds its budget."),
+  C("Switch to a fixed window counter",false,"A fixed window has its own edge problem; it does nothing about separate counters."),
+  C("Let the load balancer send each client to one random gateway",false,"That would not guarantee even distribution, and a failure would shift the client.")]),
+ H("diagnose",3,"A customer's 10,000 users are each well under their personal limit, yet together they use 70% of capacity and slow everyone else down nightly. What is missing?",[
+  C("A per-tenant limit",true,"Limits per customer account, sized by plan, sit on top of per-user limits."),
+  C("A lower per-user limit",false,"That would penalise ordinary users everywhere; the problem is the total of one account."),
+  C("A larger token bucket",false,"A larger bucket lets more traffic through, making the starvation worse."),
+  C("A fixed window instead of a token bucket",false,"The window type changes burst behaviour but cannot see an account's combined usage.")]),
+ H("tradeoff",4,"On launch day all users arrive at once and the total exceeds capacity. Which requests should be dropped first?",[
+  C("Background work such as recommendations",true,"Failing low-priority work on purpose keeps logins and checkouts working."),
+  C("Checkouts, to protect the database",false,"Checkouts are the business-critical path and should be kept longest."),
+  C("Random requests from every client equally",false,"Dropping blindly can hit logins and payments as often as prefetching."),
+  C("Whichever client sent the most requests",false,"Per-client fairness is rate limiting; this is global overload where priority decides.")])
+);
+QUIZ_BANK["timeouts-retries"].push(
+ H("estimate",2,"Two layers each retry a failing call up to 3 times after the first try, so 4 attempts per layer. How many calls can reach the bottom service for one click?",[
+  C("Up to 16",true,"Retries multiply across layers: 4 × 4."),
+  C("Up to 8",false,"That adds the layers' attempts together instead of multiplying them."),
+  C("Up to 6",false,"That counts only the retries, and sums them across layers."),
+  C("Up to 4",false,"That is one layer's attempts; the layers above multiply it further.")]),
+ H("diagnose",3,"Payments charges a card, but the response is lost; the order service times out, retries and the customer is charged twice. What prevents this?",[
+  C("An idempotency key on every attempt",true,"Payments remembers the result for each key and returns it again instead of charging twice."),
+  C("A longer timeout on the order service",false,"A longer wait may reduce the timeouts but does not make a repeated charge safe."),
+  C("A circuit breaker on the payment call",false,"A breaker stops calls to a failing service; it does not deduplicate a call that already succeeded."),
+  C("Never retrying payment calls at all",false,"Then ordinary blips would fail orders; the safe fix is to make retries idempotent.")]),
+ H("diagnose",4,"A slow payment service has used up all 200 of the order service's threads, so browsing and the cart stop working too. What limits how many calls can hurt you?",[
+  C("A separate thread pool per dependency",true,"With 40 threads for payments, only those fill up while the rest keep working."),
+  C("A shorter timeout on every call",false,"Timeouts limit how long one call hurts, not how many calls can pile up."),
+  C("Retrying with exponential backoff",false,"Backoff spaces out attempts but does not isolate pools of threads."),
+  C("Doubling the number of threads to 400",false,"A slow service would still fill 400 threads just as it filled 200.")]),
+ H("tradeoff",1,"Payments has a p99 of 600 ms and your own caller gives up after 2 seconds. Which timeout is sensible for calls to payments?",[
+  C("About 800 ms",true,"A bit above the dependency's p99 and shorter than your caller's timeout."),
+  C("30 seconds",false,"That is long enough to hold threads while the caller has already given up."),
+  C("50 ms",false,"That is below the p99, so many ordinary calls would time out and fail."),
+  C("5 seconds",false,"That is longer than the caller's own 2 seconds, so the answer would arrive after nobody is waiting.")])
+);
+QUIZ_BANK["observability"].push(
+ H("diagnose",2,"A team is paged whenever CPU passes 80%, which fires constantly and usually means nothing. What should they alert on instead?",[
+  C("A fast burn of the SLO error budget",true,"Alert on what users feel, such as the share of checkouts faster than 1 second."),
+  C("CPU above 95% instead of 80%",false,"A higher threshold is still a machine metric that may not match anything users feel."),
+  C("Every error line in the logs",false,"At scale that would page constantly; a symptom measure over a target is better."),
+  C("Nothing, relying on support tickets",false,"If users find problems before you do, you are flying blind.")]),
+ H("diagnose",3,"Dashboards show checkout is slow while every server's CPU looks fine. Which tool shows how one 2.4-second request splits across the gateway, services and a third-party API?",[
+  C("A distributed trace",true,"Spans joined by one trace id show where the time goes, such as 2.1 s waiting on the fraud API."),
+  C("A CPU dashboard per server",false,"CPU is fine, which is exactly why it cannot explain the wait."),
+  C("The average latency chart",false,"Averages blend slow requests away and cannot split one request across hops."),
+  C("A fixed alert threshold",false,"Alerts tell you something is wrong, not how a request's time is divided.")]),
+ H("tradeoff",4,"At 03:12 checkout errors jump from 0.1% to 6%, and a config change to inventory shipped at 03:10. What should the on-call do first?",[
+  C("Roll the change back",true,"Mitigate first to restore service, then investigate the root cause."),
+  C("Find the root cause before touching anything",false,"Investigating first keeps users failing; restoring service comes first."),
+  C("Write the post-mortem while it burns",false,"The post-mortem comes after the incident, once service is back."),
+  C("Restart every service to clear the errors",false,"A blind restart ignores the obvious clue that something just changed.")]),
+ H("diagnose",1,"A dashboard shows request rate steady, failed share rising and p99 climbing, all concentrated on the payments path. Which RED signals show the problem?",[
+  C("Errors and Duration",true,"Errors is the failed share and Duration the latency percentiles; rate is unchanged."),
+  C("Rate only",false,"The request rate is steady, so it is not what is wrong."),
+  C("Utilization and saturation",false,"Those belong to the USE method for machines, not RED for requests."),
+  C("Logs and traces only",false,"Those are other pillars; the dashboard metrics show it directly.")])
+);
+
+/* ===== Unit 06 · Architecture ===== */
+QUIZ_BANK["microservices"].push(
+ H("diagnose",4,"A company split into twelve services but they still read each other's tables, and each feature needs changes in five services released together. What did it build?",[
+  C("A distributed monolith",true,"It has the network costs of microservices and the coupling of a monolith."),
+  C("A well-formed set of microservices",false,"Services that must deploy together are not independent."),
+  C("A modular monolith",false,"A modular monolith is one deployable with strict boundaries, not twelve services."),
+  C("A strangler fig",false,"That is a migration technique of routing one capability at a time, not a coupling problem.")]),
+ H("estimate",3,"An order-history page lists 50 orders and Orders calls Catalog once per order. After Orders keeps a local read copy of product names and photos, how many Catalog calls does the page need?",[
+  C("None",true,"The page reads Orders' own database, and a ProductUpdated event keeps the copy fresh."),
+  C("One",false,"A single batched call would help, but the local copy removes the call entirely."),
+  C("Fifty",false,"That is the N+1 behaviour the copy is meant to remove."),
+  C("Five",false,"Nothing in the design divides the calls like that; the read does not go to Catalog at all.")]),
+ H("tradeoff",5,"How should a team start migrating a large monolith with a strangler fig?",[
+  C("Route one capability through a gateway",true,"Put the gateway in front, build a service such as Payments, and send only /payments/* to it."),
+  C("Rewrite everything at once",false,"A big-bang rewrite is risky; each strangler step should be shippable and reversible."),
+  C("Split by technical layer first",false,"A database or UI service just moves the coupling around."),
+  C("Freeze the monolith and start a new system",false,"Everything stays unshipped until the rewrite catches up; the strangler moves one capability at a time.")]),
+ H("tradeoff",0,"A single team of six has one product, deploys weekly and faces no coordination problems. What does the lesson suggest?",[
+  C("Stay a monolith with strict internal modules",true,"Microservices solve an organisational scaling problem; without it they mostly add cost."),
+  C("Split into one service per developer",false,"That adds network calls and operational work with no coordination problem to solve."),
+  C("Add a service mesh to every module",false,"Tooling for many services is overkill for one deployable."),
+  C("Give each module its own database now",false,"Separate databases remove joins and transactions, a cost worth paying only when teams need independence.")])
+);
+QUIZ_BANK["service-discovery"].push(
+ H("diagnose",3,"A new instance registers the moment its process starts, before connections and caches are ready. For 30 seconds a third of payment calls time out. What was missing?",[
+  C("A readiness check before listing it",true,"Alive is not ready; list an instance only once it can serve, and ramp its share up with slow start."),
+  C("A shorter heartbeat interval",false,"Heartbeats show an instance is alive, which it was; it just was not ready."),
+  C("A bigger registry cluster",false,"Registry size has no bearing on whether an instance is warm."),
+  C("A longer DNS TTL",false,"A longer TTL would keep stale addresses cached for even longer.")]),
+ H("estimate",4,"A 3-node registry cluster survives 1 failure and a 5-node cluster survives 2. A 7-node cluster agreeing by majority vote survives how many?",[
+  C("3 nodes",true,"A majority of 4 of the 7 must stay up, so 3 can fail."),
+  C("2 nodes",false,"That is the 5-node figure; adding two more nodes lets one more fail."),
+  C("4 nodes",false,"That would leave only 3 nodes, short of a majority of 4."),
+  C("6 nodes",false,"One node cannot form a majority on its own.")]),
+ H("diagnose",1,"A runtime caches DNS answers forever, and discovery returns instance IPs through DNS. After a deploy, Orders keeps calling an instance that is gone. What is the cause?",[
+  C("DNS caching beyond the TTL",true,"Clients may keep an answer for its whole TTL or longer; keep TTLs short and retry on connection errors."),
+  C("The registry never learned of the new instances",false,"The new instances registered; the caller just did not look them up again."),
+  C("Heartbeats were too frequent",false,"Frequent heartbeats would drop dead instances from the registry sooner."),
+  C("The mesh sidecar encrypted the traffic",false,"Encryption has no effect on where calls are sent.")]),
+ H("tradeoff",5,"Teams in four languages each wrote their own retry and timeout logic, so outages behave five different ways. What does a service mesh change, and what is the price?",[
+  C("Plumbing in sidecars, at some latency and complexity",true,"A sidecar writes it once, in one place, at the cost of extra local hops and operations."),
+  C("It removes the need for any retries",false,"Retries, timeouts and breakers still run, only inside the sidecars."),
+  C("It makes every service call free of network latency",false,"A mesh adds two local hops rather than removing latency."),
+  C("It replaces the API gateway for outside clients",false,"The mesh handles calls between services; the gateway is the front door for outside clients.")])
+);
+QUIZ_BANK["sagas"].push(
+ H("diagnose",1,"In two-phase commit the coordinator crashes after all participants prepared. What happens to them?",[
+  C("They wait holding locks until it returns",true,"2PC is blocking; participants cannot commit or roll back on their own."),
+  C("They roll back after a short timeout",false,"After promising to commit, a participant cannot decide alone, which is why it blocks."),
+  C("They commit to be safe",false,"Committing alone could contradict a decision to roll back that they never heard."),
+  C("They switch to a saga automatically",false,"A saga is a different design with compensations, not a fallback inside 2PC.")]),
+ H("diagnose",4,"The saga's call to rent a car times out. What is the right move?",[
+  C("Query or retry with the same idempotency key",true,"A timeout means unknown, and the key returns the real answer instead of booking twice."),
+  C("Cancel the hotel and flight at once",false,"That treats the timeout as a failure; the car may actually have been booked."),
+  C("Assume the car was booked and continue",false,"A timeout is not a success either; the outcome is unknown."),
+  C("Retry with a new key for a fresh booking",false,"A new key could create a second booking if the first succeeded.")]),
+ H("tradeoff",3,"A long saga has many steps and the event-driven flow is spread over every service, making it hard to follow and change. What does the lesson suggest?",[
+  C("Switch to an orchestrator",true,"A central state machine saves its state and is easier to reason about as sagas grow."),
+  C("Add more events between services",false,"More events spread the flow across even more services."),
+  C("Use two-phase commit across all services",false,"It blocks when the coordinator fails and needs every participant to support it."),
+  C("Drop the compensating actions",false,"Without compensations a failed step leaves the earlier ones committed.")]),
+ H("order",2,"Which order of saga steps is best: a seat reservation (easily undone), a card charge (a refund is not the same as never charging), an availability check (most likely to fail), a confirmation email (cannot be unsent)?",[
+  C("Availability check, reserve seat, charge card, email",true,"Likeliest to fail goes first, and the hardest to undo goes last."),
+  C("Email, charge card, reserve seat, availability check",false,"It starts with the step that cannot be unsent and ends with the likeliest to fail."),
+  C("Charge card, availability check, reserve seat, email",false,"Charging early means a refund is needed if the check fails afterwards."),
+  C("Reserve seat, email, availability check, charge card",false,"The email goes out before the likeliest-to-fail check, so it may announce something that never happens.")])
+);
+QUIZ_BANK["batch-stream"].push(
+ H("estimate",2,"One video gets 40% of all views and its key is split by salting into 10 sub-keys spread over reducers. Roughly what share of all views does each sub-key's reducer now get from that video?",[
+  C("About 4%",true,"40% divided across 10 reducers is 4% each."),
+  C("About 40%",false,"That is what a single reducer got before salting."),
+  C("About 0.4%",false,"That divides by 100 instead of 10."),
+  C("About 10%",false,"The ten ways is the divisor, not a share of views.")]),
+ H("diagnose",4,"A stream's consumer lag keeps growing. It has 4 partitions and 4 processors, and starting 4 more processors does not help. Why?",[
+  C("Partitions cap parallelism",true,"Each partition is owned by one instance, so extra instances sit idle."),
+  C("New instances cannot read old events",false,"Lag is not about the age of events; the new instances just get no partition to read."),
+  C("The stream lost events",false,"The stream keeps everything, which is why lag, not loss, is the symptom."),
+  C("Windows are too short",false,"Window size changes how results are grouped, not how many events can be read per second.")]),
+ H("tradeoff",3,"A dashboard should show views in the last 10 minutes, refreshed every minute. Which window fits?",[
+  C("A sliding window",true,"It overlaps: the last 10 minutes, updated every minute."),
+  C("A tumbling window",false,"Tumbling windows are fixed non-overlapping slices, such as views per minute."),
+  C("A session window",false,"Session windows group bursts of activity, such as how long people watched."),
+  C("A batch job every night",false,"Nightly results are hours old, far from a minute-by-minute refresh.")]),
+ H("diagnose",0,"A dashboard runs a big GROUP BY over 2 billion rows on the production database every minute, and the app grinds. What is the design fix?",[
+  C("Append events to storage and batch-compute",true,"A nightly job writes counts to a warehouse that the dashboard reads, leaving the database to the app."),
+  C("Run the same GROUP BY every second instead",false,"More frequent scans steal even more memory, CPU and disk."),
+  C("Add a bigger production database",false,"Production databases are tuned for many small fast queries; huge scans still compete with the app."),
+  C("Cache the dashboard query for an hour on the production database",false,"The heavy scan still runs on the production database every time the cache expires.")])
+);
+/* ---------- R6 additions (batch B): held-out exam questions for units 7-10 ---------- */
+QUIZ_BANK["authentication"].push(
+ H("estimate",0,"A password hash is tuned to take about 100 ms per guess, and an attacker has one core. About how many guesses can that core make in a day?",[
+  C("About 860,000",true,"10 guesses a second x 86,400 seconds is about 864,000, nowhere near the billions a fast hash allows."),
+  C("About 8.6 billion",false,"That would need about 0.01 ms per guess, closer to a fast hash such as SHA-256 on a GPU than to a deliberately slow one."),
+  C("About 86,400",false,"That is one guess per second; at 100 ms per guess the rate is ten per second."),
+  C("About 86 million",false,"That assumes roughly 1,000 guesses a second, which a 100 ms hash rules out.")]),
+ H("diagnose",1,"The reset form answers \"no account with that email\" when the address is unknown, and \"check your inbox\" otherwise. What is the weakness?",[
+  C("It reveals which emails have accounts",true,"An attacker can test any list of emails and learn exactly who is registered; reply identically either way."),
+  C("The reset token will be too long to type",false,"A long random token is what the lesson wants; the problem here is the different replies, not the token."),
+  C("Existing sessions stay signed in",false,"That is a separate bug worth fixing, but it is not what the two different messages expose."),
+  C("The email takes too long to arrive",false,"Delivery speed is not a security flaw; the wording difference leaks information.")]),
+ H("tradeoff",3,"Alice types her password and a one-time app code into a perfect fake login page, which relays both to the real site. Which defence stops this?",[
+  C("Passkeys",true,"The passkey signature is tied to the real domain, so the fake site has nothing to relay."),
+  C("Longer one-time codes",false,"A relay forwards whatever she types within seconds, however long the code is."),
+  C("Hashing passwords with argon2id",false,"That protects a leaked database; here the password is handed over willingly and used live."),
+  C("Switching codes from an app to SMS",false,"SMS is weaker than app codes, and either can still be typed into a fake page and forwarded.")]));
+
+QUIZ_BANK["authorization"].push(
+ H("diagnose",0,"Eve changes /invoices/1042 to /invoices/1043 and sees another company's invoice, although she is logged in. What is the real fix?",[
+  C("Fetch the invoice only if it belongs to the caller's organisation",true,"The lookup must be scoped to who is asking; for Eve it finds nothing and returns 404."),
+  C("Switch invoice ids from numbers to random UUIDs",false,"Unguessable ids slow guessing but are no substitute for an ownership check."),
+  C("Hide the link to other people's invoices in the UI",false,"Attackers call the API directly with any id they like; the UI is not authorization."),
+  C("Ask Eve to log in again before every request",false,"She is already authenticated; the missing piece is whether this object is hers.")]),
+ H("tradeoff",2,"The application already filters every query by org_id. Why add row-level security in the database too?",[
+  C("A forgotten filter no longer leaks data",true,"Defence in depth: the database filters by organisation even for a query that omits the check."),
+  C("It lets you delete the application-level checks",false,"The lesson keeps both layers; row-level security is a second layer, not a replacement."),
+  C("It makes queries run faster",false,"The point is safety, not speed; a filter in the database does not make queries cheaper."),
+  C("It removes the need for roles inside a company",false,"Row-level security separates tenants; roles still decide what people inside one company may do.")]),
+ H("diagnose",4,"A SQL-injection bug in the reports service leaked users and payment details, not just invoices. What change most reduces the damage of the next such bug?",[
+  C("Give it a read-only account limited to the invoices view",true,"Least privilege limits the blast radius: at worst it leaks what it could already read."),
+  C("Let the service keep admin rights but add more logging",false,"Logs help detect and investigate, but the attacker can still read every table."),
+  C("Encrypt the invoices table with a longer key",false,"A service holding admin access can read whatever it needs; the issue is its permissions, not key length."),
+  C("Rate-limit how often reports can be requested",false,"A single injected query can dump everything, so slowing request volume does not shrink the blast radius.")]),
+ H("tradeoff",3,"\"Alice can see this folder because it was shared with her team Finance.\" Which model expresses that most naturally?",[
+  C("Relationship-based access (ReBAC)",true,"It stores facts such as folder in Q3, Q3 shared with Finance, Alice in Finance, and follows the chain."),
+  C("One role per person",false,"Roles group kinds of users; they struggle with per-object sharing."),
+  C("Row-level security alone",false,"That separates tenants in the database; it does not model who shared what with whom."),
+  C("An audit log",false,"An audit log records who accessed what afterwards; it does not decide who may.")]));
+
+QUIZ_BANK["encryption"].push(
+ H("estimate",0,"Certificates live 90 days and you want an alert 30 days before expiry. Counting from issue, on which day should the alert fire?",[
+  C("Day 60",true,"90 minus 30 leaves 60 days after issue, which still gives 30 days to renew."),
+  C("Day 30",false,"That is 30 days after issue, so the alert would fire two months before it is useful."),
+  C("Day 90",false,"Day 90 is the expiry itself; there would be no warning at all."),
+  C("Day 120",false,"The certificate would have expired a month earlier.")]),
+ H("tradeoff",2,"A master key may have leaked and you hold terabytes of encrypted data. What does rotation cost with envelope encryption?",[
+  C("Re-wrapping the small data keys",true,"A new master key re-wraps each data key; the data itself is never touched."),
+  C("Re-encrypting every byte of the data",false,"That is what envelope encryption avoids; it would take days at this size."),
+  C("Nothing, because old keys cannot be abused",false,"A leaked master key is dangerous, which is exactly why you rotate straight away."),
+  C("Taking the system offline for a re-key",false,"Rotation happens in the KMS while the system keeps serving; new writes simply get fresh data keys.")]),
+ H("diagnose",1,"A team encrypts its disks, then stores the key in a file on the same disk. A thief copies the backup. Why does this fail?",[
+  C("The thief takes the data and the key together",true,"Keys belong in a separate KMS that never hands out its master key."),
+  C("Disk encryption cannot protect backups at all",false,"At-rest encryption does protect backups; the failure is where the key was kept."),
+  C("TLS was missing between the services",false,"TLS protects data on the wire and is unrelated to a stolen backup."),
+  C("The disk should have been encrypted twice",false,"A second layer with the same key location would fail in the same way.")]),
+ H("tradeoff",4,"Why prefer storing a payment-provider token over storing the card number encrypted?",[
+  C("You never hold the card number at all",true,"Your database, logs and analytics only see worthless tokens, and the rules for holding card data stay with the provider."),
+  C("Tokens are cryptographically stronger than encryption",false,"The advantage is not stronger maths; it is that there is nothing sensitive to steal."),
+  C("Encrypted card numbers cannot be rotated",false,"Keys can be rotated; the gain from tokens is that you hold no card data."),
+  C("Tokens make payments faster",false,"Speed is not the reason; the reason is the smaller data-protection burden.")]));
+
+QUIZ_BANK["testing"].push(
+ H("diagnose",0,"The payment provider renames a response field, yet every unit test in Checkout still passes. Why?",[
+  C("The stub only knows what you told it",true,"A test double cannot notice that the real service changed; something must test against the real thing."),
+  C("Unit tests are too slow to notice",false,"Speed is not the issue; they run in milliseconds but never contact the provider."),
+  C("The test pyramid has too many unit tests",false,"The count is not the problem; stubs drifting from reality are."),
+  C("The provider should have used a mock instead",false,"A mock is another kind of double and would drift in the same way.")]),
+ H("tradeoff",1,"The Inventory team plans to rename in_stock to available, and Checkout's stub will never notice. What catches it before it ships?",[
+  C("A contract test run in Inventory's pipeline",true,"It records what Checkout expects and fails Inventory's build on a breaking change."),
+  C("More unit tests in Checkout using the same stub",false,"The stub still holds the old field name, so the tests keep passing."),
+  C("A manual click-through once a week",false,"Manual checks are slow, rare, and cover only what someone thinks to try."),
+  C("An end-to-end test of the checkout journey, run weekly",false,"It might eventually fail, but it is slow, says only that something broke, and comes too late.")]),
+ H("estimate",2,"A team runs 300 end-to-end tests at about 12 seconds each, one after another. About how long does a run take?",[
+  C("About an hour",true,"300 x 12 seconds is 3,600 seconds, which is why top-heavy suites become a trap."),
+  C("About 6 minutes",false,"That would need about a second per test, not twelve."),
+  C("About 36 minutes",false,"That corresponds to about 7 seconds per test; the arithmetic gives 3,600 seconds."),
+  C("About 10 hours",false,"That is ten times too long; 300 tests x 12 s is 3,600 s.")]),
+ H("diagnose",3,"A test waits a fixed two seconds for a confirmation email and fails one run in twenty. What is the best fix?",[
+  C("Wait until the email actually arrives",true,"Waiting for a condition removes the guess about timing that causes the flakiness."),
+  C("Raise the fixed wait to five seconds",false,"It is still a guess; it slows every run and will fail again on a slow day."),
+  C("Re-run any red build automatically",false,"That trains the team to ignore failures, so a real bug gets re-run too."),
+  C("Run the test only on Fridays",false,"The flakiness would remain and a regression could sit unnoticed for days.")]));
+
+QUIZ_BANK["cicd"].push(
+ H("tradeoff",0,"The pipeline now takes an hour on every push. What is the most likely effect on the team?",[
+  C("People batch changes together again",true,"A slow pipeline makes small frequent merges painful, so releases grow big and hard to debug."),
+  C("Main always passes, because the pipeline is thorough",false,"Thoroughness does not help if people stop merging often; the lesson says to keep it near ten minutes."),
+  C("Bugs are found earlier, so deploys get safer",false,"Feedback arriving an hour later is slower, and batching raises the risk per release."),
+  C("Nothing changes, because tests run on a clean machine",false,"A clean machine fixes repeatability, not speed.")]),
+ H("diagnose",1,"Staging passed on image checkout:3f9c2a1, but the team rebuilt from source for production and behaviour differs. Why was this a mistake?",[
+  C("A rebuild can pull different dependencies",true,"It can produce a different program from the one that was tested; promote the same image."),
+  C("Production images must be rebuilt for security",false,"Only configuration differs between environments; the artifact stays identical."),
+  C("The registry rejects images used in staging",false,"The registry stores the tagged image so that it can be promoted unchanged."),
+  C("Rebuilding makes the deploy faster",false,"Rebuilding adds work and, worse, changes what was tested.")]),
+ H("tradeoff",2,"A risky release should reach 5% of real traffic first, with error rates compared against the old version. Which strategy fits?",[
+  C("Canary",true,"It sends a small slice to the new version and rolls back automatically if it looks worse."),
+  C("Blue-green",false,"It switches all traffic at once; its strength is a quick switch back, not a gradual comparison."),
+  C("A rolling deploy with no metrics",false,"Without comparing the two versions' numbers, nobody notices a worse version in time."),
+  C("Deploying on Friday evening",false,"A big, rare release puts everything at risk at once and is the opposite of a small slice.")]),
+ H("diagnose",3,"v42 renames a column from name to full_name, and during the rollout v41 servers start failing. Which first step is safe?",[
+  C("Add full_name and write to both columns",true,"Expand first, so both old and new code work; only drop name once no running version uses it."),
+  C("Rename the column and restart everything at once",false,"Old and new code run side by side during a deploy, so a hard rename breaks v41."),
+  C("Drop name immediately and backfill later",false,"Dropping is the last step of expand and contract, not the first."),
+  C("Skip staging so the change lands sooner",false,"Skipping tests adds risk; the problem is the schema order, not speed.")]),
+ H("tradeoff",4,"The new checkout page is ready weeks before launch day. What does a feature flag give you?",[
+  C("Deploy now, release later as a setting",true,"Deploying and releasing become separate decisions, and turning it off takes seconds, not a deploy."),
+  C("A guarantee that the feature has no bugs",false,"A flag only controls who sees it; the code can still be wrong."),
+  C("Permanent branches in the code that are safe to keep",false,"Flags are debt: remove each one once the feature is fully out."),
+  C("No need for tests of the new page",false,"Tests still run; the flag limits who is exposed if a problem remains.")]));
+
+QUIZ_BANK["hld-lld"].push(
+ H("tradeoff",2,"The Orders team rewrites everything inside its box. What must stay the same so that other teams are unaffected?",[
+  C("Its API and published events",true,"POST /orders and OrderPlaced must keep meaning the same thing; the rest is LLD."),
+  C("Its class names",false,"Classes are internal LLD details that can change freely within the team."),
+  C("Its table schema",false,"Tables belong to the component and are hidden behind its contract."),
+  C("Its programming language",false,"Other teams only see the contract, not the language.")]),
+ H("diagnose",3,"In an interview, a candidate spends twenty minutes on class diagrams and never mentions 40,000 courier locations arriving every second. What went wrong?",[
+  C("They worked at the wrong level first",true,"Work top-down: requirements, numbers, HLD, then dive into one or two hard spots."),
+  C("Class diagrams are never useful",false,"They are fine at the LLD level once the HLD shows where the hard problems are."),
+  C("They should have chosen a database first",false,"Picking a store before the numbers and requirements is also out of order."),
+  C("They should have skipped estimates",false,"The estimates are exactly what exposed the 40,000-writes-a-second problem.")]),
+ H("diagnose",1,"A customer is charged twice because a payment call timed out and the order was retried. Which level should have settled this?",[
+  C("Low-level design",true,"LLD handles awkward cases inside a box, such as timeouts and the same order arriving twice."),
+  C("High-level design",false,"HLD decides which services and stores exist, not each retry edge case."),
+  C("Neither, because retries cannot be designed",false,"Handling them is a core LLD concern, along with states and schemas."),
+  C("The API gateway configuration",false,"The gateway routes traffic and cannot know whether a payment already went through.")]));
+
+QUIZ_BANK["design-url-shortener"].push(
+ H("estimate",0,"A shortener gets 200 million new links a month, each opened about 100 times. Roughly how many redirects a second on average?",[
+  C("About 8,000",true,"200 million is about 80 writes a second, and 100 reads for each gives about 8,000."),
+  C("About 4,000",false,"That is the figure for 100 million links a month."),
+  C("About 800",false,"That uses 10 reads per link instead of 100."),
+  C("About 80,000",false,"That is ten times too high; reads are 100 x about 80 writes a second.")]),
+ H("estimate",1,"The service needs 6 billion links. Are 6-character base-62 codes enough?",[
+  C("Yes, 62^6 is about 57 billion",true,"That is roughly nine times the need, though 7 characters leave far more room."),
+  C("No, 62^6 is only about 916 million",false,"916 million is 62^5, the five-character figure."),
+  C("No, you need 7 characters because 62^6 is about 3.5 billion",false,"62^7 is about 3.5 trillion; 62^6 is about 57 billion."),
+  C("Yes, but only if you check for collisions",false,"Counter-based codes are unique by construction; no check is needed.")]),
+ H("diagnose",2,"After choosing 301 redirects, product finds clicks cannot be counted and links cannot be expired for returning users. Why?",[
+  C("Browsers remember the answer and skip you",true,"With 301 the next click never reaches the service; 302 keeps control and analytics."),
+  C("301 is slower than 302",false,"301 is actually the cheapest request, because it never returns to you."),
+  C("The cache evicted the links",false,"The loss comes from the browser's own memory of the redirect."),
+  C("The database cannot store expiry times",false,"The table already has an expires_at column; the redirect never gets the chance to use it.")]),
+ H("tradeoff",4,"Why log a click event onto a stream rather than update a counter column on every redirect?",[
+  C("It keeps writes off the redirect path",true,"Otherwise cheap reads turn into thousands of writes a second on the hottest rows."),
+  C("Streams give exact counts instantly",false,"A consumer adds events up every few seconds, so counts lag slightly by design."),
+  C("Counter columns cannot hold large numbers",false,"Size is not the issue; contention on hot rows is."),
+  C("It removes the need for a database",false,"The links table is still needed for lookups.")]));
+
+QUIZ_BANK["design-news-feed"].push(
+ H("estimate",0,"Feeds load 23,000 times a second and each user follows 200 accounts. Pure pull makes about how many author lookups a second?",[
+  C("About 4.6 million",true,"23,000 x 200 is about 4.6 million, mostly recomputing a result the user saw a minute ago."),
+  C("About 230,000",false,"That multiplies by 10, not by 200."),
+  C("About 46,000",false,"That multiplies by 2 instead of by 200."),
+  C("About 4.6 billion",false,"That is a thousand times too large.")]),
+ H("estimate",1,"Posting rises to 1,000 posts a second and the average author has 200 followers. How many feed-list writes a second does fan-out on write need?",[
+  C("About 200,000",true,"1,000 posts x 200 followers is 200,000 small cache writes a second."),
+  C("About 1,000",false,"That counts posts, not one write per follower."),
+  C("About 20,000",false,"That multiplies by 20 rather than by 200."),
+  C("About 2 million",false,"That is ten times too many.")]),
+ H("diagnose",2,"A pop star with 50 million followers posts, and the fan-out queue backs up so everyone else's posts wait. What is the fix?",[
+  C("Do not fan out for huge accounts; pull them at read",true,"Above a threshold, merge their cached timeline into each reader's feed instead of 50 million writes."),
+  C("Make the queue bigger",false,"A bigger queue just holds the backlog longer; delivery still takes minutes."),
+  C("Fan out to every follower faster",false,"At 100,000 writes a second it still takes over eight minutes."),
+  C("Switch every account to pull",false,"Ordinary accounts still benefit from push, so pure pull throws that away.")]),
+ H("diagnose",4,"While Alice scrolls, three new posts arrive and page 2 shows three posts she already saw. What is the fix?",[
+  C("Page with a cursor",true,"Ask for posts older than post 9017; the position is tied to a post, so new arrivals cannot shift it."),
+  C("Use bigger pages",false,"New posts at the top would still shift every offset."),
+  C("Refresh the feed every second",false,"Constant refreshing does not stabilise \"skip 20, take 20\"."),
+  C("Cache page 2 for a day",false,"That would hide new posts and still be wrong for anyone whose list changed.")]));
+
+QUIZ_BANK["design-chat"].push(
+ H("estimate",0,"A chat app peaks at 20 million open connections and one tuned server holds about 200,000. How many gateway servers are needed?",[
+  C("About 100",true,"20 million divided by 200,000 is about 100, before spares."),
+  C("About 20",false,"That divides by one million connections per server."),
+  C("About 1,000",false,"That assumes only 20,000 connections per server."),
+  C("About 10",false,"That divides by two million, ten times the capacity assumed.")]),
+ H("order",2,"Which sequence handles a new chat message correctly?",[
+  C("Stamp and store it, confirm sent, then deliver",true,"Store first, then deliver; the server assigns order and the sender sees a tick only once it is safe."),
+  C("Deliver it, confirm sent, then store it",false,"A crash mid-delivery would lose a message that the sender was told had been sent."),
+  C("Confirm sent, deliver, then store only if offline",false,"Confirming before it is durable breaks the no-message-lost promise."),
+  C("Order messages by each phone's clock, then store",false,"Phone clocks disagree; the server decides order once.")]),
+ H("diagnose",3,"Alice's \"sent\" confirmation is lost in a lift, her app retries, and Bob would see the message twice. What prevents the duplicate?",[
+  C("A unique id created before sending and reused",true,"The server recognises an id it has stored, simply acknowledges again, and receivers discard duplicates the same way."),
+  C("Never retrying a failed send",false,"Then a lost confirmation would risk a lost message instead."),
+  C("Trusting each phone's timestamp",false,"Clocks disagree, so a timestamp cannot identify the same message reliably."),
+  C("Making the gateway stateless",false,"Gateways stay stateful, and that does not stop retries creating duplicates.")]),
+ H("diagnose",4,"Gateway 2 crashes and 200,000 apps reconnect in the same second. No messages were lost. What is the remaining risk, and the fix?",[
+  C("A reconnect storm; use backoff with jitter",true,"Spread the retries, register new locations, then sync from each cursor."),
+  C("Lost messages; resend everything from the phones",false,"Everything was stored first, so nothing was lost."),
+  C("Wrong order; trust the phones' clocks",false,"Order comes from the server's sequence numbers."),
+  C("A stale registry; disable the TTL",false,"Short TTLs refreshed by heartbeats are what keep it honest.")]));
+
+QUIZ_BANK["guarantees-tradeoffs"].push(
+ H("diagnose",0,"A brief says \"the system must be fast and reliable\". What is missing before it counts as a requirement?",[
+  C("A number for each promise",true,"For example p99 under 200 ms and 99.95%; adjectives are not requirements."),
+  C("A choice of database",false,"Components are answers; the promises are the question."),
+  C("A list of microservices",false,"Boxes come after the guarantees, not before."),
+  C("More adjectives about quality",false,"Adjectives are the problem; they cannot be tested.")]),
+ H("tradeoff",1,"To cut latency a team serves reads from the nearest copy. Which other promise are they spending?",[
+  C("Consistency",true,"The nearest copy may be stale, so low latency costs consistency."),
+  C("Durability",false,"Durability costs latency through disk confirmation; it is not what nearest-copy reads give up."),
+  C("Cost",false,"Cost is a promise too, but the direct trade-off here is staleness."),
+  C("Throughput",false,"Serving from nearby copies does not by itself lower throughput.")]),
+ H("tradeoff",2,"For a ride-hailing dispatcher the ranking puts availability first and consistency last. Why?",[
+  C("A stale trip is fine, no trip is not",true,"A driver must always get a trip; two riders briefly seeing the same car is tolerable."),
+  C("Consistency is impossible to achieve",false,"It is achievable at a price; it just ranks lowest here."),
+  C("Availability is free",false,"Every guarantee is bought with another, and cost is itself one of the six."),
+  C("Dispatch never needs low latency",false,"The ranking puts latency second, because dispatch over 200 ms makes riders cancel.")]),
+ H("tradeoff",3,"A like counter shows 1,000 when the real value is 1,001. Why is this a good place to weaken a promise on purpose?",[
+  C("Being slightly wrong costs almost nothing",true,"Weaken the promise whose violation hurts least, and say so in writing."),
+  C("Counters cannot be made consistent",false,"They can; strong consistency is just not worth its price for likes."),
+  C("Users never look at counts",false,"Users do see them; the point is that off-by-one does not matter."),
+  C("It also removes the need for durability",false,"A bank balance would keep both; likes only relax consistency.")]));
+
+QUIZ_BANK["consistency-in-practice"].push(
+ H("diagnose",0,"A teammate says \"we need consistency\" because balances must never go negative. Which kind is that?",[
+  C("ACID consistency",true,"A transaction leaves the database in a valid state; CAP consistency is about copies agreeing."),
+  C("CAP consistency",false,"CAP consistency asks whether every copy shows the same value."),
+  C("Eventual consistency",false,"Eventual consistency is a replication model, not a rule against negative balances."),
+  C("Read-your-writes",false,"That is a tuning knob so a user sees their own changes.")]),
+ H("tradeoff",1,"What are the two prices of strong consistency?",[
+  C("Slower reads, and reads that may fail",true,"You wait for the farthest copy, and may refuse to answer if one is unreachable."),
+  C("Stale reads, and duplicated data",false,"Staleness is the price of eventual consistency."),
+  C("More disk, and more writes",false,"Those are side effects, not the trade-off the lesson names."),
+  C("Cheaper hardware, and faster failover",false,"Neither follows from waiting for copies to agree.")]),
+ H("tradeoff",2,"Which assignment follows the cost of a stale read?",[
+  C("Strong for balances, eventual for like counts",true,"Money appearing or disappearing is costly; 1,000 vs 1,001 is not."),
+  C("Eventual for balances, strong for like counts",false,"This reverses the costs, risking money for a trivial number."),
+  C("Strong everywhere, to be safe",false,"You would pay latency and availability everywhere for little gain."),
+  C("Eventual everywhere, to be fast",false,"A stale balance can lose money.")]),
+ H("tradeoff",3,"With no partition, a database answers from the nearest copy for speed. In PACELC terms, what is it choosing?",[
+  C("Latency over consistency",true,"In the Else case you choose Latency or Consistency."),
+  C("Availability over consistency",false,"That is the Partition case, which is not happening here."),
+  C("Consistency over latency",false,"Answering from the nearest copy without waiting is the opposite choice."),
+  C("Nothing, because the network is healthy",false,"PACELC exists because even a perfect network leaves this trade-off.")]));
+
+QUIZ_BANK["scaling-judgement"].push(
+ H("tradeoff",0,"A database is CPU-bound but not yet worth a sharding project. What is the right first answer?",[
+  C("Move it to a bigger machine",true,"Vertical scaling needs no code changes and adds no new failure modes."),
+  C("Shard it across many machines now",false,"That is a big project the lesson says to defer until it is worth it."),
+  C("Add sticky sessions",false,"Sticky sessions are a loan against statelessness, not a database fix."),
+  C("Add a second load balancer",false,"That removes a single point of failure at the front, not a CPU bottleneck.")]),
+ H("diagnose",1,"Restarting a web server logs its users out. What does that tell you, and what is the fix?",[
+  C("It is stateful; move sessions to a shared store",true,"Any request must be able to land on any server."),
+  C("It is stateless; nothing to fix",false,"A stateless server can restart without losing users."),
+  C("The load balancer is too slow",false,"The logout comes from session data living in memory."),
+  C("It needs a bigger machine",false,"More resources do not remove the dependence on one server.")]),
+ H("diagnose",2,"A load balancer sits in front of ten healthy stateless servers and the whole site goes down when it fails. What should have been done?",[
+  C("Run two with floating IP or DNS failover",true,"The load balancer is itself a single point of failure."),
+  C("Add more servers behind it",false,"Ten healthy servers are unreachable if the only front door fails."),
+  C("Switch to IP hash",false,"IP hash pins clients to servers and does not remove the single front door."),
+  C("Turn off health checks",false,"Health checks keep traffic away from sick servers, which is useful."),
+ ]),
+ H("diagnose",3,"A cart lives in one server's memory with sticky sessions, and that server dies. What was the mistake, and the fix?",[
+  C("State on one server; move the cart to a shared store",true,"Then the servers go back to stateless and scaling works again."),
+  C("Too few servers; add a second sticky one",false,"A second sticky server holds a different cart and leaves the same failure."),
+  C("The load balancer should use round-robin on the same state",false,"The state still lives on one server, so any server that lacks it cannot serve."),
+  C("The cart should be larger",false,"Size has nothing to do with it.")]));
+/* ---------- R6 additions (held-C): held-out exam questions, units 11-14 ---------- */
+QUIZ_BANK["tcp-udp"].push(
+ H("diagnose",1,"On a lossy mobile link, one dropped packet freezes a whole TCP download for a moment, even though later bytes already arrived. What causes the stall?",[
+  C("Ordered delivery holds back later bytes",true,"TCP delivers in order, so everything behind the lost packet waits until it is re-sent (head-of-line blocking)."),
+  C("The handshake is repeated for every packet",false,"The handshake happens once when the connection opens, not per packet."),
+  C("TCP gives up and falls back to UDP when loss appears",false,"TCP never switches protocols; it keeps retransmitting until the packet arrives."),
+  C("The receiver discards all bytes received after the loss and asks for the whole file again",false,"TCP re-sends only the missing packet; it does not restart the transfer.")]),
+ H("tradeoff",2,"Why did HTTP/3 move onto QUIC, which runs over UDP, instead of staying on plain TCP?",[
+  C("It rebuilds reliability per stream",true,"With per-stream reliability, one lost packet stalls only its own stream instead of every stream on the connection."),
+  C("UDP guarantees delivery and ordering, so no recovery logic is needed at all",false,"UDP guarantees neither; QUIC adds its own reliability on top of it."),
+  C("UDP needs a longer handshake, which makes pages more secure",false,"UDP has no handshake of its own, and the move was about avoiding stalls, not adding steps."),
+  C("TCP cannot carry web pages over mobile networks at all",false,"TCP carries web pages fine; its cost on lossy links is head-of-line blocking.")]),
+ H("tradeoff",3,"A multiplayer game sends each player's position 30 times a second and also sends purchase confirmations. Which pairing fits the lesson's rule?",[
+  C("Positions over UDP, purchases over TCP",true,"A late position is worse than a lost one, but a lost purchase message is unacceptable."),
+  C("Both over TCP so that nothing is ever lost",false,"Retransmitting an old position is pointless, and head-of-line blocking would stall fresh updates."),
+  C("Both over UDP because it has the lowest latency",false,"A dropped purchase message with no retransmission would corrupt the transaction."),
+  C("Positions over TCP, purchases over UDP",false,"This reverses the rule: it reliably delivers stale positions and gambles with payments.")])
+);
+QUIZ_BANK["dns"].push(
+ H("estimate",3,"A record has a 24-hour TTL. You lower it to 60 seconds and switch the IP address a minute later. How long might some users still reach the old server?",[
+  C("Up to about 24 hours",true,"Resolvers that cached the record under the old TTL keep it until that TTL runs out; the new 60 s value is only seen on the next refresh."),
+  C("About 60 seconds",false,"60 s applies only to answers fetched after the change; resolvers holding the old 24 h entry never saw it."),
+  C("None, because resolvers are told when a record changes",false,"DNS has no push notification; caches simply expire."),
+  C("Until the root servers are updated",false,"The root points to TLDs and does not hold your records, so it is not involved.")]),
+ H("diagnose",2,"Looking up www.shop.example returns a CNAME to edge.cdn.example, not an IP. What must the resolver do before it can answer the browser?",[
+  C("Resolve the aliased name in a new lookup",true,"A CNAME is an alias to another name, so the resolver does a fresh lookup to reach an A or AAAA record."),
+  C("Hand the CNAME to the browser as if it were the address",false,"A browser needs an IP to connect; a CNAME is just a name."),
+  C("Ask the root server to convert the CNAME into an IP",false,"Roots only point to TLD servers; they do not resolve aliases."),
+  C("Cache the CNAME and fail the request until the TTL expires",false,"Nothing needs to expire; the lookup simply continues with the target name.")]),
+ H("order",1,"A resolver with a cold cache looks up example.com. In which order does it ask servers?",[
+  C("Root, then .com TLD, then authoritative",true,"Each answer is a referral that narrows the search, ending at the authoritative server."),
+  C("Authoritative, then TLD, then root",false,"The resolver cannot know the authoritative server before the TLD refers it."),
+  C("TLD, then root, then authoritative",false,"The root is what points to the right TLD, so it comes first."),
+  C("Root, then authoritative, skipping the TLD",false,"The root does not know example.com's server; the .com TLD does.")])
+);
+QUIZ_BANK["proxies"].push(
+ H("diagnose",1,"An office wants outside sites to see only one shared address and wants gambling sites blocked for staff. Which middleman fits?",[
+  C("A forward proxy",true,"It sits in front of the clients, hides them from servers and can filter what they reach."),
+  C("A reverse proxy",false,"A reverse proxy sits in front of servers and hides them from clients; it does not represent the staff."),
+  C("A load balancer",false,"A load balancer spreads traffic across servers doing the same job; it is neither a filter nor a client representative."),
+  C("An API gateway",false,"A gateway is a front door for services, not a representative for clients.")]),
+ H("tradeoff",3,"Twenty backends all serve HTTPS. What do you mainly gain by terminating TLS at a reverse proxy?",[
+  C("Certificates and crypto work in one place",true,"The proxy decrypts once; backends speak plain HTTP internally with no per-server certificates."),
+  C("The proxy stops being a single point of failure",false,"A lone proxy is still a single point of failure, so you run two with failover."),
+  C("Traffic stays encrypted from client to each backend",false,"Terminating at the proxy means the internal hop is plain HTTP."),
+  C("The load balancer is no longer needed for twenty servers",false,"Terminating TLS is unrelated to spreading traffic across servers.")]),
+ H("tradeoff",2,"A small site runs a single application server. Which statement is correct?",[
+  C("A reverse proxy still helps; a load balancer does not",true,"A reverse proxy gives caching, SSL and hiding even with one server; balancing needs several same-function servers."),
+  C("Neither helps until there are at least two servers",false,"A reverse proxy helps even with one server."),
+  C("A load balancer helps, a reverse proxy does not",false,"This reverses it: with one server there is nothing to balance."),
+  C("Both are required to serve HTTPS at all",false,"Neither is required; they are optional layers that add benefits.")])
+);
+QUIZ_BANK["api-gateway"].push(
+ H("estimate",2,"A product page needs six services. From a phone, each round trip takes 120 ms. A gateway calls the six services in parallel over a fast internal network, about 10 ms each. About how long does the client wait?",[
+  C("About 130 ms",true,"One slow round trip over the last mile plus roughly 10 ms of internal fan-out."),
+  C("About 720 ms",false,"That is six sequential 120 ms round trips, which is what the client pays without a gateway."),
+  C("About 10 ms",false,"This forgets that the client still makes one round trip over the slow link."),
+  C("About 240 ms",false,"Nothing in the design adds a second slow round trip.")]),
+ H("diagnose",3,"One general backend returns big payloads, so the web app is happy but the mobile app is slow and drains the battery. Which change does the lesson suggest?",[
+  C("A separate backend for each frontend",true,"A Backend For Frontend shapes data for mobile and for web separately."),
+  C("Add more servers behind the single backend",false,"The problem is the shape of the response, not capacity."),
+  C("Make the web app call every microservice directly",false,"That makes clients chattier, the granularity problem the gateway exists to remove."),
+  C("Remove the gateway and let mobile call services itself",false,"Mobile would then make many round trips over a slow link.")]),
+ H("tradeoff",1,"Which job belongs at the API gateway rather than being repeated in every service?",[
+  C("Checking the caller's identity once",true,"Auth is a cross-cutting concern the gateway can handle at the edge."),
+  C("Computing the discount on an order",false,"Business rules belong in services; putting them in the gateway builds a distributed monolith at the edge."),
+  C("Writing rows to the orders table",false,"Data ownership stays with the service that owns the data."),
+  C("Deciding how a refund is approved",false,"That is business logic, which the lesson says must stay out of a thin gateway.")])
+);
+
+QUIZ_BANK["idempotency"].push(
+ H("diagnose",2,"Two retries carrying the same idempotency key arrive at the same instant, and the customer is charged twice. What was missing?",[
+  C("An atomic check-and-record step",true,"A unique constraint or Redis SET NX makes the first caller win; a get-then-set race lets both pass."),
+  C("A longer expiry on the key",false,"Expiry governs how long keys live and has nothing to do with a simultaneous race."),
+  C("Switching the endpoint from POST to PUT",false,"The method does not make a concurrent check-then-act safe."),
+  C("A fingerprint hash of the payload",false,"A fingerprint rejects mismatched payloads under one key, but both retries here are identical.")]),
+ H("diagnose",1,"A client sends DELETE /orders/9 twice. The first call returns 200 and the second 404. Is DELETE idempotent?",[
+  C("Yes, since the server state is the same",true,"Idempotent means repeating leaves the same state; the response code may differ."),
+  C("No, because the two responses differ",false,"Idempotency is about server state, not identical responses."),
+  C("No, because deletes create a new resource each call",false,"That describes POST; DELETE removes the resource and a repeat is a no-op."),
+  C("Only if the server stores an idempotency key",false,"DELETE is naturally idempotent; keys are for operations like POST /payments.")]),
+ H("tradeoff",3,"A broker redelivers the message 'credit $10' to a consumer that already processed it. What is the best fix?",[
+  C("Record the message ID in the same transaction",true,"A dedup table written together with the side effect makes a duplicate a safe no-op."),
+  C("Demand exactly-once delivery from the broker",false,"Exactly-once across a network is generally not achievable; at-least-once plus idempotent processing is the target."),
+  C("Process faster so redelivery never happens",false,"Duplicates come from retries after lost acknowledgements, not from slow consumers."),
+  C("Store the ID in a separate step after crediting",false,"A crash between the two steps would credit twice on redelivery; they must be atomic.")])
+);
+QUIZ_BANK["circuit-breaker"].push(
+ H("order",2,"A breaker is Open and its timeout expires. The probe requests then succeed. Which sequence of states does it pass through?",[
+  C("Open, half-open, closed",true,"The timeout moves it to half-open; successful probes close it again."),
+  C("Open, closed",false,"It never jumps straight back; half-open is the cautious probe in between."),
+  C("Half-open, open, closed",false,"It would only go back to open if the probes failed."),
+  C("Closed, half-open, open",false,"That is not the recovery path; closed is the healthy start state.")]),
+ H("diagnose",0,"Payments is down and every checkout waits 30 seconds on it. Soon pages that never touch payments stop responding too. Why?",[
+  C("Waiting callers use up threads and connections",true,"Many callers stuck on one dead service exhaust shared resources, a cascading failure."),
+  C("The payments outage corrupts the product database",false,"The other pages fail because of exhausted resources, not corrupted data."),
+  C("The load balancer removes every healthy server",false,"Nothing is wrong with those servers apart from resources held by blocked calls."),
+  C("TCP retransmits flood the whole network",false,"The lesson's cause is blocked callers piling up, not packet loss.")]),
+ H("tradeoff",3,"The breaker around payments has tripped. What else does the lesson say you need?",[
+  C("A fallback response and an alert",true,"The breaker stops the bleeding; a degraded answer serves users, and a trip is a signal to investigate."),
+  C("Nothing, since open means the problem is solved",false,"A tripped breaker is a symptom, not a solution."),
+  C("A longer timeout on every payment call",false,"A longer timeout leaves callers waiting, which is what the breaker avoids."),
+  C("Permanently disable the breaker to retry all calls",false,"Removing it would let callers pile onto the sick service again.")])
+);
+QUIZ_BANK["backpressure"].push(
+ H("estimate",3,"A flash sale sends 80,000 requests while the system can handle 10,000. Roughly what share must be rejected or shed?",[
+  C("About 88%",true,"70,000 of the 80,000 are over capacity, which is 70 ÷ 80."),
+  C("About 12%",false,"That is the share that can be served (10 ÷ 80), not the share rejected."),
+  C("About 70%",false,"70,000 is the excess count; the share is 70,000 divided by 80,000."),
+  C("None, because the queue absorbs the spike",false,"An unbounded queue just stores up a collapse; the excess should be rejected clearly.")]),
+ H("diagnose",2,"After a 503 blip, 5,000 clients retry after exactly 1 s, then 2 s, then 4 s, and knock the recovering service over each time. What is missing?",[
+  C("Jitter on the backoff",true,"Randomness spreads retries out so clients do not hit the service in lockstep."),
+  C("A larger queue on the service",false,"A bigger queue just stores up more of the stampede."),
+  C("Retrying immediately without waiting",false,"That would hammer the service even harder."),
+  C("A shorter exponential base",false,"Even doubling aside, identical timers still synchronise every client.")]),
+ H("tradeoff",0,"To avoid ever returning a 503, a team removes the queue's size limit before a traffic spike. What is the likely result?",[
+  C("The queue outgrows memory and everything slows",true,"Spilling to disk causes cache misses and slow reads, even for jobs already queued."),
+  C("Throughput stays constant and latency is unaffected",false,"Past memory the whole system slows, including the jobs already queued."),
+  C("The extra queued work is processed faster",false,"Longer queues do not add capacity; they add waiting."),
+  C("Clients stop retrying, so load falls",false,"Nothing here reduces demand; the backlog only grows.")])
+);
+QUIZ_BANK["event-sourcing"].push(
+ H("estimate",0,"An account's event log reads: deposited 100, withdrew 50, deposited 20. What does replaying it produce as the current balance?",[
+  C("$70",true,"100 - 50 + 20; the state is derived by replaying the history."),
+  C("$20",false,"That is only the last event, not the replayed total."),
+  C("$170",false,"This adds the withdrawal instead of subtracting it."),
+  C("$50",false,"That is the middle event, not the result of replaying all of them.")]),
+ H("diagnose",2,"A team says: 'Our services talk through Kafka events, so we do event sourcing.' Is that right?",[
+  C("No, that is event-driven architecture",true,"Events as messages between services are EDA; event sourcing stores events as the state itself."),
+  C("Yes, publishing events to a broker is event sourcing",false,"Event sourcing is a storage approach, not a messaging one."),
+  C("Yes, but only when the broker is Kafka",false,"The broker does not decide it; the source of truth does."),
+  C("No, since event sourcing requires CQRS first",false,"They combine well, but one does not require the other.")]),
+ H("tradeoff",3,"With CQRS plus event sourcing, a user deposits money and reads the balance an instant later but still sees the old value. Why?",[
+  C("The read view lags the event log",true,"Projections are built by consuming events, so the view is eventually consistent with the write side."),
+  C("The event was overwritten by the older balance",false,"The log is append-only; nothing is overwritten."),
+  C("Queries were sent to the write model",false,"The queries here hit the read view, which is what lags."),
+  C("Event sourcing cannot store balances",false,"Balances are derived views of the events; they exist, just a moment behind.")])
+);
+QUIZ_BANK["normalization"].push(
+ H("diagnose",0,"In one flat table of people and teams, deleting Team B also wipes out the people who belong to it. Which anomaly is this?",[
+  C("A deletion anomaly",true,"Removing one fact accidentally removes another because they share a row."),
+  C("An insertion anomaly",false,"Insertion is being unable to add a person without a team."),
+  C("An update anomaly",false,"Update is changing a fact in several rows, such as promoting Hailey."),
+  C("A transitive dependency",false,"That is a normal-form concept, not the anomaly described.")]),
+ H("tradeoff",2,"A product page is denormalized: the category name and review count are embedded in the product document. What does that cost?",[
+  C("Writes must update every embedded copy",true,"Faster reads are paid for with writes and the risk that copies drift."),
+  C("Reads now need three joins",false,"Embedding removes the joins; it is the normalized design that needs them."),
+  C("The schema is no longer allowed to change",false,"Nothing prevents schema changes; the cost is keeping copies consistent."),
+  C("Referential integrity improves",false,"Redundant copies weaken consistency; normalization is what improves it.")]),
+ H("tradeoff",3,"Why do teams that shard or federate their database tend to denormalize more?",[
+  C("Joins across machines get expensive",true,"Once data is split, joins cross the network, so keeping needed copies together is cheaper."),
+  C("Sharding forbids foreign keys in any form",false,"The issue is cost, not a ban on relations."),
+  C("Normalized tables cannot be copied between servers",false,"Tables can be copied; the problem is the cost of cross-network joins."),
+  C("Denormalized data is always smaller",false,"Duplicates make it larger; the gain is read speed.")])
+);
+QUIZ_BANK["geohashing"].push(
+ H("diagnose",3,"Two drivers 20 m apart straddle a cell boundary and get different geohash prefixes. A rider's query for their own cell finds only one. What is the fix?",[
+  C("Also query the neighbouring cells",true,"Geohash is a grid, not a perfect distance metric, so check the cell plus its neighbours."),
+  C("Use a shorter prefix and ignore precision",false,"A coarser cell shifts the boundary but does not remove it."),
+  C("Compute exact distances to every driver",false,"That is the naive scan the index exists to avoid."),
+  C("Treat the two drivers as unrelated",false,"They are close in space; the prefix simply does not show it.")]),
+ H("estimate",1,"You need cells of roughly 150 m. Using the lesson's table (5 chars ~4.9 km, 6 ~1.2 km, 7 ~153 m, 9 ~4.8 m), how many geohash characters?",[
+  C("7 characters",true,"Seven characters give cells of about 153 m."),
+  C("5 characters",false,"Five characters give cells of about 4.9 km, far too coarse."),
+  C("6 characters",false,"Six characters give about 1.2 km, still too coarse."),
+  C("9 characters",false,"Nine characters give about 4.8 m, far more precision than needed.")])
+);
+
+QUIZ_BANK["whatsapp"].push(
+ H("diagnose",1,"Alice sends from her phone and then her laptop; two chat servers stamp arrival time with their own clocks, and Bob sees the reply before the question. What fixes it?",[
+  C("A per-conversation sequence number",true,"One ever-increasing ID assigned in one place defines the order every client sees."),
+  C("More accurate device timestamps",false,"Clocks drift, and device timestamps cannot be trusted."),
+  C("A single global counter for all chats",false,"That would bottleneck the system; per-conversation counters shard naturally."),
+  C("Sending both messages through one socket",false,"Alice has several devices, each with its own socket, so this is not possible."),
+ ]),
+ H("tradeoff",3,"A group has 1,000 members. Why is one shared copy under the group's own sequence number cheaper than writing a private copy to every member's inbox?",[
+  C("Storage and writes do not scale with group size",true,"Each member keeps a pointer to the last ID seen and reads the shared log."),
+  C("Private copies cannot be encrypted",false,"Encryption is a separate concern from where copies are stored."),
+  C("Members would otherwise receive messages out of order",false,"Order comes from the sequence ID, not from the number of copies."),
+  C("Shared copies avoid any need for fan-out",false,"Fan-out still happens at delivery time; it moves rather than vanishes.")]),
+ H("diagnose",4,"After a tunnel, a phone reconnects saying 'I have up to 10,412', gets the gap replayed, and receives message 10,415 twice. How is the duplicate handled?",[
+  C("By recognising the message ID",true,"Delivery is at-least-once, so receipts and the client cache key on the ID and ignore repeats."),
+  C("The server guarantees exactly-once delivery",false,"The lesson stresses the network cannot be trusted to deliver exactly once."),
+  C("By comparing arrival timestamps",false,"Timestamps are unreliable; the message ID is the key."),
+  C("The user must delete the repeat manually",false,"Deduplication is automatic.")]),
+ H("tradeoff",3,"What does end-to-end encryption make harder for a chat service?",[
+  C("Server-side search",true,"The server only sees ciphertext, so it cannot search message contents."),
+  C("Assigning sequence numbers to messages",false,"Sequencing uses IDs and metadata, which the server can still see."),
+  C("Routing messages to the right socket",false,"Routing metadata stays visible to the server."),
+  C("Storing messages in the append-only log",false,"The store holds ciphertext just as easily as plain text.")])
+);
+QUIZ_BANK["discord-messages"].push(
+ H("estimate",2,"Under Cassandra p99 reads ran 40 to 125 ms; on ScyllaDB p99 reads were about 15 ms. Roughly how much faster is the worst end of the old band?",[
+  C("About 8 times",true,"125 ÷ 15 is a little over 8; the tail shrank far more than the average."),
+  C("About 2 times",false,"That would be a 30 ms result, not 15 ms."),
+  C("About 100 times",false,"That would need p99 near 1 ms."),
+  C("No real change",false,"The tail latency fell sharply, which is the point of the move.")]),
+ H("diagnose",0,"Past about 100 million messages, a single MongoDB replica gave unpredictable latency. Why?",[
+  C("Data and indexes outgrew RAM",true,"Reads started hitting disk, which changes the character of the system."),
+  C("MongoDB cannot append new documents",false,"Writes were not the problem; the working set was."),
+  C("Replicas could not elect a primary",false,"The lesson ties it to memory, not elections."),
+  C("Messages could no longer be ordered by ID",false,"Ordering was not the failing point.")]),
+ H("diagnose",1,"At about 177 Cassandra nodes, p99 latency spikes at unpredictable moments. Which causes does the lesson name?",[
+  C("Compaction and garbage-collection pauses",true,"Compacting SSTables competes with live traffic and JVM GC pauses create latency spikes."),
+  C("The cluster running out of write capacity",false,"Writes were cheap; the read path was the expensive one."),
+  C("Too few nodes for the data volume",false,"Adding nodes made operations harder, not easier."),
+  C("Clients using the wrong query language",false,"The query language was not the issue.")]),
+ H("tradeoff",3,"One very busy channel produces more writes than a single partition should hold. What does the lesson suggest?",[
+  C("Time buckets plus caching the recent tail",true,"Bucketing spreads the channel across partitions, and the cache absorbs most tail reads."),
+  C("Store every message in one giant partition",false,"That makes the hotspot worse."),
+  C("Drop older messages from the channel",false,"Messages must still be stored; bucketing is for growth."),
+  C("Randomise message IDs to avoid ordering",false,"A monotonically increasing ID is what makes the tail a contiguous scan.")])
+);
+QUIZ_BANK["slack-message"].push(
+ H("estimate",2,"A fleet of 10 Channel Servers grows to 11 and channels are assigned by hash % N. What happens to channel ownership?",[
+  C("Nearly every channel gets reassigned",true,"Modulo reshuffles almost everything when N changes; consistent hashing moves only the affected arcs."),
+  C("Only about one channel in eleven moves",false,"That is closer to what consistent hashing achieves, not modulo."),
+  C("No channel moves, since the hash is unchanged",false,"The result of hash % N changes whenever N does."),
+  C("Only newly created channels move",false,"Existing channels are remapped too.")]),
+ H("order",1,"Which order does a new message follow on the write path?",[
+  C("Client, WebApp, Admin Server, Channel Server",true,"WebApp validates, Admin finds the owner via the hash, and the Channel Server appends it."),
+  C("Client, Admin Server, WebApp, Channel Server",false,"The client talks to WebApp first, not to the directory."),
+  C("Client, Channel Server, Admin Server, WebApp",false,"The Channel Server is the owner found at the end of the route."),
+  C("Client, Gateway Server, WebApp, Channel Server",false,"Gateways belong to the push path and are not the write entry point.")]),
+ H("diagnose",3,"Why can a chat server not simply call a browser to deliver a new message?",[
+  C("An HTTP server cannot call a browser",true,"Something has to bridge the gap, which is why a WebSocket opened by the client is used."),
+  C("Browsers refuse to receive any message",false,"They can, over a connection they opened."),
+  C("Messages are too large for a browser",false,"Size is not the issue; the direction of the connection is."),
+  C("The Admin Server blocks outbound calls",false,"The Admin Server only locates channels.")]),
+ H("tradeoff",1,"A Gateway Server serving thousands of sockets falls behind the Channel Server. Which approach keeps one slow region from growing without limit?",[
+  C("Bounded queues, then resync from the log",true,"Batch or drop stale frames and let clients catch up using the last ID they saw."),
+  C("Slow the Channel Server so it never outpaces any gateway",false,"That would hurt every region for one slow gateway."),
+  C("Buffer every frame in an unbounded queue",false,"That is the unbounded-queue trap."),
+  C("Disconnect all clients permanently",false,"Clients can resync from the durable channel log.")])
+);
+
+QUIZ_BANK["youtube-uploads"].push(
+ H("estimate",0,"YouTube has reported over 500 hours of video arriving every minute. About how many hours of video is that per day?",[
+  C("About 720,000 hours",true,"500 × 60 × 24 = 720,000."),
+  C("About 30,000 hours",false,"That is 500 × 60, one hour's worth."),
+  C("About 12,000 hours",false,"That is 500 × 24, which forgets the minutes."),
+  C("About 7,200 hours",false,"This is off by a factor of 100.")]),
+ H("diagnose",5,"A worker dies after writing 2 of 5 renditions. How does the pipeline keep viewers from seeing a broken ladder?",[
+  C("Publish only when the whole ladder is complete",true,"Renditions go under temporary keys and are published all at once."),
+  C("Serve the 2 finished renditions immediately",false,"An incomplete rung must never be published."),
+  C("Delete the source video so it is re-uploaded",false,"The job is simply retried; idempotent outputs make that safe."),
+  C("Let the CDN fetch the missing rungs on demand",false,"The CDN serves published immutable objects, not half-built ones.")]),
+ H("tradeoff",1,"What is the cost of adding more rungs and formats to the rendition ladder?",[
+  C("More compute and more stored bytes forever",true,"Each rung multiplies both; measure what is actually played and prune the rest."),
+  C("Slower playback start for every viewer",false,"Players pick one rung, so extra rungs do not slow the start."),
+  C("Uploads take longer to ingest",false,"Ingest is unaffected; the work happens after upload."),
+  C("Lower quality on the existing rungs",false,"Existing rungs are unchanged.")]),
+ H("diagnose",2,"A creator's connection drops at 90% of a large upload. How should ingest behave?",[
+  C("Resume from the last checkpointed chunk",true,"Chunked, resumable uploads turn a flaky link into a durable transfer."),
+  C("Restart the whole upload",false,"That wastes the 90% already sent."),
+  C("Keep the file on the application server",false,"Bytes go straight to an object store."),
+  C("Discard it and encode what arrived",false,"A truncated file would be rejected by validation.")]),
+ H("tradeoff",4,"Why is the VCU cluster organised as server, tray and card?",[
+  C("A failed card is a small repair unit",true,"Capacity grows a server at a time and failure domains stay small."),
+  C("It makes each frame encode faster",false,"The hierarchy is about operations."),
+  C("It lets cards be shared with unrelated GPU jobs",false,"The VCU is silicon for video encoding."),
+  C("It removes the need for a job queue",false,"The queue still decouples upload from processing.")])
+);
+QUIZ_BANK["live-streaming"].push(
+ H("tradeoff",3,"A live player's buffer is increased from about 3 seconds to about 10. What changes?",[
+  C("Smoother playback but further behind live",true,"A longer buffer absorbs jitter but pushes viewers further behind reality."),
+  C("Lower latency with the same smoothness",false,"Bigger buffers add delay."),
+  C("Higher quality encodes at the source",false,"The player buffer does not affect encoding."),
+  C("Fewer segments per second from the origin",false,"The segment rate is set upstream.")]),
+ H("diagnose",2,"Viewers on fibre watch fine, but phone viewers on mobile data stall because the stream has a single bitrate. What is the fix?",[
+  C("Produce several bitrates with a manifest",true,"The player picks the rung its connection sustains and switches as conditions change."),
+  C("Raise the single bitrate for everyone",false,"That makes mobile viewers stall more."),
+  C("Remove segmentation so one file streams",false,"Segments enable quick recovery and quality switching."),
+  C("Switch every viewer to RTC",false,"RTC is for conversation-grade latency, not mass broadcast.")]),
+ H("tradeoff",4,"A video-call app and a live concert broadcast both need low delay. Which protocol choice does the lesson support?",[
+  C("RTC for the call, HLS or DASH for the concert",true,"Calls cannot tolerate seconds of delay; broadcasts accept seconds to serve millions cheaply."),
+  C("HLS for the call, RTC for the concert",false,"This reverses the lesson."),
+  C("RTMP to viewers in both cases",false,"RTMP is the contribution leg from encoder to server."),
+  C("DASH for both since it supports Apple devices",false,"DASH is not supported on Apple devices.")]),
+ H("tradeoff",1,"Cutting segments from 6 seconds to 1 second lowers delay. What does it cost?",[
+  C("More requests and encode overhead",true,"Shorter segments trade overhead for faster start and recovery."),
+  C("Segments can no longer start at keyframes",false,"They still begin at keyframes."),
+  C("A larger origin outbound bandwidth per viewer",false,"Per-viewer bitrate is unchanged."),
+  C("The replay copy becomes unusable",false,"Segmentation does not affect replay.")])
+);
+QUIZ_BANK["netflix-caching"].push(
+ H("diagnose",2,"A very popular key's TTL expires and thousands of requests hit the backend at once. What defences does the lesson give?",[
+  C("Single-flight refills and TTL jitter",true,"One request does the refill and keys no longer expire together."),
+  C("Raise the cache hit ratio by evicting more keys",false,"Evicting causes more misses."),
+  C("Disable the cache during peaks",false,"That sends every request to the backend."),
+  C("Make the database the source of truth",false,"It already is in a lookaside cache.")]),
+ H("tradeoff",5,"An EVCache outage hits two things: lookaside entries and nightly precomputed home pages used as a primary store. Which has no fallback?",[
+  C("The precomputed home pages",true,"With the cache as primary store, a miss is a missing page, so you need versioned rebuilds and a last-known-good copy."),
+  C("The lookaside entries",false,"Lookaside reads fall through to services and databases."),
+  C("Both recover automatically",false,"They fail differently."),
+  C("Neither, since both live in Cassandra",false,"The home page lives only in the cache read path.")]),
+ H("tradeoff",4,"An engineer proposes caching video segments in EVCache. Why is that the wrong layer?",[
+  C("Video bytes are served from edge servers",true,"S3 and Open Connect handle the video; EVCache holds small decision data."),
+  C("EVCache cannot store values larger than a byte",false,"Size is not the argument."),
+  C("Video never needs low latency",false,"Latency matters; it is about which layer."),
+  C("Cassandra stores all video",false,"Video lives in S3 and Open Connect.")]),
+ H("tradeoff",3,"Which data must not rely on a transient session cache alone?",[
+  C("Billing and entitlement records",true,"Anything that must survive a cache flush belongs in a durable store."),
+  C("Where a viewer paused a title",false,"Session state is a good cache citizen, with a natural expiry."),
+  C("The current playback session key",false,"A short TTL clears abandoned sessions."),
+  C("Cached UI strings",false,"They are re-published asynchronously.")]),
+ H("tradeoff",0,"Why does Netflix precompute home pages overnight instead of building them when a viewer opens the app?",[
+  C("It moves the work off the interactive path",true,"With a short attention budget, a read becomes a single fast lookup."),
+  C("Overnight jobs avoid ever needing a cache",false,"The results are written into EVCache."),
+  C("Personalisation is impossible at request time",false,"It is possible but too slow for the budget."),
+  C("It removes the need for watch history",false,"The jobs use watch history and recommendations.")])
+);
+/* ---------- R6 held-out: units 15-18 ---------- */
+QUIZ_BANK["twitter-for-you"].push(
+ H("diagnose",6,"Candidate producers lag, but the ranker is healthy. What do readers notice?",[
+  C("A thin, stale pool, so the feed turns repetitive",true,"Ranking can only order what sourcing supplied, so a quiet source means repeats."),
+  C("Slower scoring on every request",false,"Scoring cost depends on how many candidates arrive, not on how stale they are."),
+  C("One author flooding the whole screen",false,"That is what a skipped or misconfigured diversity stage causes."),
+  C("Missing ads and who-to-follow cards",false,"The mixer adds those after ranking, from other sources.")]),
+ H("tradeoff",5,"Why was write-time fan-out brutal for an account with millions of followers?",[
+  C("One post became millions of inserts",true,"The write path copied the post into every follower's timeline at posting time."),
+  C("Followers could not read it until nightly",false,"Reads were fast; the cost was paid when the post was written."),
+  C("The cache refused large accounts",false,"Cache size was not the issue; the number of writes was."),
+  C("Ranking had to run once per follower",false,"The 2012 model had no neural ranker in this path.")]),
+ H("order",4,"Where does the Timeline Mixer inject ads and who-to-follow suggestions?",[
+  C("After ranking, on the finished feed",true,"Mixing last lets business items be chosen without rerunning the ranker."),
+  C("Before sourcing, into the candidate pool",false,"Then they would be filtered and scored like tweets, hiding business rules inside relevance."),
+  C("Inside the neural network as a feature",false,"The model scores tweets; ads are not an input signal to it."),
+  C("During global filtering",false,"That stage removes items such as seen or blocked posts; it adds nothing.")])
+);
+QUIZ_BANK["design-gmail"].push(
+ H("diagnose",1,"Alice's server must find where to deliver mail for Bob's domain. What does it query?",[
+  C("The domain's MX records, through DNS",true,"MX entries name the SMTP server that accepts mail for the domain."),
+  C("Bob's mail client directly",false,"Clients are edge devices that may be offline; mail goes to servers."),
+  C("The recipient's IMAP mailbox",false,"IMAP is for reading mail that has already been filed."),
+  C("A POP3 index at Gmail",false,"POP3 downloads mail to a client; it does not locate a domain.")]),
+ H("diagnose",4,"A receiver acknowledged a message just before crashing, so the sender retried. What can happen?",[
+  C("Bob gets a second copy, hidden by message ID",true,"Delivery is at-least-once; clients de-duplicate using the message ID."),
+  C("The message is lost for good",false,"Queued retries turn outages into delay, not loss."),
+  C("Alice's client sends it again by itself",false,"The retry comes from the sending server's queue."),
+  C("The retry is rejected as spam",false,"Retries are normal; identity checks judge the sender, not the repeat.")]),
+ H("tradeoff",3,"Why do senders push over SMTP while readers pull with IMAP or POP3?",[
+  C("Readers choose when to read and on which device",true,"Pulling lets the recipient decide timing, device and whether mail stays on the server."),
+  C("Pulling is always faster than pushing",false,"Speed is not the reason; the owners of each direction differ."),
+  C("SMTP cannot carry attachments",false,"SMTP carries whole messages, attachments included."),
+  C("IMAP was built to replace DNS lookups",false,"IMAP only retrieves mail from a mailbox.")])
+);
+QUIZ_BANK["reddit-architecture"].push(
+ H("diagnose",5,"A cache miss storm hits Reddit. What takes the load?",[
+  C("Postgres, which sits behind memcached",true,"Missing keys fall through to the core database, which is not sized for the full read load."),
+  C("Cassandra, which replaces the cache",false,"Cassandra serves newer features; it is not the cache's fallback."),
+  C("RabbitMQ workers",false,"Queues carry deferred writes such as votes, not read misses."),
+  C("The CDN origin shield",false,"The CDN handles edge reads; here the miss is behind the application.")]),
+ H("diagnose",5,"A RabbitMQ backlog builds up during a viral post. What do users see?",[
+  C("Votes and submissions lag behind the page",true,"The action is acknowledged, but workers apply it later."),
+  C("Pages stop loading from the edge",false,"Reads come from the CDN and caches, not from the queue."),
+  C("Moderation rules stop firing",false,"Moderation runs on a separate Kafka path."),
+  C("Postgres rejects every write",false,"The queue absorbs spikes so the database is not overwhelmed.")]),
+ H("tradeoff",3,"Why use Debezium change data capture instead of letting each service write to every store?",[
+  C("One authoritative write is streamed to the others",true,"It avoids the dual-write problem of updating several systems reliably from app code."),
+  C("It removes the need for caches",false,"Caches stay; CDC keeps them and replicas consistent."),
+  C("It makes votes synchronous",false,"Votes still go through RabbitMQ asynchronously."),
+  C("It replaces Postgres with Kafka",false,"Postgres stays the core store; CDC streams its changes.")])
+);
+QUIZ_BANK["uber-api-layer"].push(
+ H("tradeoff",3,"What is the main cost of one all-encompassing gateway in front of 2,200+ microservices?",[
+  C("Every team's change meets in one shared place",true,"Shared gateway code can hold up unrelated products, and all traffic piles up at one edge."),
+  C("Authentication must be repeated in every service",false,"A single edge is exactly where such rules live once."),
+  C("Clients need to know each service address",false,"Clients talk to the single gateway."),
+  C("It cannot route to more than two services",false,"The first-generation split had two services; the gateway fronted thousands.")]),
+ H("diagnose",1,"In the 2014 design, which job belongs to the API service rather than dispatch?",[
+  C("Holding long-term data about users and trips",true,"Dispatch matched riders and drivers; the API service kept the durable record."),
+  C("Matching a rider with a driver live",false,"That is the dispatch service's job."),
+  C("Serving map tiles",false,"Tiles are not part of this split."),
+  C("Routing between 2,200 services",false,"That came with the second-generation gateway.")]),
+ H("diagnose",5,"A geohash cell in downtown Manhattan holds a huge share of restaurants while an ocean cell holds none. What is this?",[
+  C("Skew, because cells are fixed-size but people are not",true,"A uniform grid over a non-uniform world creates hotspots and empty cells."),
+  C("A bug in prefix matching",false,"Prefix lookups work; the imbalance is a property of fixed cells."),
+  C("A sign the index is missing",false,"The index exists; the cells simply fill unevenly."),
+  C("Boundary handling failing",false,"Boundary issues concern neighbouring cells, not occupancy.")])
+);
+QUIZ_BANK["airbnb-soa"].push(
+ H("diagnose",5,"Every Airbnb service layer may call every other layer. What is the risk?",[
+  C("A distributed monolith with worse latency",true,"Loose coupling only helps when dependency directions stay intentional."),
+  C("The gateway stops routing",false,"The gateway still routes; the problem is the web of calls below it."),
+  C("Data services lose their tables",false,"Ownership is unchanged; calls multiply."),
+  C("The Monorail comes back",false,"It was eliminated once all reads and writes had moved.")]),
+ H("diagnose",6,"Half of an entity's writes still go to the Monorail and half to a new data service. What is wrong?",[
+  C("There are two sources of truth for that entity",true,"A partial migration leaves two owners, the worst of both designs."),
+  C("The data service is too slow",false,"Speed is not the issue; ownership is."),
+  C("The gateway lacks a route",false,"Routing works; the data has two writers."),
+  C("Derived services cannot read it",false,"They can read, but they would see inconsistent copies.")]),
+ H("tradeoff",4,"Where do rules that span several entities belong in Airbnb's layering?",[
+  C("In middle-tier services",true,"They hold business logic that does not belong at the data or derived-data level."),
+  C("Inside one data service",false,"A data service owns one entity and should not be told about the others."),
+  C("In the presentation layer",false,"Presentation services only shape responses for clients."),
+  C("In the gateway",false,"The gateway routes and composes; it should not take over business logic.")])
+);
+QUIZ_BANK["ecommerce-workflow"].push(
+ H("order",2,"A checkout charges the card before reserving stock. What can go wrong?",[
+  C("The customer pays for a basket the warehouse cannot fill",true,"Reserve first, then charge, so a refund is not needed for a broken promise."),
+  C("The reservation expires too late",false,"Expiry applies to holds, which this ordering does not create."),
+  C("The basket is split twice",false,"Splitting happens between order management and reservation."),
+  C("The catalogue shows wrong prices",false,"Pricing is a separate system from the payment-stock order.")]),
+ H("tradeoff",3,"Why should order splitting come before stock reservation?",[
+  C("Each sub-order is promised from its own warehouse",true,"Splitting by location first means stock is reserved from the right place."),
+  C("Splitting is cheaper than reserving",false,"Cost is not the reason; the reservation target is."),
+  C("Payments only accept one order at a time",false,"The reason is warehouse location, not payment limits."),
+  C("Transportation cannot handle a large basket",false,"Transportation receives outbound orders after commitment.")]),
+ H("diagnose",6,"Two teams share one private version set and one adds a dependency. What must also happen in Brazil?",[
+  C("The new dependency is merged into that version set",true,"A new dependency must also be merged into the private space."),
+  C("It must be published to the live set",false,"The live set is the public default; the private set needs its own entry."),
+  C("The build graph must be turned off",false,"The DAG is what makes builds repeatable."),
+  C("The package builder must run ARM only",false,"It supports several platforms; this is unrelated.")])
+);
+QUIZ_BANK["payment-system-design"].push(
+ H("order",4,"Which order matches the platform's money path after a Buy click?",[
+  C("Record event, execute via PSP, update wallet, append ledger",true,"The event is durable first; the wallet and ledger follow a successful charge."),
+  C("Update wallet, execute via PSP, record event, append ledger",false,"A failed charge must never raise a spendable balance."),
+  C("Append ledger, record event, update wallet, execute via PSP",false,"Nothing is recorded as paid before the money actually moves."),
+  C("Execute via PSP, append ledger, record event, update wallet",false,"The event must be written before any follow-up action.")]),
+ H("tradeoff",4,"Why keep both a wallet and a ledger?",[
+  C("The wallet is current state; the ledger shows how it arose",true,"A disputed payout is answered from the ledger entries."),
+  C("They are copies of the same number",false,"They answer different questions: spendable balance versus history."),
+  C("The ledger is faster to read",false,"The wallet gives the current balance quickly."),
+  C("Regulators forbid a wallet alone",false,"The reason is auditability, not a rule about wallets.")]),
+ H("diagnose",6,"A transaction appears in the ledger today but in the PSP's file only tomorrow. How should reconciliation treat it?",[
+  C("As a temporary break, retried against the next file",true,"If the external record turns up, the break clears without manual action."),
+  C("As fraud, blocked at once",false,"A cut-off timing gap is a normal, expected mismatch."),
+  C("As a duplicate, deleted",false,"Nothing is duplicated; the record is just late."),
+  C("As a format error, reformatted",false,"Formats are normalised separately from cut-off timing.")])
+);
+QUIZ_BANK["upi-in-india"].push(
+ H("tradeoff",3,"What does NPCI hold in a UPI transfer?",[
+  C("The routing, not the money",true,"It resolves the handle and orders debit and credit at the two banks."),
+  C("The balances of both users",false,"The money stays at the issuing banks."),
+  C("The payer's PIN",false,"PIN authentication happens with the bank during linking."),
+  C("The merchant's card",false,"UPI moves between bank accounts, not through a card network.")]),
+ H("estimate",5,"Alice pays Bob INR 100 over UPI. How many account movements does NPCI instruct?",[
+  C("Two: a debit and a credit",true,"One debit at Alice's bank and one credit at Bob's bank."),
+  C("One: a single transfer",false,"Two different banks each need their own instruction."),
+  C("Three: debit, credit and fee",false,"The guide describes only the two legs."),
+  C("None: the apps move the money",false,"The apps are front ends; NPCI orders the legs.")]),
+ H("diagnose",6,"The payer sees an instant confirmation, yet the banks still reconcile overnight. Why?",[
+  C("The visible payment and the back-office clearing run on different clocks",true,"The user sees instant transfer while institutions settle on a slower cycle."),
+  C("The confirmation is fake until morning",false,"It is real; clearing is simply a separate process."),
+  C("UPI cannot settle at all",false,"Settlement happens, just on a batch cycle."),
+  C("NPCI retries the debit nightly",false,"The nightly job is about reconciliation, not retrying the payment.")])
+);
+QUIZ_BANK["avoiding-double-payment"].push(
+ H("diagnose",3,"A payment reached the server but the acknowledgement was lost. The client retries without a key. What results?",[
+  C("A second charge",true,"The server cannot tell the retry from a new purchase."),
+  C("A harmless no-op",false,"Only an idempotency check would make it harmless."),
+  C("An automatic refund",false,"Nothing in the retry path refunds anything."),
+  C("A rejected timeout",false,"The server simply executes the request again.")]),
+ H("diagnose",5,"A client generates a new UUID on every retry. What happens to idempotency?",[
+  C("It is defeated, since each retry looks like a new payment",true,"The client must create the key once and reuse it for retries."),
+  C("It still works, since UUIDs are unique",false,"Uniqueness is the problem: the server never sees the same key twice."),
+  C("It works only for Stripe",false,"Any service using idempotency keys depends on the same client behaviour."),
+  C("It expires faster",false,"Expiry is a server-side window, not tied to key reuse.")]),
+ H("tradeoff",4,"On a repeat of a known idempotency key, what should the server return?",[
+  C("The recorded outcome of the first execution",true,"Storing the answer lets later calls return the same result without executing again."),
+  C("An error saying the key was used",false,"The repeat is the same operation observed twice, not an error."),
+  C("A fresh charge with the same key",false,"That would create the duplicate the key exists to prevent."),
+  C("Nothing, to avoid confusing the client",false,"The client needs the outcome to know it succeeded.")])
+);
+QUIZ_BANK["how-search-engines-work"].push(
+ H("diagnose",1,"A search engine stops crawling for a year. What drifts?",[
+  C("Freshness, as pages change and appear",true,"Discovery is never finished; the crawler is the system's freshness budget."),
+  C("The ranking formula itself",false,"Ranking logic is unchanged; its inputs go stale."),
+  C("The browser's DNS cache",false,"The browser and DNS are part of a separate request path."),
+  C("The TCP handshake",false,"Connections still work; the data is old.")]),
+ H("tradeoff",2,"Why is the index organised around words rather than stored as a pile of pages?",[
+  C("Queries arrive as words and need fast lookup",true,"Pointing each term back at its pages lets a question be answered quickly."),
+  C("Words take less disk than pages",false,"The point is query speed, not storage size."),
+  C("Pages cannot be downloaded twice",false,"Re-crawling is normal; indexing is about lookup."),
+  C("It avoids needing a crawler",false,"The crawler is still the discovery stage.")]),
+ H("tradeoff",6,"Why does a good page at position twenty matter so little?",[
+  C("Almost nobody sees it, so order is the product",true,"Ranking turns the retrieved set into the list users actually read."),
+  C("Retrieval hides it from the index",false,"It was retrieved; it was ranked low."),
+  C("Query analysis deletes it",false,"Analysis interprets the query, not the results."),
+  C("The browser never renders it",false,"Rendering is separate from where a result is placed.")])
+);
+QUIZ_BANK["design-google-maps"].push(
+ H("tradeoff",3,"Why are map tiles easy to serve through a CDN?",[
+  C("Each tile is a static, precomputed file",true,"Static files can be cached near users without changing."),
+  C("Tiles are generated per user",false,"Per-user content could not be cached for everyone."),
+  C("Traffic is baked into every tile",false,"Live traffic is a separate component from static imagery."),
+  C("The CDN computes routes",false,"Routes come from the route planner, not from tiles.")]),
+ H("order",5,"Which order does the route planner follow?",[
+  C("Find top-K paths, estimate time for each, rank them",true,"It keeps alternatives, predicts time with live and historical traffic, then ranks with preferences."),
+  C("Rank paths, estimate time, find top-K",false,"There is nothing to rank before the candidate paths exist."),
+  C("Estimate time, geocode, find paths",false,"Geocoding comes first, to turn an address into coordinates."),
+  C("Find one shortest path and stop",false,"The shortest path is not always the fastest, so several are kept.")]),
+ H("diagnose",4,"A user types an address as the destination. What must happen before route search?",[
+  C("Geocoding resolves it to latitude and longitude",true,"Route calculation needs positions, not address text."),
+  C("The client downloads every tile",false,"Tiles are for drawing, not for resolving an address."),
+  C("The location service ranks routes",false,"The location service records pings."),
+  C("Location pings are deleted",false,"Pings are kept to spot road changes and feed live traffic.")])
+);
+QUIZ_BANK["how-google-docs-works"].push(
+ H("tradeoff",1,"Why do clients send operations rather than the whole document on each keystroke?",[
+  C("It keeps the live channel small",true,"A change to make is far smaller than a copy of the file."),
+  C("Documents cannot be stored whole",false,"Current content is stored; the point is traffic size."),
+  C("WebSockets only accept short text",false,"The choice is about efficiency, not protocol limits."),
+  C("It removes the need for a queue",false,"The queue still persists operations before transformation.")]),
+ H("diagnose",4,"Alice inserts at position 5 while Bob deletes near position 5. Applying both naively does what?",[
+  C("Loses an edit or leaves clients showing different text",true,"Concurrent edits against the same spot need conflict resolution."),
+  C("Nothing, because the network orders them",false,"Both edits are valid; the collision is in the document, not the network."),
+  C("Locks the document for both users",false,"The design aims at live concurrent editing, not locks."),
+  C("Deletes the file metadata",false,"Metadata is stored separately from edits.")]),
+ H("tradeoff",6,"Why store operations as well as the current content?",[
+  C("They show how the document got there",true,"Operations let late joiners catch up and allow rebuilds or audits."),
+  C("They replace the file metadata",false,"Metadata, content and operations are three separate stores."),
+  C("They make WebSockets unnecessary",false,"Real-time delivery still uses the WebSocket channel."),
+  C("They remove the need for conflict handling",false,"Concurrent edits still need transformation.")])
+);
+
 /* Expose for the app (Review) and inject checkpoints into every lesson. */
 var G=(typeof window!=="undefined")?window:globalThis;
 if(G)G.QUIZ_BANK=QUIZ_BANK;
