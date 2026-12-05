@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 50 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 56 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -114,13 +114,17 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 - `styles.css` — all styling (mobile-first, light/dark). Unit accents are CSS vars `--u1` … `--u18`,
   defined in the light `:root`, the `prefers-color-scheme:dark` block, and the
   `:root[data-theme="dark"]` block — update all three when adding a unit.
-- `course.js` — core course data as plain globals: `COURSE_UNITS` (9 units) and
-  `COURSE_LESSONS` (40 lessons). Extracted from the designed-to-scale bundle; prefer
-  re-extraction over hand-editing.
-- `course-judgement.js` — unit 10 (Design Judgement, 3 lessons), `course-enhance.js` — units 11–12,
-  `course-unit13.js` — unit 13 (Build the Giants: Messaging), through `course-unit18.js` (Search &
-  Maps). Each pushes onto the same globals; each lesson credits its ByteByteGo guide URLs in a
-  `.src` body line.
+- `course.js` — core course data as plain globals: `COURSE_UNITS` (the 11 core units, in teaching order) and
+  `COURSE_LESSONS` (40 lessons). Unit order, ids and lesson membership are defined **here**, including lessons
+  whose text lives in `course-enhance.js` (R7 moved them: Networking & the Edge is unit 2; idempotency, circuit
+  breakers and backpressure sit in Reliability; event sourcing in Architecture; normalization and geohashing in
+  Data & Storage; Data was split into `data` and `distributed-data`). Prefer re-extraction over hand-editing.
+- `course-judgement.js` — unit 12 (Design Judgement, 3 lessons), `course-enhance.js` — lesson data for the 10
+  lessons it adds (TCP/UDP, DNS, proxies, API gateway, idempotency, circuit breakers, backpressure, event
+  sourcing, normalization, geohashing; it no longer pushes units), `course-unit13.js` — unit 13 (Build the
+  Giants: Messaging), through `course-unit18.js` (Search & Maps). Each pushes onto the same globals; each lesson
+  credits its ByteByteGo guide URLs in a `.src` body line. **"Next up" callouts name the following lesson**: when
+  you move lessons, move whole chains and rewrite the seams (`tests/unit-order.test.mjs` fails otherwise).
 - `course-quizzes.js` — the quiz bank as a plain global: `QUIZ_BANK`, exposed before `app.js`.
   Feeds the inline "Quick check" steps, the section exams (`examPool`) and Review mode.
 - `app.js` — **module bootstrap/orchestration entry only** (`type="module"`, injected after
@@ -211,7 +215,8 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
 
 - Unit 01 is open; unit N unlocks when unit N−1's exam is passed (`unitUnlocked`). Migration
   runs once at load: a unit fully present in `S.done` with no `S.exams` record gets
-  `{passed:true,migrated:true}` written back, so existing progress is never locked out — and a
+  `{passed:true,migrated:true}` written back, and so does any unit with no record that sits **before** a unit the
+  learner has already passed or started (R7 reordering), so existing progress is never locked out — and a
   recorded attempt (pass *or* fail) is never overridden. `unitExamPassed` reads only `S.exams`.
 - `examPool(ui)` builds the exam from that unit's `QUIZ_BANK` entries, namespaced as
   `__exam__<unitId>::<lessonId>#<i>` — the lesson id is essential, because the per-lesson

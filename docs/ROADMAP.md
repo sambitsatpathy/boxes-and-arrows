@@ -27,7 +27,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R4 | Next | Predict-before-reveal on the 83 "Case:" steps | In progress | M | none |
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Done | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Done | M | R5 |
-| R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Todo | S-M | none |
+| R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Done | S-M | none |
 | R8 | Later | Design studio: blank brief, guided steps, self-check against a reference design | Todo | L | R5 |
 | R9 | Later | Glossary, search, placement check, visible export and import | Todo | M | none |
 | R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Todo | M | R9 |
@@ -123,6 +123,13 @@ unit has at least `EXAM_MIN` (8), otherwise top up from inline questions, and jo
 Move these topics earlier and split Data & Storage (11 lessons, about 15% of the course). Migrate saved progress
 and exam records so nobody is locked out.
 
+Done 2026-12-05. New order: Foundations, Networking & the Edge (TCP/UDP, DNS, proxies, API gateway), Scaling, Data & Storage
+(SQL/NoSQL, normalization, indexes, storage engines, geohashing), Distributed Data (replication to files, 8 lessons), Communication,
+Reliability (+ idempotency, circuit breakers, backpressure), Architecture (+ event sourcing), Security, Shipping, Whole Systems,
+Judgement, then the Giants. Still 18 units / 71 lessons; unit ids `networking` and `distributed-data` are new, `patterns` is gone.
+`backfillExams` now also passes any record-less unit that sits before progress the learner already made. Five "Next up" callouts
+were rewritten at the seams. Unit colours follow position, so most units changed accent (pixel baselines need R12).
+
 **R8-R11** are described in the review doc. Expand each here when it becomes the next item.
 
 ## Session log
@@ -134,6 +141,7 @@ and exam records so nobody is locked out.
 | 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
 | 2026-12-04 | R1b option-length pass | Done. Correct option longest in 29% of questions |
 | 2026-12-04 | Diagram label overlap fix (reported from a phone screenshot); R4 engine and 15 predictions | Label hard collisions 541 -> 0 of 770. Gates pass; R12 now also covers diagram cases |
+| 2026-12-05 | R7 unit reorder + Data split + exam migration | Done. Tests 56 (order, Next-up chain and migration tests) |
 | 2026-12-05 | R5 finished: 90 originals tagged with goals and kinds, 23 more held-out questions so every lesson has 4+ | Done. Tests 50 |
 | 2026-12-04 | R6 held-out exam engine + 215 questions across all 18 units | Done. Tests 49. Exam sizes changed, home fixture recaptured; pixel home rows need R12 |
 | 2026-12-04 | R5 engine + 20 typed questions; diagram edge-clipping fix (170 scenes) | Tests 42. Quiz and diagram pixel cases need R12 |

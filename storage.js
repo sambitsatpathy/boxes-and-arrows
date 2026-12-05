@@ -65,14 +65,24 @@ export function normalizeState(raw, units, today) {
   return o;
 }
 
-/* A unit whose lessons are all complete counts as exam-passed. Never override
-   a recorded attempt (pass or fail). */
+/* Never override a recorded attempt (pass or fail). Two cases migrate to a pass:
+   1. every lesson of the unit is complete (original rule), and
+   2. a LATER unit already has a pass or a completed lesson. Reordering units (R7) can
+      put a unit with no record in front of progress the learner legitimately made, and
+      nobody should be locked out of what they had already reached. */
 export function backfillExams(state, units) {
   if (!state.exams) state.exams = {};
-  (units || []).forEach((u) => {
-    if (!state.exams[u.id] && u.lessons.every((l) => !!state.done && !!state.done[l.id]))
+  const list = units || [];
+  const done = state.done || {};
+  const progressed = list.map((u) => (state.exams[u.id] && state.exams[u.id].passed === true) ||
+    u.lessons.some((l) => !!done[l.id]));
+  let later = false;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const u = list[i];
+    if (!state.exams[u.id] && (later || u.lessons.every((l) => !!done[l.id])))
       state.exams[u.id] = { passed: true, migrated: true };
-  });
+    if (progressed[i]) later = true;
+  }
   return state;
 }
 
