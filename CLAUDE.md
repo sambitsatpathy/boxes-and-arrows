@@ -15,7 +15,7 @@ Next is only the shell (document, splash, SVG sprite, script loading). The cours
 the original vanilla JS — classic course-data scripts plus the `app.js` ES module — and it is
 **not** bundled or rewritten in React (ADR-0001, `docs/nextjs-migration-plan.md`). There is a
 full regression suite (see Commands). Current content: **18 units / 71 lessons / 905 steps**,
-with 110 inline quiz steps (plus 215 held-out exam questions, 9-17 per unit), 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
+with 110 inline quiz steps (plus 238 held-out exam questions, 9-18 per unit; every question carries a goal tag), 795 diagram scenes and 2,801 links (2,045 of them with authored `pts`).
 
 ## Roadmap
 
@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 49 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 50 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)

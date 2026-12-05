@@ -2072,6 +2072,236 @@ QUIZ_BANK["how-google-docs-works"].push(
   C("They remove the need for conflict handling",false,"Concurrent edits still need transformation.")])
 );
 
+/* ---------- R5: held-out questions for lessons that had fewer than four ---------- */
+QUIZ_BANK["consistent-hashing"].push(
+ H("estimate",0,"A cache cluster using hash % N grows from 4 to 5 servers. About how many keys now map to a different server?",[
+  C("About 80%",true,"Changing N changes the answer for nearly every key, so almost all of them miss at once."),
+  C("About 20%",false,"That is what consistent hashing moves, roughly 1/N."),
+  C("About 5%",false,"Only keys near the new server move under consistent hashing, and still about a fifth of them."),
+  C("None, because hashes do not change",false,"The hashes stay the same but the modulus changes, so the placements do.")]),
+ H("diagnose",3,"With four servers on a ring, server C dies and D suddenly carries twice the traffic of A or B. What would prevent this?",[
+  C("Virtual nodes for each server",true,"Many small arcs per server spread a leaver's keys across all the others."),
+  C("Hashing keys with a longer hash",false,"A longer hash does not make server arcs more even."),
+  C("Switching to hash % N",false,"That would reshuffle nearly every key when a server leaves."),
+  C("Removing the replicas",false,"Replicas are copies for durability; they do not set how arcs are sized.")]),
+ H("tradeoff",4,"Each key is stored on the first three distinct servers clockwise. If its owner A dies, what happens?",[
+  C("B and C still hold copies, and the next server takes A's share",true,"Replicas on the next servers keep the data available."),
+  C("The key is lost until A returns",false,"That would be true with only one copy per key."),
+  C("Every key on the ring is remapped",false,"Only the arc A owned is affected."),
+  C("Clients stop using the ring",false,"Clients keep hashing and walking clockwise.")])
+);
+QUIZ_BANK["unique-ids"].push(
+ H("diagnose",0,"Two shards each use AUTO_INCREMENT and both hand out id 1004. What breaks?",[
+  C("Two different orders share one id",true,"Each shard counts alone, so uniqueness is lost across shards."),
+  C("Neither shard can insert any more rows",false,"Each keeps inserting; the ids just collide across them."),
+  C("The ids stop sorting by time inside a shard",false,"Within a shard the counter still increases."),
+  C("The primary key index is corrupted",false,"Each index is fine; the problem is the same id on two shards.")]),
+ H("diagnose",4,"A Snowflake machine's clock is corrected two seconds back. What can go wrong?",[
+  C("It repeats timestamps and can issue duplicate ids",true,"The guard is to remember the last timestamp and refuse to go backwards."),
+  C("Ids stop fitting in 64 bits",false,"The layout is fixed; its size does not change."),
+  C("The machine id field is overwritten",false,"The machine id is a separate field of the id."),
+  C("Other machines' ids become invalid",false,"Each machine's ids depend on its own clock and machine id.")]),
+ H("tradeoff",3,"Why does leading an id with a timestamp (UUID v7) help the primary key's B-tree?",[
+  C("Inserts return to the right-hand edge of the index",true,"New ids are larger than old ones, so they land on the last page."),
+  C("It makes the id shorter than 64 bits",false,"UUID v7 is still 128 bits."),
+  C("It removes the randomness entirely",false,"It keeps random bits after the 48-bit timestamp."),
+  C("It needs a central ticket server",false,"It needs no coordination, only a clock.")])
+);
+QUIZ_BANK["cap"].push(
+ H("tradeoff",1,"During a partition, a store keeps both regions accepting writes. What must it do afterwards?",[
+  C("Resolve the conflicts when the copies reconnect",true,"Available systems are eventually consistent and must merge or pick between disagreeing writes."),
+  C("Nothing, since the copies agree on their own",false,"They diverged, so somebody must decide which write wins or merge them."),
+  C("Roll back every write made during the partition",false,"That would throw away the answers users were given."),
+  C("Switch to a single region permanently",false,"The copies are reconciled, not retired.")]),
+ H("estimate",3,"With N = 3 copies, which write and read settings always reach a copy that saw the latest write?",[
+  C("W = 2 and R = 2",true,"W + R = 4 is more than N = 3, so every read overlaps a confirmed copy."),
+  C("W = 1 and R = 1",false,"W + R = 2 does not exceed 3, so a read may hit a stale copy."),
+  C("W = 1 and R = 2",false,"W + R = 3 equals N, so the sets can miss each other."),
+  C("W = 0 and R = 3",false,"A write confirmed by no copy has no guarantee at all.")]),
+ H("diagnose",2,"A user saves an address through the US copy, then corrects it two seconds later through the EU copy, and the old one wins. What went wrong?",[
+  C("Last write wins trusted a US clock running fast",true,"Each server stamps writes with its own drifting clock, so newer can look older."),
+  C("The EU copy was in a partition",false,"The correction reached the EU copy and was stored; the problem was how the winner was chosen."),
+  C("A quorum read returned both values",false,"The failure came from timestamp comparison, not read quorums."),
+  C("The database lost the write",false,"Nothing was lost; the wrong one was chosen.")])
+);
+QUIZ_BANK["consensus"].push(
+ H("diagnose",0,"A is cut off from B and C. B stops hearing A and promotes itself. What follows if A keeps serving?",[
+  C("Two leaders accept writes, creating split brain",true,"Two histories appear that can never be cleanly merged."),
+  C("Both are blocked until the network heals",false,"Without a majority rule each side simply carries on."),
+  C("The write log is automatically merged",false,"The histories diverge; nothing merges them cleanly."),
+  C("C elects a third leader",false,"There is no automatic third leader in that setup, and it would not solve the problem.")]),
+ H("estimate",4,"Why is a four-node cluster a trap compared with three?",[
+  C("The majority is 3, so it still survives only one failure",true,"You pay for another machine that can fail without gaining tolerance."),
+  C("It cannot elect a leader at all",false,"It can; it just gains nothing over three."),
+  C("It survives two failures",false,"Two failures leave 2 of 4, which is not a majority."),
+  C("It needs fencing tokens",false,"Fencing handles paused leaders, not cluster size.")]),
+ H("diagnose",5,"Leader B freezes for 20 seconds, C is elected for term 3, then B wakes and writes. What stops it?",[
+  C("Storage refuses B's write because its token is lower",true,"Every request carries the term as a fencing token and storage remembers the highest it has seen."),
+  C("B notices its own pause and steps down",false,"B believes no time has passed, so it cannot rely on noticing."),
+  C("The followers revert B's write later",false,"The stale write must be refused at storage, not repaired afterwards."),
+  C("A heartbeat lock blocks the network",false,"The fix does not depend on timing or heartbeats.")])
+);
+QUIZ_BANK["transactions"].push(
+ H("diagnose",0,"Ana and Ben both read 1 seat left under read committed, then both write a booking. Why did BEGIN and COMMIT not help?",[
+  C("Each read saw the latest committed value, 1",true,"Read committed does not stop a second reader from deciding on the same value."),
+  C("Transactions cannot contain reads",false,"They can; isolation is what decides what concurrent ones see."),
+  C("COMMIT was never sent",false,"The booking committed; it was sold twice because both read before either wrote."),
+  C("The database had no seats table",false,"The table existed; the issue is concurrent read-then-write.")]),
+ H("diagnose",4,"Ana locks account A then B while Ben locks B then A, and both wait forever. What fixes the pattern?",[
+  C("Always lock rows in a consistent order",true,"If both take A first, one simply waits and no cycle forms."),
+  C("Add more indexes to the accounts table",false,"Indexes do not change lock order."),
+  C("Use read committed instead of snapshot",false,"The isolation level does not remove the cycle."),
+  C("Hold the locks for longer",false,"Longer holds make deadlocks more likely.")]),
+ H("tradeoff",5,"A 3-second card payment is inside the booking transaction, holding a row lock. What should replace it?",[
+  C("Hold the seat for ten minutes, pay outside, then confirm",true,"A short reservation commits at once; payment runs outside any transaction."),
+  C("A bigger connection pool",false,"Waiting buyers still hold connections while the lock is held."),
+  C("A serializable isolation level",false,"Stronger isolation does not shorten the lock."),
+  C("Skipping the seat check",false,"That would allow double booking.")])
+);
+QUIZ_BANK["files"].push(
+ H("tradeoff",1,"Why hand a phone a presigned URL instead of proxying a 2 GB upload through app servers?",[
+  C("Servers stop holding connections just to pass bytes",true,"The phone uploads straight to storage with one-use permission."),
+  C("Object storage cannot accept app uploads",false,"It can; the signed link is how permission is delegated."),
+  C("It lets the database store the video",false,"The video bytes stay in object storage."),
+  C("It makes the URL permanent",false,"The link allows one upload to one key for a short time.")]),
+ H("diagnose",3,"A user deletes a photo: the database row goes but the files stay. What is the cost?",[
+  C("Orphaned objects cost money and stay reachable by link",true,"Two stores can disagree, so deletes and pending rows need cleanup."),
+  C("The CDN refuses to serve other photos",false,"Other objects are unaffected."),
+  C("The database cannot restart",false,"The row is gone; the bytes just remain."),
+  C("The presigned URL is revoked",false,"The link was for the upload and is unrelated to the delete.")]),
+ H("diagnose",4,"A developer makes the storage bucket public so images show. What is the risk?",[
+  C("Anyone can list it and download every object",true,"Public buckets are a common cause of leaks, including private originals."),
+  C("Images load more slowly",false,"Speed is not the issue; exposure is."),
+  C("The CDN stops caching",false,"A public bucket does not change CDN caching."),
+  C("Uploads need larger parts",false,"Part size has nothing to do with access control.")])
+);
+QUIZ_BANK["stateless"].push(
+ H("diagnose",4,"A profile photo is saved to Server A's disk, then Server B gets the next request and cannot find it. What is the fix?",[
+  C("Store files in shared object storage",true,"Servers stay interchangeable when files do not live on one machine."),
+  C("Enable sticky sessions for every user",false,"That pins users to a server, which breaks if it crashes."),
+  C("Copy the disk to every server nightly",false,"Files would be missing until the next copy."),
+  C("Use a longer session cookie",false,"The cookie does not carry the file.")])
+);
+QUIZ_BANK["cdn"].push(
+ H("diagnose",4,"A personalised account page is cached at the edge and a second user sees the first user's name. What is the fix?",[
+  C("Mark private pages so edges never cache them",true,"Only shared, static files belong in a shared cache."),
+  C("Lower the TTL to one second",false,"Even a short TTL can serve one user's page to another."),
+  C("Add an origin shield",false,"A shield reduces origin load; it does not decide what may be cached."),
+  C("Give the page a fingerprinted name",false,"A version in the name does not stop different users sharing the same copy.")])
+);
+QUIZ_BANK["sql-nosql"].push(
+ H("tradeoff",4,"Users need relevance-ranked full-text search across product descriptions. What fits?",[
+  C("A search engine fed from the database",true,"A specialist index handles ranking while the database stays the source of truth."),
+  C("A LIKE query with no index",false,"That scans every row and has no relevance ranking."),
+  C("A key-value store by product id",false,"Key lookups cannot rank text matches."),
+  C("A bigger relational server",false,"Machine size does not give the engine relevance ranking.")])
+);
+QUIZ_BANK["storage-engines"].push(
+ H("tradeoff",4,"A service ingests huge volumes of small writes and rarely reads them back. Which engine fits?",[
+  C("An LSM-tree",true,"Memtable and sequential flushes make writes cheap, at some read cost."),
+  C("A B-tree",false,"B-trees favour reads and in-place updates, with costlier random writes."),
+  C("A column store",false,"Columns suit analytical scans, not a stream of tiny writes."),
+  C("A bigger WAL only",false,"The log alone does not make the engine write-friendly.")])
+);
+QUIZ_BANK["geohashing"].push(
+ H("diagnose",3,"Two restaurants are 50 metres apart but on opposite sides of a cell edge, and share almost no prefix. What should the search do?",[
+  C("Check neighbouring cells as well",true,"Nearby points can fall in adjacent cells, so a query must look at the neighbours."),
+  C("Trust the longer prefix only",false,"That would miss nearby points across the boundary."),
+  C("Switch to a full table scan",false,"The grid still shrinks the candidate set."),
+  C("Drop the exact distance test",false,"The distance test is needed to trim the survivors.")])
+);
+/* R5: goal (and, where clear, kind) tags for the original questions, so a miss names the goal. */
+(function(){var T={"request-lifecycle#0":[3],
+"request-lifecycle#1":[4,"diagnose"],
+"latency-throughput#0":[1],
+"napkin-math#0":[0,"estimate"],
+"vertical-horizontal#0":[1,"tradeoff"],
+"load-balancing#0":[1],
+"stateless#0":[2],
+"caching#0":[4],
+"cdn#0":[2],
+"sql-nosql#0":[0],
+"indexes#0":[2,"estimate"],
+"storage-engines#0":[0],
+"replication#0":[1],
+"sharding#0":[1],
+"consistent-hashing#0":[2,"estimate"],
+"unique-ids#0":[3],
+"cap#0":[1],
+"consensus#0":[1],
+"transactions#0":[2],
+"files#0":[0],
+"apis#0":[2,"tradeoff"],
+"queues#0":[2],
+"pubsub#0":[2],
+"realtime#0":[2],
+"redundancy#0":[0,"estimate"],
+"rate-limiting#0":[1],
+"timeouts-retries#0":[2],
+"observability#0":[3],
+"microservices#0":[1],
+"service-discovery#0":[1],
+"sagas#0":[2,"tradeoff"],
+"batch-stream#0":[3],
+"authentication#0":[0],
+"authorization#0":[0],
+"encryption#0":[3],
+"testing#0":[2],
+"cicd#0":[1],
+"hld-lld#0":[0],
+"design-url-shortener#0":[2],
+"design-news-feed#0":[1],
+"design-chat#0":[2],
+"guarantees-tradeoffs#0":[0],
+"consistency-in-practice#0":[0],
+"scaling-judgement#0":[0],
+"tcp-udp#0":[2],
+"dns#0":[1],
+"proxies#0":[1],
+"api-gateway#0":[2],
+"idempotency#0":[1],
+"circuit-breaker#0":[2],
+"backpressure#0":[1],
+"event-sourcing#0":[1],
+"normalization#0":[1],
+"geohashing#0":[2],
+"whatsapp#0":[2],
+"whatsapp#1":[2,"diagnose"],
+"discord-messages#0":[1,"tradeoff"],
+"discord-messages#1":[3],
+"slack-message#0":[2],
+"slack-message#1":[3,"tradeoff"],
+"youtube-uploads#0":[3,"tradeoff"],
+"youtube-uploads#1":[1],
+"live-streaming#0":[1],
+"live-streaming#1":[2,"diagnose"],
+"netflix-caching#0":[3],
+"netflix-caching#1":[2],
+"twitter-for-you#0":[1],
+"twitter-for-you#1":[4,"diagnose"],
+"design-gmail#0":[3],
+"design-gmail#1":[4,"diagnose"],
+"reddit-architecture#0":[4],
+"reddit-architecture#1":[3],
+"uber-api-layer#0":[1],
+"uber-api-layer#1":[5],
+"airbnb-soa#0":[3],
+"airbnb-soa#1":[6],
+"ecommerce-workflow#0":[2,"order"],
+"ecommerce-workflow#1":[5],
+"payment-system-design#0":[3],
+"payment-system-design#1":[6],
+"upi-in-india#0":[2],
+"upi-in-india#1":[5],
+"avoiding-double-payment#0":[1],
+"avoiding-double-payment#1":[5],
+"how-search-engines-work#0":[0],
+"how-search-engines-work#1":[3,"order"],
+"design-google-maps#0":[3],
+"design-google-maps#1":[5,"order"],
+"how-google-docs-works#0":[3],
+"how-google-docs-works#1":[5]};
+  Object.keys(T).forEach(function(k){var h=k.indexOf("#"),q=(QUIZ_BANK[k.slice(0,h)]||[])[+k.slice(h+1)];if(!q)return;q.goal=T[k][0];if(T[k][1])q.kind=T[k][1];});})();
 /* Expose for the app (Review) and inject checkpoints into every lesson. */
 var G=(typeof window!=="undefined")?window:globalThis;
 if(G)G.QUIZ_BANK=QUIZ_BANK;

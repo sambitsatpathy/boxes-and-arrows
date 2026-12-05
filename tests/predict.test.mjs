@@ -107,7 +107,8 @@ test("goalFor finds the tagged goal for lesson, exam and review keys, and null w
   const {id, i, q} = typed[0], g = globalThis.COURSE_LESSONS[id].goals[q.goal];
   assert.equal(goalFor(id + "#" + i).text, g.text);
   assert.equal(goalFor("__exam__u1::" + id + "#" + i).text, g.text);
-  assert.equal(goalFor(id + "#0"), null, "the original question is untagged");
+  assert.ok(goalFor(id + "#0"), "original questions are tagged too (R5)");
+  assert.equal(goalFor(id + "#999"), null, "an index past the bank has no goal");
   assert.equal(goalFor("nope#3"), null);
 });
 

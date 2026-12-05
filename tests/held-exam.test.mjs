@@ -63,3 +63,12 @@ test("every unit still has a pool of at least 2 questions", () => {
 test("every unit has at least EXAM_MIN held-out questions (R6)", () => {
   for (let ui = 0; ui < UNITS.length; ui++) assert.ok(heldIn(ui).length >= EXAM_MIN, UNITS[ui].id + " has " + heldIn(ui).length);
 });
+
+test("every question has a valid goal tag and every lesson has at least four questions (R5)", () => {
+  for (const [id, qs] of Object.entries(globalThis.QUIZ_BANK)) {
+    assert.ok(qs.length >= 4, id + " has only " + qs.length);
+    for (const q of qs) {
+      assert.ok(Number.isInteger(q.goal) && q.goal >= 0 && q.goal < globalThis.COURSE_LESSONS[id].goals.length, id + ": " + q.q.slice(0, 40));
+    }
+  }
+});
