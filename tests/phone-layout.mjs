@@ -135,6 +135,21 @@ try {
     }
     await chk("compare");
     if ((await page.$$(".diagram svg")).length < 2) fail(w, "compare stage should draw both designs");
+    /* Blank brief: write a one-liner, tick items, reach the review. */
+    await page.evaluate(() => document.querySelector('[data-act="home"]').click());
+    await page.waitForSelector('[data-act="openstudio"][data-id="blank"]');
+    await sleep(300);
+    await page.evaluate(() => document.querySelector('[data-act="openstudio"][data-id="blank"]').click());
+    await sleep(300);
+    if (await page.$eval('[data-op="next"]', (b) => !b.disabled)) fail(w, "blank brief: Next should wait for the one-liner");
+    await page.type("[data-note]", "A photo sharing app for ten million people");
+    await chk("blank one-liner");
+    for (let i = 0; i < 6; i++) {
+      await op("check", "0"); await op("check", "1"); await sleep(80);
+      await chk("blank stage " + (i + 1));
+      await op("next"); await sleep(100);
+    }
+    await chk("blank review");
     console.log("ok " + w + "x" + h);
     await ctx.close();
   }

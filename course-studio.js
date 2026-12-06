@@ -529,3 +529,82 @@ var STUDIO_BRIEFS = [];
     ]
   });
 })();
+
+/* The blank brief (R8c): the learner writes their own one-line system and works the same six
+   stages on paper. There is no reference to score against, so each stage is a generic
+   self-check. It opens after the `afterUnit` exam is passed. The one-liner is kept in its own
+   localStorage key (never in the progress file); only the ticks are saved with progress. */
+var STUDIO_BLANK = {
+  id: "blank",
+  blank: true,
+  title: "Design your own system",
+  afterUnit: "design",
+  brief: "Pick any product you could build, such as a photo-sharing app, a ride-hailing app or a ticket shop, and write it in one line. Then work the same six stages on paper and tick what you covered.",
+  stages: {
+    requirements: {
+      title: "What must it promise?",
+      prompt: "Write who uses it and what they do. Then rank the three promises that matter most, and the one you will weaken.",
+      items: [
+        "I said who uses it and what they do",
+        "I ranked three promises from the six in Guarantees Before Components",
+        "I gave the top promise a number, such as under 200 ms",
+        "I named one promise I will weaken on purpose"
+      ]
+    },
+    numbers: {
+      title: "Put numbers on it",
+      prompt: "Work on paper: users to requests per second, then peak, then storage over the time you keep data.",
+      items: [
+        "I turned users a day into requests per second",
+        "I found a peak, about 2 to 3 times the average",
+        "I estimated storage for the time I keep data",
+        "I worked out the read-to-write ratio"
+      ]
+    },
+    boxes: {
+      title: "Draw the boxes",
+      prompt: "Sketch the parts and the arrows between them. Every part must earn its place from your numbers.",
+      items: [
+        "Every box has a job I can say in one line",
+        "Every arrow is a request or a flow of data I can name",
+        "Stateless servers are separate from the data they use",
+        "I left out parts my numbers do not need"
+      ]
+    },
+    bottleneck: {
+      title: "Find the bottleneck",
+      prompt: "At your peak number, name the first thing that breaks and say why.",
+      items: [
+        "I named the first part to break",
+        "I backed it with one of my own numbers",
+        "I picked a fix, such as a cache, shards, a queue or a replica",
+        "I said what that fix costs"
+      ]
+    },
+    tradeoffs: {
+      title: "Weaken one promise",
+      prompt: "Say which promise you weaken, what a user would notice, and what pays for it.",
+      items: [
+        "I chose exactly one promise to weaken",
+        "I said what a user would notice",
+        "I named the technique that pays for it",
+        "I checked my strongest promise is still strong"
+      ]
+    },
+    failure: {
+      title: "Plan for failure",
+      prompt: "Pick one box to lose and describe what happens next.",
+      items: [
+        "I picked one box to lose",
+        "I said what users see while it is down",
+        "I said how it recovers without a person",
+        "I checked for a stampede or a retry storm"
+      ]
+    }
+  },
+  reflect: [
+    "I would redo my numbers",
+    "I would redraw the boxes",
+    "I would compare with a finished design"
+  ]
+};

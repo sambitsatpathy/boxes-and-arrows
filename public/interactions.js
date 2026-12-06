@@ -30,6 +30,7 @@ export function bindEvents(app, actions) {
   app.addEventListener("input", function(e) {
     var t = e.target;
     if (t && t.matches && t.matches("[data-num]")) actions.studioInput(t.dataset.num, t.value);
+    else if (t && t.matches && t.matches("[data-note]")) actions.studioNote(t.value);
   });
   document.addEventListener("keydown", function(e) {
     /* Typing in a field must never trigger shortcuts (Shift+E, digits, arrows). */

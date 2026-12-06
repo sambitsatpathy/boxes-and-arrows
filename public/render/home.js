@@ -112,6 +112,15 @@ export function renderHome(opt){
         (dis?ic("lock"):(fin?ic("check"):'<svg class="ic caret"><use href="#i-next"/></svg>'))+
       '</button>';
     });
+    if(typeof STUDIO_BLANK!=="undefined"){
+      var bl=STUDIO_BLANK,bui=UNITS.findIndex(function(u){return u.id===bl.afterUnit;}),bok=bui>=0&&unitExamPassed(bui);
+      var brun=S.studio&&S.studio[bl.id],bfin=!!(brun&&brun.done);
+      h+='<button class="lrow'+(bfin?" done":"")+(bok?"":" locked")+'" data-act="openstudio" data-id="'+esc(bl.id)+'"'+(bok?"":" disabled")+'>'+
+        '<span class="idx">'+ic("boxes")+'</span>'+
+        '<span class="tt"><b>'+esc(bl.title)+'</b><span>'+(bok?(bfin?"Complete \u00b7 open again to retry":(brun?"In progress":"Your own one-line system \u00b7 about 20 min")):"Opens after the \u201c"+esc(UNITS[bui]?UNITS[bui].title:"Whole Systems")+"\u201d exam")+'</span></span>'+
+        (bok?(bfin?ic("check"):'<svg class="ic caret"><use href="#i-next"/></svg>'):ic("lock"))+
+      '</button>';
+    }
     h+='</div></section>';
   }
   h+='</div>';

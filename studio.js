@@ -12,6 +12,10 @@ export const STAGE_LABEL = {
 export const RANK_N = 3;
 export const NUMBER_FACTOR = 3;
 export const STUDIO_XP = 30;
+/* The blank brief's one-liner lives here, outside the progress save, so it is never exported. */
+export const NOTE_KEY = "boxes-and-arrows-studio-note";
+export const NOTE_MIN = 8;
+export const NOTE_MAX = 140;
 
 export function emptyRun() { return { stage: 0, a: {}, c: {}, reflect: [], done: false }; }
 export function isChoice(id) { return id === "bottleneck" || id === "tradeoffs" || id === "failure"; }
@@ -149,4 +153,17 @@ export function maxStage(run) {
   let n = 0;
   while (n < STAGES.length - 1 && run.c && run.c[STAGES[n]]) n++;
   return n;
+}
+
+/* Blank brief: ticks out of every generic checklist item. */
+export function blankSummary(blank, run) {
+  let got = 0, of = 0;
+  STAGES.slice(0, 6).forEach((id) => {
+    const items = blank.stages[id].items, ticks = (run.checks && run.checks[id]) || [];
+    of += items.length; got += items.filter((_, i) => ticks[i]).length;
+  });
+  return { got: got, of: of };
+}
+export function cleanNote(text) {
+  return String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
 }

@@ -460,3 +460,5 @@ button:disabled{cursor:not-allowed}
 .st-score b{font:800 28px var(--font-display)}
 .st-score span{color:var(--muted);font-size:14px}
 .studio .lrow .idx .ic{width:18px;height:18px}
+.st-note{width:100%;box-sizing:border-box;min-height:72px;resize:vertical;font:600 16px/1.4 var(--font-display)}
+.st-checks .st-chip{flex:1 1 100%}

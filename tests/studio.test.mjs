@@ -139,3 +139,48 @@ test("every brief unlocks on a different lesson and ships the planned set", () =
   assert.deepEqual(briefs.map((b) => b.id), ["url-shortener", "news-feed", "chat", "rate-limiter"]);
   assert.equal(new Set(briefs.map((b) => b.after)).size, briefs.length);
 });
+
+/* ---------- R8c: blank brief and export ---------- */
+import {exportState, importState, loadState, saveState, STORAGE_KEY} from "../storage.js";
+const blank = globalThis.STUDIO_BLANK;
+
+test("blank brief: six generic stages, unlock unit exists, no scoring data", () => {
+  assert.ok(blank && blank.blank);
+  assert.ok(globalThis.COURSE_UNITS.some((u) => u.id === blank.afterUnit));
+  St.STAGES.slice(0, 6).forEach((id) => {
+    const st = blank.stages[id];
+    assert.ok(st && st.title && st.prompt && st.items.length >= 3 && st.items.length <= 8, id);
+  });
+  assert.ok(blank.reflect.length >= 2);
+});
+
+test("blank summary counts ticks; cleanNote tidies and caps the one-liner", () => {
+  const run = St.emptyRun(); run.checks = {requirements: [true, true, false, false], failure: [true]};
+  assert.deepEqual(St.blankSummary(blank, run), {got: 3, of: 24});
+  assert.equal(St.cleanNote("  a   photo \n app "), "a photo app");
+  assert.equal(St.cleanNote("x".repeat(500)).length, St.NOTE_MAX);
+  assert.equal(St.cleanNote(null), "");
+});
+
+test("cleanStudio keeps blank checks as bounded booleans", () => {
+  const out = cleanStudio({blank: {stage: 3, checks: {requirements: [true, "y", false, true, true, true, true, true, true, true], junk: [true]}, done: false}});
+  assert.deepEqual(out.blank.checks.requirements, [true, false, false, true, true, true, true, true]);
+  assert.equal(out.blank.checks.junk, undefined);
+});
+
+function mem(init) { const m = Object.assign({}, init || {}); return {getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; }, _m: m}; }
+test("export carries studio progress and never the one-liner; import restores it", () => {
+  const units = globalThis.COURSE_UNITS, s = mem();
+  s.setItem(St.NOTE_KEY, "my secret one-liner about a photo app");
+  const state = loadState(s, units, "2026-12-06");
+  state.studio = {"news-feed": Object.assign(St.emptyRun(), {stage: 4, done: true}), blank: Object.assign(St.emptyRun(), {checks: {boxes: [true, false, true, false]}})};
+  saveState(s, state);
+  const text = exportState(s, units);
+  assert.ok(!text.includes("secret one-liner"));
+  const t = mem();
+  const r = importState(t, text, units, "2026-12-06");
+  assert.ok(r.ok);
+  assert.equal(r.state.studio["news-feed"].done, true);
+  assert.deepEqual(r.state.studio.blank.checks.boxes, [true, false, true, false]);
+  assert.equal(t.getItem(St.NOTE_KEY), null);
+});

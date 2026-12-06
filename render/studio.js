@@ -5,9 +5,10 @@ import {mascotHide} from "./mascot.js";
 import {diagramSVG} from "../diagram.js";
 import {choiceOrder} from "../util.js";
 import {STAGES, STAGE_LABEL, RANK_N, NUMBER_FACTOR, isChoice, parseNum, scoreRank, scoreNumbers,
-  scoreBoxes, scoreChoice, buildScene, canCommit, stageScore, runSummary} from "../studio.js";
+  scoreBoxes, scoreChoice, buildScene, canCommit, stageScore, runSummary, blankSummary, NOTE_MIN, NOTE_MAX} from "../studio.js";
 
 export function briefById(id) {
+  if (id === "blank" && typeof STUDIO_BLANK !== "undefined") return STUDIO_BLANK;
   var list = (typeof STUDIO_BRIEFS !== "undefined") ? STUDIO_BRIEFS : [];
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   return null;
@@ -157,6 +158,7 @@ export function renderStudio() {
   var b = briefById(session.studioId), run = b ? S.studio[b.id] : null;
   if (!b || !run) { session.view = "home"; return false; }
   session.view = "studio";
+  if (b.blank) return renderBlank(b, run);
   var stageId = STAGES[run.stage], n = STAGES.length, done = !!run.c[stageId];
   var st = b.stages[stageId];
   var title = stageId === "compare" ? "Compare with the reference" : st.title;
@@ -190,5 +192,65 @@ export function renderStudio() {
   measureTop();
   window.scrollTo(0, 0);
   focusAfterRender(session.focusIntent === "feedback" ? "feedback" : "title");
+  return true;
+}
+
+/* ---------- blank brief: your own system, generic self-check ---------- */
+function blankBody(b, run, stageId) {
+  var st = b.stages[stageId], ticks = (run.checks && run.checks[stageId]) || [], h = "";
+  if (run.stage === 0) {
+    h += '<label class="st-field"><span>Your system in one line</span><textarea class="st-in st-note" data-note="1" rows="2" maxlength="' + NOTE_MAX +
+      '" aria-label="Your system in one line" placeholder="A photo-sharing app for 10 million people">' + esc(session.studioNote || "") + "</textarea></label>" +
+      '<div class="q-hint">Kept in this browser only. It is not part of the exported progress file.</div>';
+  } else if (session.studioNote) {
+    h += '<div class="panelcard st-given"><h3>Your system</h3><p>' + esc(session.studioNote) + "</p></div>";
+  }
+  h += '<div class="st-sub">Tick what you covered on paper.</div><div class="st-palette st-checks" role="group" aria-label="Self check">';
+  st.items.forEach(function(t, i) {
+    var on = !!ticks[i];
+    h += '<button class="st-chip' + (on ? " on" : "") + '" ' + act("check", String(i)) + ' aria-pressed="' + on + '">' + esc(t) + "</button>";
+  });
+  return h + "</div>";
+}
+function blankCompare(b, run) {
+  var sum = blankSummary(b, run), h = "";
+  h += '<div class="st-score"><b>' + sum.got + " / " + sum.of + "</b><span>self-check items ticked across the six stages</span></div>";
+  h += '<div class="panelcard st-given"><h3>Your system</h3><p>' + esc(session.studioNote || "") + "</p></div>";
+  h += '<ul class="st-list st-stages">';
+  STAGES.slice(0, 6).forEach(function(id) {
+    var items = b.stages[id].items, ticks = (run.checks && run.checks[id]) || [], got = items.filter(function(_, i) { return ticks[i]; }).length;
+    h += "<li>" + mark(got === items.length) + "<span><b>" + esc(STAGE_LABEL[id]) + ":</b> " + got + " of " + items.length + "</span></li>";
+  });
+  h += '</ul><div class="st-sub">What next? Tick what applies.</div><div class="st-palette" role="group" aria-label="Next steps">';
+  b.reflect.forEach(function(t, i) {
+    var on = !!(run.reflect && run.reflect[i]);
+    h += '<button class="st-chip' + (on ? " on" : "") + '" ' + act("reflect", String(i)) + ' aria-pressed="' + on + '">' + esc(t) + "</button>";
+  });
+  return h + '</div><button class="btn ghost" ' + act("restart") + ">Start over</button>";
+}
+function renderBlank(b, run) {
+  var stageId = STAGES[run.stage], n = STAGES.length, last = stageId === "compare";
+  var st = b.stages[stageId], uc = "var(--u11)";
+  var h = topBar() +
+    '<div class="lhead" style="--uc:' + uc + '"><div class="wrap lheadin">' +
+      '<button class="iconbtn" data-act="home" aria-label="Back to course">' + ic("back") + "</button>" +
+      '<div class="who"><b>' + esc(b.title) + "</b><span>Design studio</span></div>" +
+      '<span class="stepcount">Stage ' + (run.stage + 1) + " / " + n + "</span>" +
+    '</div><div class="wrap"><div class="ptrack"><i style="width:' + Math.round(run.stage / n * 100) + '%"></i></div></div></div>';
+  h += noticeBar() + '<div class="wrap lbody" style="--uc:' + uc + '">';
+  h += '<div class="chiprow"><span class="chip k-technique">' + ic("boxes") + "<span>" + esc(STAGE_LABEL[stageId]) + '</span></span><span class="chip">' + ic("route") + "<span>Stage " + (run.stage + 1) + " of " + n + "</span></span></div>";
+  h += '<h1 class="ltitle">' + esc(last ? "Review your design" : st.title) + "</h1>";
+  if (run.stage === 0) h += '<div class="lshort">' + esc(b.brief) + "</div>";
+  if (st) h += '<div class="prose"><p>' + esc(st.prompt) + "</p></div>";
+  h += last ? blankCompare(b, run) : blankBody(b, run, stageId);
+  h += "</div>";
+  var noteOk = (session.studioNote || "").length >= NOTE_MIN;
+  var primary = last ? '<button class="btn good" ' + act("finish") + ">Finish " + ic("next") + "</button>"
+    : '<button class="btn" ' + act("next") + ((run.stage === 0 && !noteOk) ? " disabled" : "") + ">Next stage " + ic("next") + "</button>";
+  h += '<div class="lfoot"><div class="lfootin"><button class="btn ghost" ' + act("prev") + (run.stage === 0 ? " disabled" : "") + ">" + ic("back") + " Back</button>" + primary + "</div></div>";
+  app.innerHTML = h;
+  measureTop();
+  window.scrollTo(0, 0);
+  focusAfterRender("title");
   return true;
 }

@@ -91,6 +91,14 @@ const SCENARIOS = {
     return page.$eval("#app", (el) => el.innerHTML);
   },
 
+  /* The design studio: open the URL shortener brief at its first stage. */
+  async studio(page) {
+    await seed(page, { done: { "design-url-shortener": true } });
+    await page.click('[data-act="openstudio"][data-id="url-shortener"]');
+    await page.waitForSelector("#app .st-rank");
+    return page.$eval("#app", (el) => el.innerHTML);
+  },
+
   /* A quiz step: walk to the first step that renders .quiz. */
   async quiz(page) {
     const id = await page.evaluate(() =>

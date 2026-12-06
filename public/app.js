@@ -13,7 +13,7 @@ import {goNext, goPrev, startReview, answer, predict, revealPredict} from "./qui
 import {startLesson, startExam, renderStep} from "./render/lesson.js";
 import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
-import {openStudio, studioOp, studioInput, studioKey} from "./studio-run.js";
+import {openStudio, studioOp, studioInput, studioKey, studioNote} from "./studio-run.js";
 import {renderStudio} from "./render/studio.js";
 import {UNITS, session, nextLesson, dayKey} from "./state.js";
 
@@ -125,6 +125,7 @@ bindEvents(app, {
   studio: studioOp,
   openStudio: openStudio,
   studioInput: studioInput,
+  studioNote: studioNote,
   studioKey: studioKey,
   exportProgress: exportProgress,
   importProgress: importProgress

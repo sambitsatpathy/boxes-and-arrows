@@ -82,6 +82,12 @@ export function cleanStudio(v) {
       if (typeof n === "number" && isFinite(n) && n >= 0 && n < 8) run.a[k] = Math.floor(n);
     });
     if (isObj(r.c)) STUDIO_STAGES.forEach((k) => { if (r.c[k] === true) run.c[k] = true; });
+    if (isObj(r.checks)) {
+      run.checks = {};
+      STUDIO_STAGES.forEach((k) => {
+        if (Array.isArray(r.checks[k])) run.checks[k] = r.checks[k].slice(0, 8).map((x) => x === true);
+      });
+    }
     if (Array.isArray(r.reflect)) run.reflect = r.reflect.slice(0, 6).map((x) => x === true);
     out[id] = run;
   });
