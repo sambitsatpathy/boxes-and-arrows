@@ -101,14 +101,15 @@ export function scoreBoxes(stage, boxes) {
 /* The learner's drawing as a scene for diagramSVG: the crowd, the chosen parts, their arrows. */
 export function buildScene(brief, boxes) {
   const stage = brief.stages.boxes, nodes = (boxes && boxes.nodes) || [], links = (boxes && boxes.links) || [];
-  const users = { k: "users", type: "crowd", x0: -4.5, x1: 4.5, y0: -19, y1: -13, count: 12, label: "people clicking links" };
+  const users = { k: "users", type: "crowd", x0: -4.5, x1: 4.5, y0: -22, y1: -17, count: 12, label: stage.crowd || "people using it" };
   const entities = [users];
   stage.palette.forEach((p) => {
     if (nodes.indexOf(p.id) < 0) return;
     entities.push(Object.assign({ k: p.id, tags: [] }, p.ent));
   });
   const out = [];
-  if (nodes.indexOf("app") >= 0) out.push({ from: "users", to: "app", heads: "both" });
+  const entry = stage.entry || "app";
+  if (nodes.indexOf(entry) >= 0) out.push({ from: "users", to: entry, heads: "both" });
   links.forEach((l) => out.push({ from: l[0], to: l[1], heads: "both" }));
   return { entities: entities, links: out };
 }

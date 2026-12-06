@@ -123,3 +123,19 @@ test("cleanStudio keeps valid runs and drops junk", () => {
   const bad = cleanStudio({a: {stage: 99, a: {numbers: {w: -1, x: "q", y: 5}, bottleneck: 99}, c: {}, reflect: "no"}});
   assert.equal(bad.a.stage, 6); assert.deepEqual(bad.a.a.numbers, {y: 5}); assert.equal(bad.a.a.bottleneck, undefined);
 });
+
+test("brief data: palette parts do not sit on top of each other or the crowd", () => {
+  briefs.forEach((b) => {
+    const ps = b.stages.boxes.palette;
+    ps.forEach((p, i) => ps.slice(i + 1).forEach((q) => {
+      assert.ok(Math.abs(p.ent.x - q.ent.x) >= 5 || Math.abs(p.ent.y - q.ent.y) >= 5, b.id + ": " + p.id + " overlaps " + q.id);
+    }));
+    ps.forEach((p) => assert.ok(p.ent.y >= -11 || p.ent.type === "crowd", b.id + ": " + p.id + " too close to the crowd"));
+    assert.ok(b.stages.boxes.crowd && b.stages.boxes.entry && ps.some((p) => p.id === b.stages.boxes.entry));
+  });
+});
+
+test("every brief unlocks on a different lesson and ships the planned set", () => {
+  assert.deepEqual(briefs.map((b) => b.id), ["url-shortener", "news-feed", "chat", "rate-limiter"]);
+  assert.equal(new Set(briefs.map((b) => b.after)).size, briefs.length);
+});

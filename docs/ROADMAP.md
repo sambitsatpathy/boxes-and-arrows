@@ -28,7 +28,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Done | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Done | M | R5 |
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Done | S-M | none |
-| R8 | Next | Design studio: blank brief, guided steps, self-check against a reference design | In progress (R8a Done) | L | R5 |
+| R8 | Next | Design studio: blank brief, guided steps, self-check against a reference design | In progress (R8a, R8b Done) | L | R5 |
 | R9 | Later | Glossary, search, placement check, visible export and import | Todo | M | none |
 | R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Todo | M | R9 |
 | R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
@@ -159,7 +159,7 @@ same six prompts with a generic rubric) opens after the Whole Systems exam is pa
 
 *Slices, each shippable alone.*
 - **R8a (Done 2026-12-06)** engine, view, storage field, tests and ONE brief (URL shortener, reference from its lesson), home entry card, phone gate case.
-- **R8b** three more briefs (news feed, chat, plus rate limiter) with rubric data and the option-length and answer-position guards.
+- **R8b (Done 2026-12-06)** three more briefs (news feed, chat, plus rate limiter) with rubric data and the option-length and answer-position guards.
 - **R8c** blank brief, export/import check, home "Studio" row, docs and smoke fixture.
 
 *Tests.* Pure scoring tests (factor-of-3 rule, box and link matching, stage order); brief data validation (all six stages, references
@@ -197,3 +197,4 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Plan: yes, in the
   Small fix, not yet done.
 - Root files are the source and `public/` is a byte-identical copy. Sync, then `npm run build`, before pushing.
 | 2026-12-06 | R8a design studio engine + URL shortener brief | `course-studio.js`, `studio.js`, `studio-run.js`, `render/studio.js`, `S.studio` (`cleanStudio`), home Design studio row (locked until the brief's lesson is done), `data-act="studio"` actions, 65 tests, phone gate walks all stages. Reference scene found by `sceneTitle` (quiz injection shifts step indexes). Next: R8b |
+| 2026-12-06 | R8b news feed, chat and rate limiter briefs | Boxes stage now takes `crowd` and `entry` per brief; palette overlap and unique-lesson tests; 67 tests. Rate limiter has no finished-design step, so its reference is the "Many gateways, one budget" scene. Next: R8c |
