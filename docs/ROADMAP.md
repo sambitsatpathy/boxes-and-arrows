@@ -28,7 +28,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Done | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Done | M | R5 |
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Done | S-M | none |
-| R8 | Later | Design studio: blank brief, guided steps, self-check against a reference design | Todo | L | R5 |
+| R8 | Next | Design studio: blank brief, guided steps, self-check against a reference design | Planned | L | R5 |
 | R9 | Later | Glossary, search, placement check, visible export and import | Todo | M | none |
 | R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Todo | M | R9 |
 | R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
@@ -130,7 +130,46 @@ Judgement, then the Giants. Still 18 units / 71 lessons; unit ids `networking` a
 `backfillExams` now also passes any record-less unit that sits before progress the learner already made. Five "Next up" callouts
 were rewritten at the seams. Unit colours follow position, so most units changed accent (pixel baselines need R12).
 
-**R8-R11** are described in the review doc. Expand each here when it becomes the next item.
+**R8 Design studio (plan, 2026-12-06).** Source: the review says "Unit 9 shows three designs; the learner never designs one."
+Goal: the learner designs a system from a one-line brief through six guided stages, then checks the result against a reference
+design. No server and no AI grading: every check is deterministic and the learner marks their own free text against a rubric.
+
+*Stages (the same six for every brief).*
+1. **Requirements**: pick the promises that matter from the six in Guarantees Before Components and rank the top three.
+2. **Numbers**: type estimates (requests per second, storage, bandwidth); a number counts as a hit within a factor of 3 of the
+   reference, and the working is shown after the commit (Napkin Math method).
+3. **Boxes**: tap components from a palette onto a canvas and tap two to link them (no drag, so it works on a 320px phone). Drawn
+   with the existing `diagramSVG`, so labels and clipping reuse R-labels work. Checked against the reference's required boxes and links.
+4. **Bottleneck**: choose which box breaks first at the numbers from stage 2.
+5. **Tradeoffs**: choose the one promise to weaken on purpose and the technique that pays for it.
+6. **Failure**: pick a box to lose and what the system should do; compare with the reference's failure plan.
+Each stage commits first, then reveals the reference (the predict-before-reveal pattern from R4), then asks "did you cover it?".
+
+*Data and files.* New classic script `course-studio.js` exposing `STUDIO_BRIEFS` (loaded before `course-quizzes.js`, so mirror it in
+`app/layout.tsx` `CLASSIC_SCRIPTS`, `index.html`, `public/`). Each brief: `{id, title, brief, after: lessonId, stages:[...], reference:{scene, notes}}`.
+Reference scenes are copied from the matching lesson in unit 11 or the Giants units so they stay consistent. New module
+`studio.js` (pure scoring, no DOM) and `render/studio.js` (HTML strings), a `studio` view with `data-act`s `studio-open`,
+`studio-pick`, `studio-commit`, `studio-self`; Esc leaves, digits pick like a quiz.
+
+*State.* Additive field `S.studio = {briefId: {stage, answers, selfCheck, done}}`, like `srs`: STATE_VERSION stays 3, `cleanStudio` in
+`storage.js` validates, export and import carry it, free text stays in `localStorage` only. Completion gives XP once per brief.
+
+*Gating.* A brief opens when its reference lesson is done. A "blank brief" (the learner writes their own one-liner and gets the
+same six prompts with a generic rubric) opens after the Whole Systems exam is passed.
+
+*Slices, each shippable alone.*
+- **R8a** engine, view, storage field, tests and ONE brief (URL shortener, reference from its lesson), home entry card, phone gate case.
+- **R8b** three more briefs (news feed, chat, plus rate limiter) with rubric data and the option-length and answer-position guards.
+- **R8c** blank brief, export/import check, home "Studio" row, docs and smoke fixture.
+
+*Tests.* Pure scoring tests (factor-of-3 rule, box and link matching, stage order); brief data validation (all six stages, references
+resolve, accepted answers non-empty, correct options not usually longest); storage migration (a save without `studio` loads);
+`npm run phone` extended to open the studio at 320 to 430px; `smoke` gets a `studio` fixture. Pixel baselines wait for R12.
+
+*Open decisions for the owner.* (1) Gate by lesson, or leave the studio open from the start? Plan: lesson-gated. (2) How many briefs
+in v1? Plan: four. (3) Should free-text answers be exportable? Plan: yes, in the existing progress file, so a teacher (R10) can read them.
+
+**R9-R11** are described in the review doc. Expand each here when it becomes the next item.
 
 ## Session log
 
@@ -141,6 +180,7 @@ were rewritten at the seams. Unit colours follow position, so most units changed
 | 2026-12-03 | R3 spaced review, mobile-first | Done. 26 unit tests, phone gate extended. Commit authored with the verified email |
 | 2026-12-04 | R1b option-length pass | Done. Correct option longest in 29% of questions |
 | 2026-12-04 | Diagram label overlap fix (reported from a phone screenshot); R4 engine and 15 predictions | Label hard collisions 541 -> 0 of 770. Gates pass; R12 now also covers diagram cases |
+| 2026-12-06 | R8 design studio planned (stages, data, state, gating, slices R8a-R8c) | Planned, no code yet. Owner decisions listed at the end of the plan |
 | 2026-12-05 | R7 unit reorder + Data split + exam migration | Done. Tests 56 (order, Next-up chain and migration tests) |
 | 2026-12-05 | R5 finished: 90 originals tagged with goals and kinds, 23 more held-out questions so every lesson has 4+ | Done. Tests 50 |
 | 2026-12-04 | R6 held-out exam engine + 215 questions across all 18 units | Done. Tests 49. Exam sizes changed, home fixture recaptured; pixel home rows need R12 |
