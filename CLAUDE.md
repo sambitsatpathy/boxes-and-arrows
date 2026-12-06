@@ -169,7 +169,7 @@ queries, `mascot-concepts.html`.
 
 **Script order matters:** `course.js` → `course-judgement.js` → `course-enhance.js` →
 `course-unit13.js` → `course-unit14.js` → `course-unit15.js` → `course-unit16.js` →
-`course-unit17.js` → `course-unit18.js` → `course-quizzes.js` → `app.js` (module, injected
+`course-unit17.js` → `course-unit18.js` → `course-studio.js` → `course-quizzes.js` → `app.js` (module, injected
 after hydration). The ten course files are **classic scripts** that mutate the globals; only
 `app.js` is `type="module"` and imports the modules above. Adding a unit = push a unit object
 onto `COURSE_UNITS`, add its lessons to `COURSE_LESSONS`, add the file (root **and** `public/`)
