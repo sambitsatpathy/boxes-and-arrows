@@ -40,6 +40,7 @@ const CLASSIC_SCRIPTS = [
   "/course-unit16.js",
   "/course-unit17.js",
   "/course-unit18.js",
+  "/course-studio.js",
   "/course-quizzes.js",
 ] as const;
 

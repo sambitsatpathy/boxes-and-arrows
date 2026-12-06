@@ -23,7 +23,7 @@ const CHROME = process.env.CHROME_PATH ||
 const CLASSIC = [
   "/course.js", "/course-judgement.js", "/course-enhance.js",
   "/course-unit13.js", "/course-unit14.js", "/course-unit15.js",
-  "/course-unit16.js", "/course-unit17.js", "/course-unit18.js",
+  "/course-unit16.js", "/course-unit17.js", "/course-unit18.js", "/course-studio.js",
   "/course-quizzes.js",
 ];
 const ASSETS = [...CLASSIC, "/app.js", "/styles.css", "/favicon.svg"];

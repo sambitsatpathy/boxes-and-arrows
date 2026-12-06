@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 56 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 65 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 4 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -95,7 +95,7 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 
 - `app/layout.tsx` — the **real page shell** (Server Component): metadata/viewport, Google
   Fonts links, SVG sprite, the `#splash` overlay (outside `#app`), the Boxy mascot dock, the
-  noscript fallback, and the ten classic scripts loaded in fixed order via `next/script`
+  noscript fallback, and the eleven classic scripts loaded in fixed order via `next/script`
   `strategy="beforeInteractive"` (no callbacks). `app/page.tsx` renders only an empty
   `<div id="app" />`; the legacy module owns that subtree.
 - `app/AppBoot.tsx`, `app/AppModule.tsx` — client-only bootstrap (`dynamic(..., {ssr:false})`):
@@ -125,6 +125,11 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   Giants: Messaging), through `course-unit18.js` (Search & Maps). Each pushes onto the same globals; each lesson
   credits its ByteByteGo guide URLs in a `.src` body line. **"Next up" callouts name the following lesson**: when
   you move lessons, move whole chains and rewrite the seams (`tests/unit-order.test.mjs` fails otherwise).
+- Design studio (R8): `course-studio.js` (classic global `STUDIO_BRIEFS`, loads after `course-unit18.js`; a brief names the
+  lesson that unlocks it (`after`) and its reference scene step by `sceneTitle`, never by index, because quiz injection shifts
+  indexes), `studio.js` (pure scoring: requirements rank, numbers within ×3, boxes/arrows, three choice stages),
+  `studio-run.js` (state-changing actions, `data-act="studio"` + `data-op`), `render/studio.js` (view). Progress is
+  `S.studio[briefId]` (additive, cleaned by `cleanStudio` in `storage.js`); finishing awards 30 XP once. No free text in v1.
 - `course-quizzes.js` — the quiz bank as a plain global: `QUIZ_BANK`, exposed before `app.js`.
   Feeds the inline "Quick check" steps, the section exams (`examPool`) and Review mode.
 - `app.js` — **module bootstrap/orchestration entry only** (`type="module"`, injected after

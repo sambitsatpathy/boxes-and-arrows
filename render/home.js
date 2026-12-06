@@ -99,6 +99,21 @@ export function renderHome(opt){
     h+='</div></section>';
     h+=examBand(ui);
   });
+  var briefs=(typeof STUDIO_BRIEFS!=="undefined")?STUDIO_BRIEFS:[];
+  if(briefs.length){
+    h+='<section class="unit studio" style="--uc:var(--u11)"><div class="unithd"><span class="num">Studio</span><h2>Design studio</h2></div>'+
+      '<p class="small st-intro">Apply a lesson to a fresh design: six short stages, checked against a reference.</p><div class="lessons">';
+    briefs.forEach(function(b){
+      var run=S.studio&&S.studio[b.id],ok=!!S.done[b.after],dis=!ok,fin=!!(run&&run.done);
+      var L=byId(b.after);
+      h+='<button class="lrow'+(fin?" done":"")+(dis?" locked":"")+'" data-act="openstudio" data-id="'+esc(b.id)+'"'+(dis?" disabled":"")+'>'+
+        '<span class="idx">'+ic("boxes")+'</span>'+
+        '<span class="tt"><b>'+esc(b.title)+'</b><span>'+(dis?"Opens after \u201c"+esc(L?L.title:b.after)+"\u201d":(fin?"Complete \u00b7 open again to retry":(run?"In progress":"6 stages \u00b7 about 10 min")))+'</span></span>'+
+        (dis?ic("lock"):(fin?ic("check"):'<svg class="ic caret"><use href="#i-next"/></svg>'))+
+      '</button>';
+    });
+    h+='</div></section>';
+  }
   h+='</div>';
 
   h+='<div class="wrap foot"><p class="small">Progress is saved in this browser. Quizzes earn XP; wrong answers cost a heart. Pass each section exam to unlock the next.</p></div>';

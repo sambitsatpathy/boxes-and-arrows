@@ -105,6 +105,36 @@ try {
     if (!(await page.$(".q-fb"))) fail(w, "no feedback after predicting");
     if (!(await page.$(".diagram svg"))) fail(w, "diagram not revealed after predicting");
     if ((await overflow()) > 0) fail(w, "revealed Case step scrolls sideways");
+    /* Design studio: walk every stage of the brief; no sideways scroll, no wrapping action bar. */
+    await page.evaluate(() => {
+      const exams = {}; COURSE_UNITS.forEach((u) => { exams[u.id] = {passed: true, correct: 1, total: 1}; });
+      localStorage.setItem("boxes-and-arrows-v3", JSON.stringify({v: 3, done: {"design-url-shortener": true}, exams, hearts: 5}));
+    });
+    await page.reload({waitUntil: "load"});
+    await page.waitForSelector('#app [data-act="openstudio"]');
+    await sleep(1900);
+    if ((await overflow()) > 0) fail(w, "home with studio row scrolls sideways");
+    await page.evaluate(() => document.querySelector('[data-act="openstudio"]').click());
+    await sleep(300);
+    const op = (o, v) => page.evaluate((o, v) => document.querySelector('[data-op="' + o + '"]' + (v ? '[data-v="' + v + '"]' : "")).click(), o, v);
+    const chk = async (what) => {
+      if ((await overflow()) > 0) fail(w, "studio " + what + " scrolls sideways");
+      const wr = await page.$$eval(".lfootin .btn", (bs) => bs.filter((b) => b.getBoundingClientRect().height > 58).length);
+      if (wr) fail(w, "studio " + what + ": action-bar button wraps");
+    };
+    await chk("requirements");
+    for (const id of ["latency", "availability", "durability"]) await op("rank", id);
+    await op("commit"); await sleep(100); await chk("requirements check"); await op("next"); await sleep(100);
+    for (const [k, v] of [["writes", "40"], ["peak", "12000"], ["storage", "3"]]) await page.type('[data-num="' + k + '"]', v);
+    await chk("numbers"); await op("commit"); await sleep(100); await chk("numbers check"); await op("next"); await sleep(100);
+    for (const id of ["app", "cache", "kv", "ids", "stream", "counts", "lb", "sql", "search", "mq", "cdn"]) await op("node", id);
+    for (const [a, c] of [["app", "cache"], ["app", "kv"], ["app", "ids"], ["app", "stream"], ["stream", "counts"]]) { await op("link", a); await op("link", c); }
+    await chk("boxes"); await op("commit"); await sleep(100); await chk("boxes check"); await op("next"); await sleep(100);
+    for (const st of ["bottleneck", "tradeoffs", "failure"]) {
+      await page.keyboard.press("1"); await sleep(150); await chk(st); await op("next"); await sleep(100);
+    }
+    await chk("compare");
+    if ((await page.$$(".diagram svg")).length < 2) fail(w, "compare stage should draw both designs");
     console.log("ok " + w + "x" + h);
     await ctx.close();
   }

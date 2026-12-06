@@ -13,6 +13,8 @@ import {goNext, goPrev, startReview, answer, predict, revealPredict} from "./qui
 import {startLesson, startExam, renderStep} from "./render/lesson.js";
 import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
+import {openStudio, studioOp, studioInput, studioKey} from "./studio-run.js";
+import {renderStudio} from "./render/studio.js";
 import {UNITS, session, nextLesson, dayKey} from "./state.js";
 
 /* The app owns the reader's scroll position: boot lands instantly on the resume
@@ -93,6 +95,7 @@ session.theme=initTheme();
 function rerender(){
   if(session.view==="lesson")renderStep();
   else if(session.view==="result"){if(session.lastResult)renderResult(session.lastResult);else renderHome();}
+  else if(session.view==="studio")renderStudio();
   else if(session.view==="reviewdone")renderReviewDone();
   else renderHome({keepScroll:true});
 }
@@ -119,6 +122,10 @@ bindEvents(app, {
   reveal: revealPredict,
   next: goNext,
   prev: goPrev,
+  studio: studioOp,
+  openStudio: openStudio,
+  studioInput: studioInput,
+  studioKey: studioKey,
   exportProgress: exportProgress,
   importProgress: importProgress
 });

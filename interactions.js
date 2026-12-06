@@ -23,8 +23,18 @@ export function bindEvents(app, actions) {
     else if (a === "reveal") actions.reveal();
     else if (a === "next") actions.next();
     else if (a === "prev") actions.prev();
+    else if (a === "studio") actions.studio(t.dataset.op, t.dataset.v);
+    else if (a === "openstudio") actions.openStudio(t.dataset.id);
+  });
+  /* Typed estimates: keep a draft, never re-render (it would drop the caret). */
+  app.addEventListener("input", function(e) {
+    var t = e.target;
+    if (t && t.matches && t.matches("[data-num]")) actions.studioInput(t.dataset.num, t.value);
   });
   document.addEventListener("keydown", function(e) {
+    /* Typing in a field must never trigger shortcuts (Shift+E, digits, arrows). */
+    var tg = e.target;
+    if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA") && e.key !== "Escape") return;
     /* Shift+E / Shift+I work in every view; no visible controls to restyle. */
     if (e.shiftKey && (e.key === "E" || e.key === "I")) {
       e.preventDefault();
@@ -34,6 +44,10 @@ export function bindEvents(app, actions) {
     /* Escape means "leave the activity" in every view but home. */
     if (e.key === "Escape") {
       if (session.view !== "home") { e.preventDefault(); session.notice = ""; actions.home(); }
+      return;
+    }
+    if (session.view === "studio") {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key >= "1" && e.key <= "4") actions.studioKey(+e.key);
       return;
     }
     if (session.view !== "lesson") return;

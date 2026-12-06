@@ -15,7 +15,7 @@ function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 
 export function freshState() {
   return { v: STATE_VERSION, done: {}, last: null, xp: 0, hearts: 5,
-    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {} };
+    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {} };
 }
 
 /* Copy only well-shaped entries. A corrupted answer object would otherwise be
@@ -44,6 +44,50 @@ function cleanAnswers(v) {
   return out;
 }
 
+
+/* Design studio runs (R8). Additive field, so STATE_VERSION stays 3. Only well-shaped,
+   bounded values survive; there is no free text anywhere in a run, only ids, small
+   integers, numbers and flags. */
+const STUDIO_STAGES = ["requirements", "numbers", "boxes", "bottleneck", "tradeoffs", "failure", "compare"];
+function sid(v) { return typeof v === "string" && /^[a-z0-9-]{1,40}$/.test(v) ? v : null; }
+function sidList(v, max) {
+  return Array.isArray(v) ? v.map(sid).filter((x) => x !== null).slice(0, max) : [];
+}
+export function cleanStudio(v) {
+  const out = {};
+  if (!isObj(v)) return out;
+  Object.keys(v).slice(0, 40).forEach((id) => {
+    const r = v[id];
+    if (!sid(id) || !isObj(r)) return;
+    const a = isObj(r.a) ? r.a : {}, run = { stage: 0, a: {}, c: {}, reflect: [], done: r.done === true };
+    run.stage = Math.max(0, Math.min(STUDIO_STAGES.length - 1, Math.floor(num(r.stage, 0))));
+    if (Array.isArray(a.requirements)) run.a.requirements = sidList(a.requirements, 6);
+    if (isObj(a.numbers)) {
+      run.a.numbers = {};
+      Object.keys(a.numbers).slice(0, 12).forEach((k) => {
+        const n = a.numbers[k];
+        if (sid(k) && typeof n === "number" && isFinite(n) && n > 0 && n < 1e15) run.a.numbers[k] = n;
+      });
+    }
+    if (isObj(a.boxes)) {
+      const links = Array.isArray(a.boxes.links) ? a.boxes.links : [];
+      run.a.boxes = {
+        nodes: sidList(a.boxes.nodes, 24),
+        links: links.map((l) => (Array.isArray(l) && sid(l[0]) && sid(l[1]) ? [l[0], l[1]] : null))
+          .filter((l) => l !== null).slice(0, 60)
+      };
+    }
+    ["bottleneck", "tradeoffs", "failure"].forEach((k) => {
+      const n = a[k];
+      if (typeof n === "number" && isFinite(n) && n >= 0 && n < 8) run.a[k] = Math.floor(n);
+    });
+    if (isObj(r.c)) STUDIO_STAGES.forEach((k) => { if (r.c[k] === true) run.c[k] = true; });
+    if (Array.isArray(r.reflect)) run.reflect = r.reflect.slice(0, 6).map((x) => x === true);
+    out[id] = run;
+  });
+  return out;
+}
+
 /* Conservative validation: known fields are repaired independently, unknown
    fields are dropped rather than trusted. A future version is never silently
    downgraded — loadState() keeps the raw string in the backup for recovery. */
@@ -56,6 +100,7 @@ export function normalizeState(raw, units, today) {
   /* Additive field, so STATE_VERSION stays 3. A save without it is migrated once from
      the answers it already holds; the raw value is in the backup written at load. */
   o.srs = raw.srs === undefined ? (today ? seedFromQuiz(o.quiz, today) : {}) : cleanSrs(raw.srs);
+  o.studio = cleanStudio(raw.studio);
   o.last = str(raw.last, null);
   o.lastDay = str(raw.lastDay, null);
   o.xp = num(raw.xp, 0);
