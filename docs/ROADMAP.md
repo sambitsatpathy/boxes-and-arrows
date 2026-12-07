@@ -24,7 +24,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R1b | Now | Even out option lengths so the correct answer is not the longest (content pass) | Done | M | none |
 | R2 | Now | Show the reason for the option the learner picked, not only the correct one | Done | S | none |
 | R3 | Now | Make review truly spaced (box per question, due count on home, misses return first) | Done | M | none |
-| R4 | Next | Predict-before-reveal on the 83 "Case:" steps | In progress | M | none |
+| R4 | Next | Predict-before-reveal on the 83 "Case:" steps | Done (81 of 83; 2 deferred to R12) | M | none |
 | R5 | Next | Four or more varied questions per lesson, each tagged to a goal | Done | L | R1 |
 | R6 | Next | Exams from a held-out pool never shown inline, at least 8 questions per unit | Done | M | R5 |
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Done | S-M | none |
@@ -94,7 +94,7 @@ changes. Reuses the existing scenes. Needs a small step type and a test fixture.
 
 Engine done 2026-12-04, content 15 of 83: `PREDICT_BANK` in `course-quizzes.js`, `predict`/`reveal` actions,
 `tests/predict.test.mjs`, phone gate coverage. Done lessons: vertical-horizontal, load-balancing, stateless, caching,
-cdn, sql-nosql, indexes, storage-engines, replication, sharding. Remaining: the other 68 Case steps (units 4-18).
+cdn, sql-nosql, indexes, storage-engines, replication, sharding. Content finished 2026-12-07: 81 of 83 Case steps (added with `PB(id,{...})` blocks after `PREDICT_BANK` in `course-quizzes.js`; the right answer is the longest option in 22 of 81).
 Deliberately skipped: `request-lifecycle`, whose Case step is a pixel baseline; do it together with R12.
 Rules for new prompts: one right answer, a `why` on every option, the right answer not always the longest, and the
 setup restated in `q` because the body is hidden until the learner commits or taps "Just show me".
@@ -199,3 +199,4 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
 | 2026-12-06 | R8a design studio engine + URL shortener brief | `course-studio.js`, `studio.js`, `studio-run.js`, `render/studio.js`, `S.studio` (`cleanStudio`), home Design studio row (locked until the brief's lesson is done), `data-act="studio"` actions, 65 tests, phone gate walks all stages. Reference scene found by `sceneTitle` (quiz injection shifts step indexes). Next: R8b |
 | 2026-12-06 | R8b news feed, chat and rate limiter briefs | Boxes stage now takes `crowd` and `entry` per brief; palette overlap and unique-lesson tests; 67 tests. Rate limiter has no finished-design step, so its reference is the "Many gateways, one budget" scene. Next: R8c |
 | 2026-12-06 | R8c blank brief, export check, smoke fixture | `STUDIO_BLANK` (generic self-checks, gated on the Whole Systems exam), one-liner in its own localStorage key and never exported, home row, `studio` smoke fixture, phone gate walks the blank brief; 71 tests. R8 complete. Next: R4 remainder, R9 |
+| 2026-12-07 | R4 content: 66 more predictions (81 of 83 Case steps) | `request-lifecycle` (2 Case steps) left for R12 because its Case step is a pixel baseline. 71 tests, phone gate pass. Next: R9 |

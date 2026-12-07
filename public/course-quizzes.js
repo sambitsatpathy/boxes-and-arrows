@@ -731,6 +731,356 @@ var PREDICT_BANK={
   C("Nothing, because an even spread of keys means an even load",false,"Even keys do not mean even traffic when one key is far hotter."),
   C("All four shards slow down equally as the load is shared out",false,"The load lands on the one shard that owns the key.")])}
 };
+/* PREDICT additions (R4) */
+function PB(id,o){PREDICT_BANK[id]=Object.assign(PREDICT_BANK[id]||{},o);}
+
+PB("storage-engines",{
+ "Case: how sure is “saved”?":P("A database forces its log to disk on every commit, and commits now arrive thousands of times a second. The team changes the setting to sync once a second instead. What do they trade?",[
+  C("Much higher throughput, but a crash can lose the last second of “saved” writes",true,"The dial moves between speed and durability: syncing on a timer batches the slow step and widens the loss window."),
+  C("Nothing: the log still reaches disk before each commit returns",false,"Syncing on a timer means commits return before the data is on disk."),
+  C("Throughput stays the same, and only the disk wears out faster",false,"Fewer syncs is exactly what multiplies throughput; wear is not the point.")])
+});
+PB("consistent-hashing",{
+ "Case: growing a cache cluster":P("Four cache servers pick a server with hash(key) % 4. You add a fifth and the formula becomes % 5. What happens to the cache in the next minute?",[
+  C("About 80% of keys now point at a different server and miss at once",true,"Changing the divisor remaps most keys, so the cache goes cold and the database takes the stampede."),
+  C("Only the keys that belong on the new server move, about 20%",false,"That is what consistent hashing does, not modulo hashing."),
+  C("Nothing moves, because keys stay on the server that already holds them",false,"The client recomputes the server from the formula, so the answer changes.")])
+});
+PB("unique-ids",{
+ "Case: random ids and the index":P("A table’s primary key is a random id and the B-tree index has outgrown memory. Millions of rows are inserted a day. What happens to insert speed compared with counter ids?",[
+  C("It drops several-fold, as inserts hit random cold pages",true,"Counter ids append to one warm page; random ids scatter across the whole tree and split pages everywhere."),
+  C("It stays the same, because the index is sorted either way",false,"Sorted order is the same, but where each new key lands is not."),
+  C("It speeds up, because random ids spread the writes evenly",false,"Even spread is good for shards, not for a single B-tree that has to fetch pages from disk.")]),
+ "Case: the clock steps back":P("A machine issues Snowflake ids from its clock. Time sync notices it is two seconds fast and sets the clock back two seconds. What can go wrong in the next two seconds?",[
+  C("It reuses milliseconds it already stamped, so ids repeat",true,"Snowflake ids are unique only while time moves forward. Remember the last timestamp and wait if the clock reads earlier."),
+  C("Nothing, because the sequence number in each id keeps them unique",false,"The sequence restarts for each millisecond, so a repeated millisecond can repeat the same id."),
+  C("The ids come out in the wrong order but stay unique",false,"They are not only out of order; the same timestamp and sequence can be issued twice.")]),
+ "Case: what an id gives away":P("Your order ids count up from 1. A competitor places an order on Monday (#1004) and another on Tuesday (#1250). What have they learned?",[
+  C("About 246 orders a day, and neighbouring ids to try",true,"Sequential ids leak volume and are easy to walk. Add a random public id, and always check authorization."),
+  C("Nothing useful, since an order number is only a label",false,"The difference between two ids reveals the rate."),
+  C("Only that you use a database, because ids look the same everywhere",false,"Sequential ids tell them far more than that.")])
+});
+PB("cap",{
+ "Case: “last” by whose clock?":P("The US server’s clock runs 3 seconds fast. A customer saves an address through the US copy, then corrects it two seconds later through the EU copy. The copies sync with last write wins. Which address survives?",[
+  C("The old one, because its timestamp is larger",true,"Wall clocks disagree. Order writes with version numbers or logical clocks, or keep both and merge."),
+  C("The correction, because it really was written last",false,"Last write wins goes by the stamps, and the stamps put the US write later."),
+  C("Both addresses are kept and the customer is asked to choose",false,"Last write wins keeps one value and silently drops the other.")]),
+ "Case: a payment and a like":P("One app records both likes and payments on three copies of the data. Which setting suits each, reading and writing?",[
+  C("Likes: one copy is enough. Payments: a majority for both writes and reads",true,"Pick consistency per operation, by what a wrong answer costs."),
+  C("A majority for both, so that nothing is ever wrong",false,"That slows every like and makes likes fail whenever two copies are unreachable."),
+  C("One copy for both, for the best speed",false,"A stale read of a payment could show “unpaid” for something already paid.")])
+});
+PB("consensus",{
+ "Case: the leader that paused":P("Leader B freezes for twenty seconds. A and C elect C for term 3. Then B wakes up, still believing it is leader, and is about to write to shared storage. What happens if nothing guards the write?",[
+  C("B overwrites the new leader’s work, unaware it paused",true,"Use a fencing token: storage rejects any write carrying an older term."),
+  C("B notices the pause and steps down before it writes",false,"A node has no way to notice the gap; to B, no time has passed."),
+  C("The write is rejected because only one leader can exist at a time",false,"Two nodes can believe they lead for a moment, which is why the storage must check.")])
+});
+PB("transactions",{
+ "Case: locking a row that doesn’t exist yet":P("A booking flow checks “is there a booking for seat 7?” and inserts one if not, using SELECT ... FOR UPDATE. Two buyers run it at the same instant and no booking row exists yet. What happens?",[
+  C("Both see nothing, both insert, and the seat is booked twice",true,"There is no row to lock, so FOR UPDATE protects nothing. Use serializable isolation, lock the seat row, or add a unique constraint."),
+  C("The second buyer waits for the first one’s lock and then sees the booking",false,"A lock needs an existing row to attach to."),
+  C("The database rejects the second insert on its own",false,"Without a unique constraint, two inserts into different new rows are both allowed.")]),
+ "Case: the deadlock":P("Ana locks account A and then asks for B. At the same moment Ben locks B and then asks for A. What happens?",[
+  C("Each waits for the other until the database aborts one of them",true,"Prevent it by always taking locks in the same order, such as lowest account id first."),
+  C("The second request skips ahead and both transfers succeed",false,"Each lock is held, so neither request can proceed."),
+  C("Both transfers fail and the money is returned to its original accounts",false,"Detection aborts only one transaction, which then retries.")]),
+ "Case: a lock held during a payment":P("A booking transaction locks seat 7, calls a payment provider that takes 3 seconds, then commits. On sale day many buyers hit the same hot seats. What goes wrong?",[
+  C("Waiting buyers hold connections until the pool runs dry",true,"Never wait on something slow while holding a lock or an open transaction."),
+  C("Nothing, because three seconds is quick enough for a database",false,"Three seconds is an eternity to a lock, and every waiter holds a connection."),
+  C("The payment is charged twice because the lock expires",false,"The problem is blocked buyers and an empty connection pool, not double charging.")])
+});
+
+PB("files",{
+ "Case: a 2 GB video over a phone connection":P("Phones upload 2 GB videos through your app servers to storage. Each upload takes minutes. What happens to the app servers as video uploads grow?",[
+  C("They are tied up relaying bytes, so pages slow down for everyone",true,"Let the phone upload straight to storage with a presigned URL, and keep the servers for logic."),
+  C("Nothing, because relaying a file costs almost no memory or connections",false,"Each upload holds a connection and memory for the whole transfer."),
+  C("Uploads speed up, since the servers sit in the middle of the path",false,"A middle-man cannot make the phone’s connection faster.")]),
+ "Case: rows without files, files without rows":P("Photos are stored as files in a bucket, with a row for each photo in a database. A phone loses signal after getting its upload URL, and later a user deletes a photo. What is left behind?",[
+  C("A pending row that never completes, and a file with no row still being paid for",true,"Give every row a status and run a cleanup job for stale pending rows and orphaned files."),
+  C("Nothing, because the database and the bucket always update together",false,"They are two systems, with no shared transaction."),
+  C("Only a harmless log entry, which expires after a day",false,"The orphaned file stays, costs money and may still be reachable by link.")]),
+ "Case: the bucket anyone can list":P("A developer sets a storage bucket to public so that images show up. Months later, what can a stranger do?",[
+  C("List it and download every photo, including private ones",true,"Keep buckets private and serve through signed URLs; a random name is only a last line of defence."),
+  C("Nothing, because the object names are random and unguessable",false,"Listing a public bucket reveals every name."),
+  C("View only the images the website links to",false,"Public access applies to the whole bucket, not only the linked files.")])
+});
+PB("apis",{
+ "Case: a list with 2 million items":P("An API returns a followers list in pages using ?offset=40000&limit=20. Roughly what does the database do for that request?",[
+  C("It walks past 40,000 rows, and slows deeper in the list",true,"A cursor such as “the 20 after id 9f3c” jumps straight there using an index."),
+  C("It jumps straight to row 40,000 using an index, at the same cost as page one",false,"Offsets need the rows skipped to be counted first."),
+  C("It returns all 2 million rows and lets the client cut the page",false,"The database does apply the limit, but it still has to skip the offset rows.")]),
+ "Case: renaming a field breaks old apps":P("A tidy-up renames the field name to display_name. Millions of phones still run last year’s app. What happens to those phones?",[
+  C("Their profile screens crash, since the field is gone",true,"Evolve APIs additively: add the new field, keep the old one, and remove it only when almost nobody uses it."),
+  C("They keep working, since mobile apps update themselves immediately",false,"Many users run old versions for a long time and cannot be forced to update."),
+  C("They show a blank name, and nothing else breaks",false,"A missing field often crashes code that expects it, not just shows a blank.")])
+});
+PB("queues",{
+ "Case: messages out of order":P("A queue carries account events: created, email changed, deleted. Several workers pull in parallel and one of them is slow. What can happen?",[
+  C("“Email changed” finishes after “deleted”",true,"If order matters, design for it, for example by sending one account’s events to the same worker."),
+  C("The queue guarantees order, so each event finishes in sequence",false,"Many queues give no ordering guarantee, and parallel consumers lose it even on ordered ones."),
+  C("The slow worker’s message is dropped, and the others carry on",false,"Messages are not dropped for being slow; they finish late.")])
+});
+PB("pubsub",{
+ "Case: saved, but never announced":P("The order service saves an order to its database, then publishes an OrderPlaced event. It crashes between the two steps. What do other services see?",[
+  C("No event arrives: no email, stock or points",true,"Use a transactional outbox: write the event in the same transaction as the order, then relay it."),
+  C("The event is sent automatically when the service restarts",false,"Nothing remembers that an event was owed."),
+  C("The order is rolled back, so everything stays consistent",false,"The order was already committed before the crash.")]),
+ "Case: replaying history":P("Analytics finds a bug that miscounted revenue for the last 30 days. Events come over a log-based bus that keeps weeks of history. What can analytics do?",[
+  C("Fix its code, rewind 30 days and reprocess alone",true,"Each subscriber has its own position in the log, so one can replay while the rest carry on."),
+  C("Nothing, because events are gone once they have been consumed",false,"That is true of a classic queue, not a retained log."),
+  C("Ask every other subscriber to replay as well, to keep them consistent",false,"Subscribers keep independent positions, so there is no need to involve them.")])
+});
+PB("realtime",{
+ "Case: Alice’s phone is offline":P("Alice goes into the subway and her connection drops while Bob keeps sending messages. What makes sure she gets them?",[
+  C("Messages are stored first, and she fetches what she missed when she reconnects",true,"Live delivery is an optimisation; the stored message is the source of truth."),
+  C("The server keeps her socket open until she comes back online",false,"A dropped socket cannot be held open for a phone that is gone."),
+  C("Bob’s app resends each message until she answers",false,"Bob may be offline too, so the server must hold the messages.")])
+});
+PB("redundancy",{
+ "Case: the bug that’s everywhere at once":P("A new release with a bug is rolled out to every app server in both zones at once. Each zone has several copies of the service. What happens?",[
+  C("Every copy crashes on the same request",true,"Identical copies fail identically. Roll out gradually to limit a bad change."),
+  C("The second zone takes over, because zones fail independently",false,"Zones are independent for hardware faults, not for code you deploy to both."),
+  C("Only one server fails, and the load balancer routes around it",false,"All of them share the same bug, so there is nowhere to route.")])
+});
+PB("rate-limiting",{
+ "Case: one customer’s 10,000 users":P("One customer’s nightly import has 10,000 users, each under their personal limit, together using 70% of your capacity. What do other customers notice?",[
+  C("They slow down every night, because per-user limits cannot see the total",true,"Add per-tenant limits sized by plan, on top of the per-user limits."),
+  C("Nothing, because each user is within their limit",false,"Each limit is fine alone; together they take most of the capacity."),
+  C("The customer is blocked automatically as a bad actor",false,"No limit is exceeded, so nothing triggers a block.")])
+});
+PB("observability",{
+ "Case: 3 a.m. — errors spike":P("At 03:12 checkout errors jump from 0.1% to 6%. The dashboard points at inventory, and a config change to inventory went out at 03:10. What should the engineer do first?",[
+  C("Roll the change back to restore service, then investigate",true,"Mitigate first and find the root cause afterwards; “what changed?” is the first question."),
+  C("Find the root cause before touching anything, to avoid a hasty fix",false,"Every minute of investigation is another minute of 6% errors."),
+  C("Restart every checkout server to clear the errors",false,"The fault is upstream of checkout, and a restart does not undo the change.")])
+});
+
+PB("microservices",{
+ "Case: the distributed monolith":P("A company splits its monolith into twelve services but they keep reading each other’s tables, and every feature needs changes in five services released together. How do releases go?",[
+  C("Slower than before, with network costs added to the coupling",true,"If services must deploy together, they are one service. Boundaries come first; the split second."),
+  C("Faster, because each service is smaller and can be built independently",false,"Independence only comes from clean boundaries, which they never made."),
+  C("About the same, because the code is just in different places",false,"The network and the lock-step releases add real cost on top.")]),
+ "Case: the order-history page":P("The order-history page lists each order with product names and photos. Orders now live in one service and products in another, with no joins across services. If Orders fetches each product separately for 20 orders, what are the problems?",[
+  C("20 calls: the page is slow and depends on Catalog",true,"Screens that combine many services are where microservices hurt; plan batch calls or a read model up front."),
+  C("None, because small calls between services are cheap and reliable",false,"Twenty network calls add latency, and each one can fail."),
+  C("Only the first call is slow, and the rest come from the same connection",false,"A shared connection does not remove the per-call latency or the dependency.")]),
+ "Case: an API change breaks a neighbour":P("The Payments team renames amount to amount_cents. Their own tests pass and they deploy. What happens to the Orders service?",[
+  C("Every checkout fails, since Orders reads amount",true,"Consumer-driven contract tests in Payments’ build would have blocked the change in CI."),
+  C("Nothing, because Orders keeps working until its next release",false,"Orders calls the live API, so it breaks the moment Payments deploys."),
+  C("The deployment is stopped automatically as a breaking change",false,"Nothing checks for that unless contracts are run in CI.")])
+});
+PB("service-discovery",{
+ "Case: traffic before it’s ready":P("A new instance registers the moment its process starts, before it has opened database connections or warmed its caches. What do callers experience?",[
+  C("It takes a full share of traffic at once and times out",true,"Alive is not ready. Register only after a readiness check passes, and ramp traffic up slowly."),
+  C("Nothing, because the registry waits until the instance is healthy",false,"It registered itself immediately, so nothing was waiting."),
+  C("Requests are retried on other instances, with no errors reaching users",false,"Some retries help, but a third of payment calls still time out.")])
+});
+PB("sagas",{
+ "Case: crash and resume":P("The orchestrator crashes right after Hotels booked a room but before it saved that fact. On restart it sees “hotel: pending”. What happens without any safeguard?",[
+  C("It repeats the booking request, and the traveller may pay twice",true,"Give every step an idempotency key so Hotels returns the existing booking."),
+  C("It knows the hotel is booked from the earlier reply and skips it",false,"The fact was never saved, so it has nothing to go on."),
+  C("It cancels the whole saga and starts again from the beginning",false,"A bare restart cannot tell what already happened, so it simply resends.")]),
+ "Case: the undo itself fails":P("A car cannot be rented, so the saga cancels the hotel, but the hotel’s API is down. What should the saga do?",[
+  C("Retry the cancellation with backoff until it succeeds",true,"Compensations must be safe to repeat, and a stuck one should alert a person."),
+  C("Give up and leave the room booked, since the saga has already failed",false,"The traveller would pay for a room they can never use."),
+  C("Roll the whole saga forward and book a different car instead",false,"Changing the plan does not clear the hotel booking that still needs cancelling.")]),
+ "Case: a timeout means “unknown”":P("The call to rent a car times out. What does the saga know about the booking?",[
+  C("Nothing: it may or may not exist, so ask or retry with the same key",true,"Treat every remote step as succeeded, failed or unknown."),
+  C("It failed, so the saga should compensate right away",false,"Compensating blindly might cancel something that never existed, or miss one that did."),
+  C("It succeeded, because the request was sent",false,"Sending a request proves nothing about the outcome.")])
+});
+PB("batch-stream",{
+ "Case: one video, one exhausted reducer":P("One video went viral and holds 40% of yesterday’s views. A batch job splits work by video id across 100 reducers. What happens to the run time?",[
+  C("One reducer grinds for hours while the other 99 finish in minutes",true,"Skew: a key split only balances when the keys are balanced. Look for one task far slower than the rest."),
+  C("The work spreads evenly, because every reducer gets a share of the data",false,"All views of one key go to the same reducer."),
+  C("The job finishes faster, since popular keys are cached",false,"Caching does not divide up one key’s work.")]),
+ "Case: late and duplicate events":P("A phone uploads its views two hours late, and a flaky network makes some phones send the same event twice. What must a stream processor do to count correctly?",[
+  C("Event time, a watermark, and event ids to drop duplicates",true,"Exactly-once means checkpoints plus idempotent writes."),
+  C("Count each event when it arrives and trust that every one is unique",false,"Arrival time puts old events in the wrong window, and duplicates are double counted."),
+  C("Wait until the end of the day before counting anything",false,"That is batch processing, not a streaming answer.")]),
+ "Case: the processor falls behind":P("A live stream triples traffic for an hour and the stream processor cannot keep up. Events pile up in the stream. What is the effect?",[
+  C("Nothing is lost, but dashboards and fraud checks run late",true,"Consumer lag is the key health metric; alert on it in seconds or events."),
+  C("The stream drops the oldest events once the processor is overloaded",false,"The stream retains events, so they wait."),
+  C("The processor skips ahead automatically to stay in real time",false,"Skipping events would lose data, and it does not do that by itself.")]),
+ "Case: counting unique viewers":P("Counting unique viewers exactly means remembering every id: 50 million of them for a popular video, per window. What is the alternative?",[
+  C("A HyperLogLog sketch, which estimates distinct ids in about 12 KB within 1%",true,"Approximate algorithms trade a tiny error for enormous savings, and their sketches merge."),
+  C("Count only the first thousand viewers and scale it up",false,"A sample from the start gives a biased estimate."),
+  C("Count total views instead, which is the same thing",false,"Views and unique viewers are different numbers.")])
+});
+PB("authentication",{
+ "Case: the forgotten-password flow":P("A reset form says “no account with that email” when the email is unknown, and the reset token never expires. What can an attacker do?",[
+  C("Learn which emails exist, and reuse old tokens",true,"Use one reply either way, a random single-use token valid for 15 minutes, and sign out other sessions."),
+  C("Nothing important, because they would still need the password",false,"Reset is a second way in, and it skips the password."),
+  C("Lock every user out, because the form is public",false,"The form leaks information; it does not lock anyone out.")]),
+ "Case: a perfect fake login page":P("Alice types her password and a one-time code on a pixel-perfect fake login page, which relays both to the real site within seconds. What does the attacker get?",[
+  C("Alice’s session, since the code worked for the real site",true,"One-time codes stop stolen passwords, not live relaying. Phishing-resistant keys check the site’s address."),
+  C("Nothing, because the code is valid only for one sign-in",false,"The attacker used it straight away, before it was spent."),
+  C("Only her password, which cannot be used without the code",false,"They forwarded the code too, in real time.")]),
+ "Case: a stolen token":P("A bug writes request headers to the logs and an attacker finds Alice’s token. The token never expires. What can they do?",[
+  C("Act as Alice indefinitely, until the token is revoked",true,"Use short-lived access tokens plus a refresh token that can be revoked."),
+  C("Nothing, because the token only works from Alice’s device",false,"A bearer token works for whoever holds it."),
+  C("Use it once, since tokens are single-use",false,"Ordinary tokens are valid for repeated requests.")])
+});
+
+PB("authorization",{
+ "Case: “role”: “admin”":P("Eve edits her own profile. The API saves every field in the JSON body, and she adds \"role\": \"admin\" to the request. What happens?",[
+  C("She promotes herself to admin",true,"Each endpoint needs an allow-list of writable fields; roles change only through an admin-only endpoint."),
+  C("The request is refused, because she is not allowed to change her role",false,"Editing her profile was allowed, and the extra field was saved with it."),
+  C("Her role is ignored, because profiles have no role field",false,"The role is a real field on the user model, so it is saved.")]),
+ "Case: a service with keys to everything":P("The reports service connects to the database with the admin account. A SQL-injection bug is found in a report filter. What can the attacker reach?",[
+  C("Every table, including users, password hashes and payment details",true,"A component’s permissions set the blast radius of its bugs; give it only what it needs."),
+  C("Only invoices, because that is what reports query",false,"The account has admin rights, so the injected query can read anything."),
+  C("Nothing, because injected queries run as the end user",false,"They run as the service’s database account.")]),
+ "Case: the confused deputy":P("Alice asks for a report of invoices over $10,000. The reports service queries using its own identity, which may read every tenant’s invoices. What does Alice’s report contain?",[
+  C("Invoices from other tenants too, since the service used its own authority",true,"When a service acts for a user, apply the user’s permissions, not the service’s."),
+  C("Only her own invoices, because she asked for her own report",false,"The query was run with the service’s wide access, not hers."),
+  C("An error, because the API checks the service’s tenant first",false,"The service’s identity has no tenant restriction to fail on.")])
+});
+PB("encryption",{
+ "Case: the certificate expired at 3 a.m.":P("A certificate is renewed by hand once a year by someone who has since left. At 03:00 it expires. What do users see?",[
+  C("A full-page security warning, and most of them leave",true,"Automate renewal with ACME and alert 30 days before expiry."),
+  C("Nothing, because browsers allow a short grace period",false,"Browsers show the warning the moment it expires."),
+  C("A slower site, because traffic falls back to unencrypted HTTP",false,"Browsers block the page rather than quietly downgrade.")]),
+ "Case: a secret in the code":P("A developer hard-codes a payment API key in a public repository to test something, then deletes the line a minute later. What is the key’s status?",[
+  C("Compromised: bots find keys in minutes, and git history keeps the old line",true,"Revoke the key and issue a new one; treat any secret that touched git as leaked."),
+  C("Safe, because the line was deleted before anyone noticed",false,"The commit stays in history, and bots scan constantly."),
+  C("Safe, because API keys only work from known IP addresses",false,"Most keys work from anywhere unless restricted.")]),
+ "Case: card numbers — tokenize them":P("A shop must handle card numbers. It can encrypt them in its own database, or send them to a payment provider and keep only a token. What is the difference?",[
+  C("With tokens it never holds the card numbers, so a breach gives a thief nothing of value",true,"The safest sensitive data is data you never store."),
+  C("There is none, because encrypted data is as safe as not holding it",false,"If you hold encrypted cards, you still carry the compliance burden and the key risk."),
+  C("Tokens are weaker, because the provider can see the numbers",false,"The provider is built and certified to hold them.")])
+});
+PB("testing",{
+ "Case: the flaky test":P("An end-to-end test waits a fixed two seconds for an email and fails about one run in twenty. The team gets used to pressing “re-run”. What is the long-term cost?",[
+  C("A real failure gets re-run too, and shipped",true,"Wait for a condition instead of a fixed time, and fix or delete flaky tests."),
+  C("None, because a retry that passes proves the code is fine",false,"A pass after retries hides a real failure that happens one run in twenty."),
+  C("The test finishes faster, because retries run in parallel",false,"The cost is trust, not speed.")])
+});
+PB("cicd",{
+ "Case: the migration that breaks the old version":P("v42 renames a column from name to full_name, and the migration runs while most servers still run v41. What do the v41 servers do?",[
+  C("They ask for name and get errors until they are updated",true,"Use expand and contract so every step works with both versions."),
+  C("They keep working, because the database keeps both column names",false,"A rename removes the old name."),
+  C("They restart on v42 automatically as soon as the column changes",false,"Servers do not update because the schema changed.")])
+});
+PB("hld-lld",{
+ "Case: designing at the wrong level":P("In a design interview, one candidate spends twenty minutes on class diagrams and never mentions 40,000 courier updates a second. What went wrong?",[
+  C("They dived into detail before the requirements, numbers and high-level design",true,"Work top-down, then dive only where the hard problems are."),
+  C("Nothing: class diagrams are the best way to show a design",false,"Class diagrams fit a deep dive, not the first twenty minutes."),
+  C("They should have started with the database schema instead",false,"A schema is one step, and it also comes after requirements and estimates.")])
+});
+PB("design-url-shortener",{
+ "Case: codes you can count":P("Short codes come out in counter order: tn1e, tn1f, tn1g. What can someone do?",[
+  C("Walk the whole code space and harvest every link ever made",true,"Scramble ids with a keyed permutation, or use random codes; real privacy needs access control."),
+  C("Nothing, since codes are too short to guess",false,"Ordered codes make guessing trivial: just add one."),
+  C("Only find links created by one user",false,"Counter codes mix every user’s links in one sequence.")]),
+ "Case: spammers love shorteners":P("A script creates 5,000 links a minute that point at fake bank pages. What happens to your service if nothing stops it?",[
+  C("Your domain is blocklisted and all links stop working",true,"Defend in layers: rate limits, destination checks and expiring links."),
+  C("Only the spammer’s own links are blocked, and others stay fine",false,"Blocklists treat the whole domain as the source."),
+  C("The load balancer drops the extra traffic automatically",false,"Link creation is ordinary traffic, so nothing drops it.")])
+});
+PB("design-news-feed",{
+ "Case: fifty million followers":P("A pop star with 50 million followers posts, and the feed pushes the post into every follower’s list at 100,000 writes a second. What happens?",[
+  C("The fan-out takes over eight minutes and delays everyone else’s posts behind it",true,"One hot key overwhelms a design tuned for the average account."),
+  C("It finishes in a few seconds, since cache writes are cheap",false,"50 million writes at 100,000 a second take 500 seconds."),
+  C("Only the star’s followers are delayed, and others are unaffected",false,"They share one queue, so other posts wait behind it.")]),
+ "Case: feeds nobody reads":P("A third of Ana’s followers opened the app this month. The feed still pushes her posts to all of them. What is the cost?",[
+  C("Memory fills with lists nobody will read",true,"Fan out only to recently active followers, and rebuild by pull when others return."),
+  C("None, because unused lists are removed by the cache automatically",false,"They sit there until they expire or are evicted."),
+  C("Active followers receive posts more slowly, though inactive ones do not",false,"The waste is memory and work, not a difference in delivery speed.")]),
+ "Case: the feed cache is wiped":P("A bad deploy flushes the whole feed cache. What has been lost, and what is the danger?",[
+  C("Nothing of value; the risk is a rebuild stampede",true,"Rebuild lazily, cap concurrent rebuilds, and serve a thinner feed meanwhile."),
+  C("Every user’s posts and followers, which must be restored from backup",false,"Posts and the follow graph are the truth, and they are untouched."),
+  C("The feed code, because the cache holds the application state",false,"A cache holds derived data, not the code.")])
+});
+
+PB("design-chat",{
+ "Case: Bob is in a tunnel":P("Bob’s phone loses signal while Alice sends him messages. The messages are already stored. How does he catch up when he reconnects?",[
+  C("His app sends its last seen position and the server replies with everything after it",true,"Sync by cursor works for a five-second gap, a week offline, or a new device."),
+  C("The server replays every message it tried to deliver while he was away",false,"It does not track failed deliveries; it only holds the stored messages."),
+  C("Alice’s app resends the messages once Bob is back online",false,"Alice may be offline herself, so the server holds the truth.")]),
+ "Case: sent twice, shown once":P("Alice sends a message in a lift. The server stores it but the acknowledgement is lost, so her app retries. What shows up on Bob’s screen?",[
+  C("One message, if each carries a unique id",true,"At-least-once delivery plus idempotent receivers looks like exactly once."),
+  C("Two copies, because the server received it twice",false,"A reused id lets the server spot the repeat and acknowledge again."),
+  C("Nothing, because the failed acknowledgement cancels the message",false,"The message was already stored before the reply was lost.")]),
+ "Case: a gateway dies":P("A gateway crashes and 200,000 sockets drop at once. All the apps try to reconnect in the same second. What is the risk?",[
+  C("The surviving gateways may be knocked over by the reconnect storm",true,"Apps reconnect with exponential backoff and jitter, and gateways are drained gently on deploys."),
+  C("Messages sent during the crash are lost for good",false,"Every message is stored before delivery, so none are lost."),
+  C("Nothing, because load balancers hold connections for crashed servers",false,"The sockets are gone; the apps have to establish new ones.")])
+});
+PB("guarantees-tradeoffs",{
+ "Case: the dispatcher’s location update":P("A driver’s app sends GPS every 5 seconds. Which promise comes first for that update?",[
+  C("Availability: dispatch must always accept it, and the map may lag a few seconds",true,"The promise chooses the store: an always-writable append-only log beats a strongly consistent one."),
+  C("Strong consistency, so every map shows the exact position",false,"A pin a few seconds behind harms no one, while an unavailable dispatch strands riders."),
+  C("Durability, so every position is kept forever",false,"A lost update only freezes a pin briefly.")])
+});
+PB("consistency-in-practice",{
+ "Case: flash-sale inventory":P("100 units, 100,000 buyers, and the page shows “94 left”. Two people try to buy the last unit at once. Where must the system be strict?",[
+  C("The counter that decides who gets the unit, while the “left” display may lag",true,"Spend strong consistency exactly where it matters."),
+  C("The “94 left” display, so every shopper sees the exact count",false,"A cache a second behind harms no one, so strictness there is wasted."),
+  C("Nowhere, because a rare double sale can be fixed with an apology",false,"Overselling the last unit is the one thing the counter exists to prevent.")])
+});
+PB("scaling-judgement",{
+ "Case: sticky sessions":P("A shopping cart lives in one server’s memory, and the load balancer always sends Alice to that server. What happens when that server dies?",[
+  C("Her cart is gone, and the server is hard to replace",true,"Move the cart to a shared store so servers are stateless again."),
+  C("The cart moves to another server, which was also keeping a copy",false,"Nothing replicated the memory of the dead server."),
+  C("Nothing, because sticky sessions guarantee the server stays up",false,"Stickiness is only a routing rule; it does not keep servers alive.")])
+});
+PB("tcp-udp",{
+ "Case: a video call":P("A video call sends live frames and also setup messages about who is where. What happens if both ride UDP?",[
+  C("Lost setup messages can break the call, and live frames would not suffer",true,"Control goes on TCP, live media on UDP."),
+  C("Nothing, since UDP is fast enough to resend lost packets",false,"UDP never resends, which is why reliable control belongs elsewhere."),
+  C("Frames arrive more slowly, because UDP adds acknowledgements",false,"UDP has no acknowledgements; that is how it stays quick.")])
+});
+PB("dns",{
+ "Case: you changed your server's IP":P("You move to a new server and switch the DNS record, but the old TTL was 24 hours. What do users experience?",[
+  C("Many keep reaching the old server until their cached answer expires",true,"Lower the TTL a day before the move, switch, then raise it again."),
+  C("They all reach the new server at once, since DNS updates are instant",false,"Resolvers keep the old answer until the TTL expires."),
+  C("They get errors until every resolver is restarted",false,"Cached answers expire on their own; they work, but point to the old box.")])
+});
+PB("proxies",{
+ "Case: SSL termination":P("Each backend server decrypts its own HTTPS traffic and holds its own certificate. What does terminating TLS at the reverse proxy change?",[
+  C("The proxy decrypts once; backends need no certificates",true,"Terminate TLS once at the edge."),
+  C("The traffic stays encrypted all the way, with no extra cost anywhere",false,"Inside the network it travels as plain HTTP unless you re-encrypt."),
+  C("Nothing, since every request must be decrypted again at each backend",false,"That is the cost termination removes.")])
+});
+PB("api-gateway",{
+ "Case: mobile vs web":P("One backend serves both a mobile app and a web app. Which problem appears?",[
+  C("Too chatty for mobile or too thin for web",true,"Give each client its own backend for frontend (BFF)."),
+  C("Nothing, because both clients can ignore the fields they do not need",false,"Mobile still pays for the bytes, battery and data."),
+  C("The web app breaks because it needs a smaller payload",false,"Web is the one that wants richer detail.")])
+});
+PB("circuit-breaker",{
+ "Case: payments is down":P("The payments service dies, and without a breaker every checkout waits 30 seconds on it. What happens to the rest of the site?",[
+  C("Threads pile up and the whole site slows, even pages that do not need payments",true,"A breaker fails fast and contains the failure."),
+  C("Only checkout pages fail, and everything else carries on as usual",false,"Waiting calls hold threads shared with the other pages."),
+  C("Requests are retried automatically until payments comes back",false,"Waiting and retrying makes the pile-up worse.")])
+});
+PB("backpressure",{
+ "Case: a flash sale":P("100,000 requests arrive but capacity is 10,000. The system queues all of them. What is the outcome?",[
+  C("The queue grows, everyone waits and times out, and even the 10,000 are served late",true,"Shed the excess at the edge, keep the queue bounded, and serve what you can well."),
+  C("Everyone is served, but a little slower",false,"A queue without a limit grows faster than it drains."),
+  C("The extra requests are dropped by the servers, so nothing else suffers",false,"Servers do not drop them cleanly; they queue up and time out.")])
+});
+PB("event-sourcing",{
+ "Case: an audit-heavy ledger":P("Compliance needs every change recorded, and users need an instant balance. How can one design give both?",[
+  C("An immutable event log for the audit trail, plus a read view for the balance",true,"Audit and speed from the same events, via two models."),
+  C("Store only the current balance and keep a log file on the side",false,"A side log can drift from the balance and is not the source of truth."),
+  C("Recompute every balance from all events on each request",false,"Replaying the whole history is far too slow for an instant balance.")])
+});
+PB("normalization",{
+ "Case: a product page":P("A product page joins three tables on every view. The team embeds the category name and review count inside the product document. What is the trade?",[
+  C("One fast read, but copies must be kept in sync",true,"Fast reads in exchange for keeping copies in sync."),
+  C("Faster reads and nothing to keep in sync, since the data is stored once",false,"Embedding copies the data, so it exists in more than one place."),
+  C("Slower reads, since a larger document takes longer to load",false,"One lookup replaces three joins, so reads get faster.")])
+});
+PB("geohashing",{
+ "Case: ride-hailing dispatch":P("A rider needs nearby drivers among millions of points. How does a geohash index find them?",[
+  C("It queries the rider’s cell and its neighbours, an index lookup rather than a scan",true,"A quadtree adapts better where density varies."),
+  C("It computes the distance to every driver and sorts by it",false,"That is a full scan, which does not hold up at millions of points."),
+  C("It searches only the rider’s own cell, which always has enough drivers",false,"A rider near a cell edge would miss drivers just across it.")])
+});
+
 
 
 /* ---------- R5 additions: typed questions tagged to lesson goals ----------
