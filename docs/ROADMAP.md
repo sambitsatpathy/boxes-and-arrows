@@ -30,7 +30,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R7 | Next | Move units 11 and 12 to where their topics belong; split Data & Storage | Done | S-M | none |
 | R8 | Next | Design studio: blank brief, guided steps, self-check against a reference design | Done | L | R5 |
 | R9 | Later | Glossary, search, placement check, visible export and import | Done | M | none |
-| R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Todo | M | R9 |
+| R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Dropped | M | R9 |
 | R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
 | R1c | Now | Phone layout audit (320-430px): no sideways scroll, footer buttons on one line, answer feedback visible | Done | S | none |
 | R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
@@ -201,3 +201,4 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
 | 2026-12-06 | R8c blank brief, export check, smoke fixture | `STUDIO_BLANK` (generic self-checks, gated on the Whole Systems exam), one-liner in its own localStorage key and never exported, home row, `studio` smoke fixture, phone gate walks the blank brief; 71 tests. R8 complete. Next: R4 remainder, R9 |
 | 2026-12-07 | R4 content: 66 more predictions (81 of 83 Case steps) | `request-lifecycle` (2 Case steps) left for R12 because its Case step is a pixel baseline. 71 tests, phone gate pass. Next: R9 |
 | 2026-12-07 | R9 glossary, search, test-out placement, visible export/import | `glossary.js` (89 terms), `render/find.js`, Search button and Export/Import buttons on home, "Test out" on locked sections (`placed` exam records; Continue skips placed units). 74 tests; phone gate walks find view. The phone gate now taps the resume row, because on a 320px phone the hero Continue button can sit under the sticky bar after the boot scroll. Next: R10 |
+| 2026-12-08 | R10 dropped | Owner: the app is a self-learning tool, so there is no teacher support (no instructor notes, discussion prompts or report page). Printable recaps are not wanted either. Next: R11 |
