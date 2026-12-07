@@ -15,7 +15,8 @@ import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
 import {openStudio, studioOp, studioInput, studioKey, studioNote} from "./studio-run.js";
 import {renderStudio} from "./render/studio.js";
-import {UNITS, session, nextLesson, dayKey} from "./state.js";
+import {renderFind, findResultsHTML} from "./render/find.js";
+import {UNITS, session, nextLesson, dayKey, lessonUnit} from "./state.js";
 
 /* The app owns the reader's scroll position: boot lands instantly on the resume
    row. If the browser restores the pre-reload offset afterwards, that landing is
@@ -96,6 +97,7 @@ function rerender(){
   if(session.view==="lesson")renderStep();
   else if(session.view==="result"){if(session.lastResult)renderResult(session.lastResult);else renderHome();}
   else if(session.view==="studio")renderStudio();
+  else if(session.view==="find")renderFind();
   else if(session.view==="reviewdone")renderReviewDone();
   else renderHome({keepScroll:true});
 }
@@ -122,6 +124,14 @@ bindEvents(app, {
   reveal: revealPredict,
   next: goNext,
   prev: goPrev,
+  find: function(){session.notice="";renderFind();},
+  findQuery: function(v){
+    session.findQuery=v;
+    var box=document.getElementById("find-results");
+    if(box)box.innerHTML=findResultsHTML(v);
+  },
+  openLesson: function(id){startLesson(id,lessonUnit(id));},
+  placeOut: function(ui){session.notice="";startExam(ui,true);},
   studio: studioOp,
   openStudio: openStudio,
   studioInput: studioInput,

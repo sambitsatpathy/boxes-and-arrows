@@ -27,11 +27,13 @@ try {
     page.on("request", (r) => (/fonts\.(googleapis|gstatic)/.test(r.url()) ? r.abort() : r.continue()));
     await page.goto(URL_BASE, {waitUntil: "load"});
     await page.waitForSelector("#app [data-act]");
-    await sleep(1900);                                 /* splash minimum */
+    await page.waitForFunction(() => !document.getElementById("splash"), {timeout: 6000});   /* splash handover (1.2-2.5 s) */
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
     if ((await overflow()) > 0) fail(w, "home scrolls sideways by " + (await overflow()) + "px");
-    await page.click('#app [data-act="continue"], #app [data-act="open"]');
+    /* Boot lands on the resume row, so the hero's Continue may sit under the sticky bar at 320px:
+       open the resume lesson through its row, which is what a learner would tap. */
+    await page.click('#app .resume-target [data-act="open"], #app [data-act="open"]');
     await sleep(300);
     if ((await overflow()) > 0) fail(w, "lesson scrolls sideways");
     for (let i = 0; i < 9; i++) { await page.keyboard.press("ArrowRight"); await sleep(60); }
@@ -150,6 +152,16 @@ try {
       await op("next"); await sleep(100);
     }
     await chk("blank review");
+    /* Search and glossary: results lists and long definitions must not scroll sideways. */
+    await page.evaluate(() => document.querySelector('[data-act="home"]').click());
+    await page.waitForSelector('[data-act="find"]');
+    await sleep(200);
+    await page.evaluate(() => document.querySelector('[data-act="find"]').click());
+    await page.waitForSelector("[data-find]");
+    await chk("find glossary");
+    await page.type("[data-find]", "cache");
+    await sleep(150);
+    await chk("find results");
     console.log("ok " + w + "x" + h);
     await ctx.close();
   }

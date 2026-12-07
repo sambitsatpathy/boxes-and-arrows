@@ -1,0 +1,53 @@
+/* Search and glossary view (R9). Typing updates only #find-results, never the input. */
+import {LESSONS, session, byId, lessonUnit, unitUnlocked} from "../state.js";
+import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
+import {mascotHide} from "./mascot.js";
+import {searchGlossary, searchLessons, tokens} from "../glossary.js";
+
+function openBtn(id, label) {
+  var ui = lessonUnit(id), L = byId(id);
+  if (!L) return "";
+  var ok = ui >= 0 && unitUnlocked(ui);
+  return '<button class="btn ghost st-open" data-act="openlesson" data-id="' + esc(id) + '"' + (ok ? "" : " disabled") + ">" +
+    esc(label || L.title) + (ok ? "" : " (locked)") + "</button>";
+}
+export function findResultsHTML(q) {
+  var qq = String(q || ""), has = tokens(qq).length > 0, h = "";
+  var terms = searchGlossary(qq), lessons = has ? searchLessons(qq, LESSONS, 12) : [];
+  if (has && !terms.length && !lessons.length) return '<p class="small st-none" role="status">Nothing matches “' + esc(qq) + "”. Try a shorter word.</p>";
+  if (lessons.length) {
+    h += '<h2 class="st-h">Lessons</h2><div class="lessons">';
+    lessons.forEach(function(id) {
+      var L = byId(id), ui = lessonUnit(id), ok = unitUnlocked(ui);
+      h += '<button class="lrow' + (ok ? "" : " locked") + '" data-act="openlesson" data-id="' + esc(id) + '"' + (ok ? "" : " disabled") + ">" +
+        '<span class="idx">' + ic("boxes") + '</span><span class="tt"><b>' + esc(L.title) + "</b><span>" + esc(L.summary) + "</span></span>" +
+        (ok ? '<svg class="ic caret"><use href="#i-next"/></svg>' : ic("lock")) + "</button>";
+    });
+    h += "</div>";
+  }
+  if (terms.length) {
+    h += '<h2 class="st-h">' + (has ? "Glossary" : "Glossary, A to Z") + '</h2><dl class="st-gloss">';
+    terms.forEach(function(g) {
+      h += "<div class=\"st-term\"><dt>" + esc(g.t) + "</dt><dd>" + esc(g.d) + " " + openBtn(g.l, "Learn it in “" + (byId(g.l) ? byId(g.l).title : g.l) + "”") + "</dd></div>";
+    });
+    h += "</dl>";
+  }
+  return h;
+}
+export function renderFind() {
+  mascotHide();
+  session.view = "find";
+  var h = topBar() +
+    '<div class="lhead" style="--uc:var(--u1)"><div class="wrap lheadin">' +
+      '<button class="iconbtn" data-act="home" aria-label="Back to course">' + ic("back") + "</button>" +
+      '<div class="who"><b>Search and glossary</b><span>Find a lesson or a term</span></div></div></div>' +
+    noticeBar() + '<div class="wrap lbody" style="--uc:var(--u1)">' +
+    '<label class="st-field"><span>Search the course</span><input class="st-in" type="search" data-find="1" autocomplete="off" ' +
+      'placeholder="cache, sharding, idempotency…" aria-label="Search lessons and glossary" value="' + esc(session.findQuery || "") + '"></label>' +
+    '<div id="find-results" aria-live="polite">' + findResultsHTML(session.findQuery) + "</div></div>";
+  app.innerHTML = h;
+  measureTop();
+  window.scrollTo(0, 0);
+  focusAfterRender("title");
+  return true;
+}

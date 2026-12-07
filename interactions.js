@@ -25,12 +25,18 @@ export function bindEvents(app, actions) {
     else if (a === "prev") actions.prev();
     else if (a === "studio") actions.studio(t.dataset.op, t.dataset.v);
     else if (a === "openstudio") actions.openStudio(t.dataset.id);
+    else if (a === "find") actions.find();
+    else if (a === "openlesson") actions.openLesson(t.dataset.id);
+    else if (a === "export") actions.exportProgress();
+    else if (a === "import") actions.importProgress();
+    else if (a === "placeout") actions.placeOut(+t.dataset.ui);
   });
   /* Typed estimates: keep a draft, never re-render (it would drop the caret). */
   app.addEventListener("input", function(e) {
     var t = e.target;
     if (t && t.matches && t.matches("[data-num]")) actions.studioInput(t.dataset.num, t.value);
     else if (t && t.matches && t.matches("[data-note]")) actions.studioNote(t.value);
+    else if (t && t.matches && t.matches("[data-find]")) actions.findQuery(t.value);
   });
   document.addEventListener("keydown", function(e) {
     /* Typing in a field must never trigger shortcuts (Shift+E, digits, arrows). */

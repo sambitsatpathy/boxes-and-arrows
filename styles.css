@@ -462,3 +462,11 @@ button:disabled{cursor:not-allowed}
 .studio .lrow .idx .ic{width:18px;height:18px}
 .st-note{width:100%;box-sizing:border-box;min-height:72px;resize:vertical;font:600 16px/1.4 var(--font-display)}
 .st-checks .st-chip{flex:1 1 100%}
+
+/* ---------- search and glossary (R9) ---------- */
+.st-h{font:800 18px var(--font-display);margin:22px 0 8px}
+.st-gloss{margin:0;display:grid;gap:12px}
+.st-term dt{font:800 16px var(--font-display)}
+.st-term dd{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.st-open{display:block;margin-top:6px;min-height:44px;text-align:left}
+.st-none{margin:16px 0}

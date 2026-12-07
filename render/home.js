@@ -10,7 +10,8 @@ function examBand(ui){
   var n=examCount(ui);
   var h='<div class="examband'+(unlocked?"":" locked")+'" style="--uc:var(--u'+(ui+1)+')"><div class="eb-in">';
   if(!unlocked){
-    h+='<div class="eb-txt"><b>Section locked</b><span>Pass the previous section exam to unlock</span></div>';
+    h+='<div class="eb-txt"><b>Section locked</b><span>Pass the previous exam, or test out of it now</span></div>';
+    if(ui>0&&examCount(ui)>0)h+='<button class="btn ghost eb-btn" data-act="placeout" data-ui="'+ui+'">'+ic("flag")+'Test out</button>';
   }else{
     h+='<div class="eb-txt"><b>Section exam'+(passed?' · passed':'')+'</b><span>'+n+' question'+(n===1?"":"s")+' · pass at 70%</span></div>';
     h+='<button class="btn eb-btn" data-act="exam" data-ui="'+ui+'">'+ic(passed?"route":"flag")+(passed?"Retake":"Start exam")+'</button>';
@@ -70,6 +71,7 @@ export function renderHome(opt){
     h+='<p class="small">Course complete. Replay any lesson or review to keep it sharp.</p>';
   }
   var due=reviewDue();
+  h+='<button class="btn ghost wide" data-act="find">'+ic("eye")+' Search and glossary</button>';
   h+='<button class="btn ghost wide" data-act="review">'+ic("flame")+' Review'+
     (due?'<span class="duechip" aria-label="'+due+' questions due">'+due+' due</span>':'')+'</button>';
   h+='</div>';
@@ -125,7 +127,7 @@ export function renderHome(opt){
   }
   h+='</div>';
 
-  h+='<div class="wrap foot"><p class="small">Progress is saved in this browser. Quizzes earn XP; wrong answers cost a heart. Pass each section exam to unlock the next.</p></div>';
+  h+='<div class="wrap foot"><div class="st-palette"><button class="btn ghost" data-act="export">'+ic("disk")+' Export progress</button><button class="btn ghost" data-act="import">'+ic("disk")+' Import progress</button></div><p class="small">Progress is saved in this browser. Quizzes earn XP; wrong answers cost a heart. Pass each section exam to unlock the next.</p></div>';
   app.innerHTML=h;
   measureTop();
   /* `resume` is true on a fresh home render (initial load, Home, Escape). `boot`

@@ -17,8 +17,9 @@ export function startLesson(id,ui){
   S.last=id;save();
   renderStep();
 }
-export function startExam(ui){
-  if(ui===undefined||!unitUnlocked(ui)){session.notice="Pass the previous section exam to unlock this section.";session.focusIntent="notice";renderHome();return;}
+export function startExam(ui,place){
+  session.placing=!!place&&ui!==undefined&&ui>0&&!unitUnlocked(ui);
+  if(ui===undefined||(!unitUnlocked(ui)&&!session.placing)){session.notice="Pass the previous section exam to unlock this section.";session.focusIntent="notice";renderHome();return;}
   var pick=examPool(ui);
   if(!pick.length){session.notice="No questions for this section yet.";session.focusIntent="notice";renderHome();return;}
   var uid=UNITS[ui].id;

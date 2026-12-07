@@ -112,7 +112,8 @@ export function firstLockedUnit() {
 export function nextLesson() {
   for (var i = 0; i < FLAT.length; i++) {
     var f = FLAT[i];
-    if (!S.done[f.id] && unitUnlocked(f.ui)) return f;
+    var rec = S.exams && S.exams[UNITS[f.ui].id];
+    if (!S.done[f.id] && unitUnlocked(f.ui) && !(rec && rec.placed)) return f;
   }
   return null;
 }

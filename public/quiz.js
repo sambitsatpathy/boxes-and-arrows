@@ -51,7 +51,15 @@ export function finishExam(){
   var passed=qs.length>0&&correct*10>=qs.length*7;
   if(!S.exams)S.exams={};
   S.exams[uid]={passed:passed,correct:correct,total:qs.length};
-  save();session.notice="";
+  /* Test out (R9): passing a locked unit's exam places the learner there. Earlier units with no
+     record count as passed (placed), so their lessons are skipped by Continue but stay open. */
+  if(passed&&session.placing){
+    S.exams[uid].placed=true;
+    for(var j=0;j<ui;j++){if(!S.exams[UNITS[j].id])S.exams[UNITS[j].id]={passed:true,placed:true};}
+    session.notice="Placed in "+UNITS[ui].title+". Earlier sections stay open if you want to revisit them.";
+  }
+  session.placing=false;
+  save();
   renderResult({mode:"exam",ui:ui,title:UNITS[ui]?UNITS[ui].title:"Section exam",correct:correct,total:qs.length,passed:passed,
     missed:missedList(L,function(s){return S.quiz[s.qk];})});
 }
