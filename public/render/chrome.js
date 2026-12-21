@@ -63,10 +63,15 @@ export function topBar(){
     '<button class="iconbtn" data-act="theme" aria-label="Toggle colour theme">'+ic(icon)+'</button>'+
   '</div></div>';
 }
-export function noticeBar(){
+export function noticeBar(inline){
   if(!session.notice)return"";
-  return'<div class="wrap"><div class="notice" data-act="dismiss" role="status">'+
-    ic("bolt")+'<span>'+esc(session.notice)+'</span>'+ic("close")+'</div></div>';
+  /* `inline` drops the page-level wrap so the home map can place the
+     notice directly above the unit/studio section a deep link landed
+     on — otherwise it sits at the very top, off-screen after the
+     scroll to that section. */
+  var bar='<div class="notice'+(inline?" route-notice":"")+'" data-act="dismiss" role="status">'+
+    ic("bolt")+'<span>'+esc(session.notice)+'</span>'+ic("close")+'</div>';
+  return inline?bar:'<div class="wrap">'+bar+'</div>';
 }
 
 /* ---------- labels ---------- */

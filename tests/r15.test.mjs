@@ -151,6 +151,42 @@ test("route titles name the view", () => {
   assert.match(routeTitle({type: "search", query: "cache"}), /^Search: cache/);
   assert.equal(routeTitle({type: "home"}), "Boxes & Arrows — System Design");
   assert.equal(routeTitle(null), "Boxes & Arrows — System Design");
+  /* Locked landings keep the destination's name in the title. */
+  const locked = resolveRoute(parseRoute("#/lesson/dns"), ctx(0, false));
+  assert.match(routeTitle(locked), /\(locked\) · Boxes & Arrows$/);
+  assert.match(routeTitle(locked), /DNS/);
+  const lockedBrief = resolveRoute(parseRoute("#/studio/url-shortener"), ctx(0, false));
+  assert.match(routeTitle(lockedBrief), /\(locked\) · Boxes & Arrows$/);
+});
+
+test("route notices land in view, not off-screen above the scroll", () => {
+  /* Locked: notice renders adjacent to the scrolled-to section and the
+     scroll lands on the notice, so explanation + section share screen. */
+  const home = read("render/home.js");
+  assert.match(home, /noticeAtTarget/, "notice moves to the scroll target");
+  assert.match(home, /opt\.scrollUnit===ui\)h\+=noticeBar\(true\)/,
+    "notice directly above the locked unit");
+  assert.match(home, /opt\.scrollStudio\)h\+=noticeBar\(true\)/,
+    "notice directly above the studio section");
+  assert.match(home, /querySelector\("\.route-notice"\)/,
+    "scroll lands on the notice");
+  const chrome = read("render/chrome.js");
+  assert.match(chrome, /noticeBar\(inline\)/, "inline notice variant");
+  assert.match(chrome, /route-notice/, "inline notice is marked");
+  const css = read("styles.css");
+  assert.match(css, /\.route-notice\{scroll-margin-top:calc\(var\(--top-h/,
+    "notice clears the sticky top bar");
+  /* Unknown: lands at the top where its notice lives, not the resume row;
+     locked keeps its hash so the link still names the destination. */
+  const app = read("app.js");
+  const unknown = app.slice(app.indexOf('case "unknown":'),
+    app.indexOf("default:"));
+  assert.ok(!unknown.includes("resume:true"),
+    "unknown route does not scroll to the resume row");
+  const lockedCase = app.slice(app.indexOf('case "locked":'),
+    app.indexOf('case "unknown":'));
+  assert.ok(!lockedCase.includes("syncRoute("),
+    "locked landing keeps the original hash");
 });
 
 test("app wiring: hashchange, push/replace, copy link, versioned assets", () => {
@@ -174,7 +210,7 @@ test("app wiring: hashchange, push/replace, copy link, versioned assets", () => 
   }
   /* public/ mirrors stay byte-identical, router included. */
   for (const f of ["router.js", "app.js", "interactions.js", "state.js", "util.js",
-    "render/home.js", "render/lesson.js", "render/find.js", "styles.css"]) {
+    "render/home.js", "render/chrome.js", "render/lesson.js", "render/find.js", "styles.css"]) {
     assert.equal(read("public/" + f), read(f), "public/" + f + " in sync");
   }
 });

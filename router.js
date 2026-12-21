@@ -159,7 +159,7 @@ export function resolveRoute(route, ctx) {
       for (var i = 0; i < briefs.length; i++) if (briefs[i].id === route.id) b = briefs[i];
       if (!b) return { type: "unknown" };
       if (!b.unlocked) {
-        return { type: "locked", ui: -1, studio: true,
+        return { type: "locked", ui: -1, studio: true, title: b.title,
           notice: b.lockNotice || ("“" + b.title + "” is locked for now.") };
       }
       return { type: "brief", id: b.id, title: b.title };
@@ -168,7 +168,7 @@ export function resolveRoute(route, ctx) {
       var ui = unitIndex(route.id);
       if (ui < 0) return { type: "unknown" };
       if (!ctx.unitUnlocked(ui)) {
-        return { type: "locked", ui: ui,
+        return { type: "locked", ui: ui, title: units[ui].title,
           notice: unlockNotice(ui, "“" + units[ui].title + "”") };
       }
       return { type: "unit", ui: ui, title: units[ui].title };
@@ -177,7 +177,7 @@ export function resolveRoute(route, ctx) {
       var ei = unitIndex(route.id);
       if (ei < 0) return { type: "unknown" };
       if (!ctx.unitUnlocked(ei)) {
-        return { type: "locked", ui: ei,
+        return { type: "locked", ui: ei, title: units[ei].title + " exam",
           notice: unlockNotice(ei, "The " + units[ei].title + " exam") };
       }
       return { type: "exam", ui: ei, title: units[ei].title };
@@ -187,7 +187,7 @@ export function resolveRoute(route, ctx) {
       if (li < 0) return { type: "unknown" };
       var title = ctx.lessonTitle ? ctx.lessonTitle(route.id) : null;
       if (!ctx.unitUnlocked(li)) {
-        return { type: "locked", ui: li,
+        return { type: "locked", ui: li, title: title || route.id,
           notice: unlockNotice(li, "“" + (title || route.id) + "”") };
       }
       return { type: "lesson", id: route.id, ui: li, title: title };
@@ -213,6 +213,10 @@ export function routeTitle(action) {
     case "studio": return "Design studio · Boxes & Arrows";
     case "brief": return action.title ? action.title + " · Design studio · Boxes & Arrows" : base;
     case "review": return "Review · Boxes & Arrows";
+    /* Locked keeps the destination's name: the hash still points at it,
+       so history/share text should say what the link was for. */
+    case "locked":
+      return action.title ? action.title + " (locked) · Boxes & Arrows" : base;
     default: return base;
   }
 }

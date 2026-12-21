@@ -226,10 +226,11 @@ baselines still wait on R12. In progress until the browser gates run.
 `#/review`. Pure parse/build/resolve in `router.js`; `app.js` owns history (push on in-app
 navigation, replace while typing a search, `hashchange` for Back/Forward), document titles per
 route, and cold-load boot from the hash. Locked lessons/units/exams/briefs never resolve to
-content: they land on the course map scrolled to the unit (or studio section) with a notice
-naming the lesson and the exam that unlocks it; test-out stays an in-app action (its exam route
+content: they land on the course map scrolled to the unit (or studio section) with the notice
+placed directly above that section (so it is in view, not stranded at the top of the page)
+naming the lesson and the exam that unlocks it, keeping the original hash and a “(locked)” title; test-out stays an in-app action (its exam route
 carries `history.state.place`, so a copied exam URL cannot place anyone). Unknown or malformed
-hashes land home with the hash normalised to `#/`. Copy-link buttons in the lesson chip row,
+hashes land at the top of home (notice in view) with the hash normalised to `#/`. Copy-link buttons in the lesson chip row,
 the glossary bottom sheet and each glossary entry (clipboard API, URL toast fallback).
 Entry assets bumped to `?v=r15-deep-links`. Tests in `tests/r15.test.mjs` (round-trips for
 every lesson/unit/brief, locked decisions, unknown routes, slug uniqueness). In progress until
@@ -268,3 +269,4 @@ the browser gates run.
 | 2026-12-21 | R13 live-verification follow-up (with R14 branch) | Glossary card is now a body-level bottom sheet (dvh max-height, scrollable, clear of footer/safe area); panel bold weight 800; leading `# ` panel lines render as styled questions. Tests in `tests/r14.test.mjs`. Browser gates still outstanding |
 | 2026-12-21 | R14 Nodo mascot (branch `r14-mascot`, uncommitted for review) | Owner picked Nodo, the network-graph node, over the earlier mascot concepts; new mascot across dock, result, hero, studio, search empty state and favicon; stale mascot naming removed from served sources. Unit tests, build, typecheck and CSP check pass; smoke/phone/parity and pixel gates still outstanding (R12) |
 | 2026-12-21 | R15 deep links (branch `r15-deep-links`, uncommitted for review) | Hash routes (`#/lesson/<id>`, `#/unit/<id>`, `#/exam/<unit-id>`, `#/glossary/<slug>`, `#/search/<q>`, `#/studio[/<brief>]`, `#/review`) via pure `router.js`; locked routes land on the map with a notice, unknown hashes normalise home; copy-link in lesson/glossary; titles per route. 102 tests, build, typecheck, CSP check pass; smoke/phone/parity gates still outstanding |
+| 2026-12-21 | R15 polish: route notices in view | Live check found locked/unknown notices off-screen after the scroll landing; locked notice now renders directly above the highlighted unit/studio section and the scroll lands on it, unknown routes land at the top, locked landings keep their hash with a “(locked)” title. Tests added in `tests/r15.test.mjs` |

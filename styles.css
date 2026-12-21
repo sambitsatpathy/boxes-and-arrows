@@ -261,6 +261,10 @@ button:disabled{cursor:not-allowed}
   border:2px solid var(--line-strong);background:var(--surface);color:var(--fg);
   box-shadow:0 12px 32px var(--shadow);font:600 14px var(--font-body);overflow-wrap:anywhere;text-align:center}
 .unit.route-here{animation:resume-here 1s ease-out .2s 1;border-radius:16px}
+/* Route notice placed above the section a locked link landed on: keep it
+   clear of the sticky top bar when scrolled to, and close to its section. */
+.route-notice{scroll-margin-top:calc(var(--top-h,56px) + 12px)}
+.route-notice + .unit{margin-top:16px}
 .st-term-target{background:var(--accent-soft);border-radius:12px;padding:8px 10px;margin-inline:-10px}
 
 .callout{display:grid;gap:6px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);gap:8px}

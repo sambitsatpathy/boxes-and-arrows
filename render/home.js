@@ -53,7 +53,11 @@ export function renderHome(opt){
   var dc=doneCount(),pct=Math.round(dc/FLAT.length*100);
   var nxt=nextLesson();
   var lockedUi=firstLockedUnit();
-  var h=topBar()+noticeBar()+'<div class="wrap hero">'+
+  /* A route notice (locked deep link) belongs next to the section the
+     link scrolled to, not at the top of the page where the scroll
+     leaves it off-screen. renderHome places it there below. */
+  var noticeAtTarget=!!session.notice&&(opt.scrollUnit!=null||!!opt.scrollStudio);
+  var h=topBar()+(noticeAtTarget?"":noticeBar())+'<div class="wrap hero">'+
     '<div class="hero-top"><div class="hero-copy"><span class="eyebrow">A system design course</span>'+
     '<h1>Learn how systems really work.</h1>'+
     '<p>'+Object.keys(LESSONS).length+' step-by-step lessons with quick-check quizzes, from a single request to whole systems, drawn as boxes and arrows.</p></div>'+
@@ -82,6 +86,7 @@ export function renderHome(opt){
     var doneU=u.lessons.filter(function(l){return S.done[l.id];}).length;
     var p2=u.lessons.length?Math.round(doneU/u.lessons.length*100):0;
     var unlocked=unitUnlocked(ui),passed=unitExamPassed(ui);
+    if(noticeAtTarget&&opt.scrollUnit===ui)h+=noticeBar(true);
     h+='<section class="unit" data-unit="'+esc(u.id)+'" style="--uc:var(--u'+(ui+1)+')">'+
       '<div class="unithd"><span class="num">'+u.num+'</span><h2>'+esc(u.title)+'</h2>'+
       '<span class="bar"><i style="width:'+p2+'%"></i></span><span class="count">'+doneU+'/'+u.lessons.length+'</span>'+
@@ -104,6 +109,7 @@ export function renderHome(opt){
   });
   var briefs=(typeof STUDIO_BRIEFS!=="undefined")?STUDIO_BRIEFS:[];
   if(briefs.length){
+    if(noticeAtTarget&&opt.scrollStudio)h+=noticeBar(true);
     h+='<section class="unit studio" data-studio="1" style="--uc:var(--u11)"><div class="unithd"><span class="num">Studio</span><h2>Design studio</h2></div>'+
       '<div class="st-intro-row">'+inlineMascot("think","studio-nodo")+'<p class="small st-intro">Nodo is thinking it through with you: apply a lesson to a fresh design, six short stages, checked against a reference.</p></div><div class="lessons">';
     briefs.forEach(function(b){
@@ -141,7 +147,11 @@ export function renderHome(opt){
   if(opt.scrollUnit!=null&&UNITS[opt.scrollUnit])target=app.querySelector('[data-unit="'+UNITS[opt.scrollUnit].id+'"]');
   else if(opt.scrollStudio)target=app.querySelector('[data-studio]');
   if(target){
-    target.scrollIntoView({block:"start",behavior:(opt.boot||reduceMotion())?"auto":"smooth"});
+    /* With a route notice, land on the notice itself (it sits directly
+       above the section, clear of the sticky top bar via scroll-margin)
+       so the explanation and the highlighted section share the screen. */
+    var landing=noticeAtTarget?(app.querySelector(".route-notice")||target):target;
+    landing.scrollIntoView({block:"start",behavior:(opt.boot||reduceMotion())?"auto":"smooth"});
     if(opt.boot)session.resumeRow=target.querySelector(".lrow")||target;
     else if(!reduceMotion()){target.classList.add("route-here");setTimeout(function(){target.classList.remove("route-here");},1400);}
   }

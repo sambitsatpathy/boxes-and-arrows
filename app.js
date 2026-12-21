@@ -174,6 +174,9 @@ function applyAction(action,opt){
       if(session.view==="home")syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
       break;
     case "locked":
+      /* Keep the original hash (no syncRoute): the link still names the
+         destination, so copying it shares the lesson and reloading it
+         after unlocking opens the content. The title names it too. */
       session.notice=action.notice;session.focusIntent="notice";
       renderHome(action.studio?{scrollStudio:true,boot:!!opt.boot}
         :(action.ui>=0?{scrollUnit:action.ui,boot:!!opt.boot}:{boot:!!opt.boot}));
@@ -182,7 +185,9 @@ function applyAction(action,opt){
       session.notice="That link doesn't match anything in the course, so you're back on the course map.";
       session.focusIntent="notice";
       syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
-      renderHome({resume:true,boot:!!opt.boot});break;
+      /* Land at the top, not the resume row: the notice lives there and
+         must be the first thing read. */
+      renderHome({boot:!!opt.boot});break;
     default: /* home */
       if(!opt.keepNotice)session.notice="";
       renderHome({resume:true,boot:!!opt.boot});
