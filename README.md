@@ -56,7 +56,10 @@ glossary knows are tappable and show their definition in place.
 - **XP**: +10 per correct answer. **Hearts**: start at 5, −1 per wrong answer,
   +1 per completed lesson and per correct review answer. At 0 hearts the app
   diverts to Review until you refill. **Streak**: one day counted per day with
-  a completed lesson. Boxy the mascot reacts to answers.
+  a completed lesson. Nodo, the mascot, reacts to answers: a living network graph with one big
+  friendly node, smaller satellite nodes in a gently rotating orbit on edges that pulsate long and short, so the character teaches
+  the course metaphor. Nodo also greets you in the home hero, thinks alongside the
+  Design Studio, and shows up when a search finds nothing.
 
 ## Design Studio, search and glossary
 

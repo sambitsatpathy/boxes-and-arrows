@@ -8,7 +8,7 @@ import {quizHTML, predictState, predictHTML, predictFeedbackHTML} from "./quiz-v
 import {diagramSVG} from "../diagram.js";
 import {startReview} from "../quiz.js";
 import {lookupTerm} from "../glossary.js";
-import {boldMd} from "../util.js";
+import {panelLine} from "../util.js";
 
 /* ---------- glossary term popover (R13) ---------- */
 /* Terms the glossary knows become real buttons; unknown terms keep the plain
@@ -48,8 +48,17 @@ export function toggleTermPopover(btn){
   btn.setAttribute("aria-expanded","true");
   var host=document.createElement("div");
   host.innerHTML=termPopoverHTML(g);
-  document.getElementById("app").appendChild(host.firstChild);
-  var x=document.querySelector(".termpop-x");
+  /* Bottom sheet on <body>, not #app: no ancestor can clip or offset the
+     fixed card, so it always sits fully above the lesson footer. */
+  var pop=host.firstChild;
+  document.body.appendChild(pop);
+  /* The sheet lives outside #app, so its own buttons need their own routing. */
+  pop.addEventListener("click",function(e){
+    var b=e.target.closest("[data-act]");if(!b)return;
+    if(b.dataset.act==="termclose")closeTermPopover(true);
+    else if(b.dataset.act==="openlesson"){var id=b.dataset.id;closeTermPopover(false);startLesson(id,lessonUnit(id));}
+  });
+  var x=pop.querySelector(".termpop-x");
   if(x)x.focus();
 }
 
@@ -128,7 +137,7 @@ export function renderStep(){
         h+='<div class="panels">'+panels.map(function(pn){
           var lines=Array.isArray(pn.lines)?pn.lines:[];
           return '<div class="panelcard"><h3>'+esc(pn.title||"Note")+'</h3>'+
-            (lines.length?'<p>'+lines.map(function(x){return boldMd(x);}).join("<br>")+'</p>':"")+'</div>';
+            (lines.length?'<p>'+lines.map(function(x){return panelLine(x);}).join("<br>")+'</p>':"")+'</div>';
         }).join("")+'</div>';
       }
     }

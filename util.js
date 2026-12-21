@@ -11,6 +11,15 @@ export function boldMd(s) {
   return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
 }
 
+/* Panel lines: a leading "# " authors a question/heading line (Napkin Math's
+   "Will one server hold?"). Render it styled, without the literal marker.
+   Escape-first via boldMd, so no authored markup can slip through. */
+export function panelLine(s) {
+  var t = String(s);
+  if (t.indexOf("# ") === 0) return '<span class="panel-q">' + boldMd(t.slice(2)) + "</span>";
+  return boldMd(t);
+}
+
 /* Display order of a question's choices, as original indices. The order is a
    deterministic shuffle seeded from the question text, so the same question
    looks the same in a lesson, an exam and review, and saved progress (which

@@ -1,7 +1,7 @@
 /* Search and glossary view (R9). Typing updates only #find-results, never the input. */
 import {LESSONS, session, byId, lessonUnit, unitUnlocked} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
-import {mascotHide} from "./mascot.js";
+import {mascotHide, inlineMascot} from "./mascot.js";
 import {searchGlossary, searchLessons, tokens} from "../glossary.js";
 
 function openBtn(id, label) {
@@ -14,7 +14,7 @@ function openBtn(id, label) {
 export function findResultsHTML(q) {
   var qq = String(q || ""), has = tokens(qq).length > 0, h = "";
   var terms = searchGlossary(qq), lessons = has ? searchLessons(qq, LESSONS, 12) : [];
-  if (has && !terms.length && !lessons.length) return '<p class="small st-none" role="status">Nothing matches “' + esc(qq) + "”. Try a shorter word.</p>";
+  if (has && !terms.length && !lessons.length) return '<div class="find-none" role="status">' + inlineMascot("think", "find-nodo") + '<p class="small st-none">Nothing matches “' + esc(qq) + "”. Nodo checked the whole graph. Try a shorter word.</p></div>";
   if (lessons.length) {
     h += '<h2 class="st-h">Lessons</h2><div class="lessons">';
     lessons.forEach(function(id) {

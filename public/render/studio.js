@@ -1,7 +1,7 @@
 /* Design studio view (R8). HTML strings only; all state changes live in studio-run.js. */
 import {S, session, byId} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
-import {mascotHide} from "./mascot.js";
+import {mascotHide, inlineMascot} from "./mascot.js";
 import {diagramSVG} from "../diagram.js";
 import {choiceOrder} from "../util.js";
 import {STAGES, STAGE_LABEL, RANK_N, NUMBER_FACTOR, isChoice, parseNum, scoreRank, scoreNumbers,
@@ -172,7 +172,7 @@ export function renderStudio() {
   h += noticeBar() + '<div class="wrap lbody" style="--uc:' + uc + '">';
   h += '<div class="chiprow"><span class="chip k-technique">' + ic("boxes") + "<span>" + esc(STAGE_LABEL[stageId]) + '</span></span><span class="chip">' + ic("route") + "<span>Stage " + (run.stage + 1) + " of " + n + "</span></span></div>";
   h += '<h1 class="ltitle">' + esc(title) + "</h1>";
-  h += '<div class="lshort">' + esc(b.brief) + "</div>";
+  h += '<div class="st-brief-row">' + inlineMascot("think", "studio-nodo") + '<div class="lshort">' + esc(b.brief) + "</div></div>";
   if (st && st.prompt) h += '<div class="prose"><p>' + esc(st.prompt) + "</p></div>";
   if (stageId === "requirements") h += rankHTML(b, run, done);
   else if (stageId === "numbers") h += numbersHTML(b, run, done);
@@ -240,7 +240,7 @@ function renderBlank(b, run) {
   h += noticeBar() + '<div class="wrap lbody" style="--uc:' + uc + '">';
   h += '<div class="chiprow"><span class="chip k-technique">' + ic("boxes") + "<span>" + esc(STAGE_LABEL[stageId]) + '</span></span><span class="chip">' + ic("route") + "<span>Stage " + (run.stage + 1) + " of " + n + "</span></span></div>";
   h += '<h1 class="ltitle">' + esc(last ? "Review your design" : st.title) + "</h1>";
-  if (run.stage === 0) h += '<div class="lshort">' + esc(b.brief) + "</div>";
+  if (run.stage === 0) h += '<div class="st-brief-row">' + inlineMascot("think", "studio-nodo") + '<div class="lshort">' + esc(b.brief) + "</div></div>";
   if (st) h += '<div class="prose"><p>' + esc(st.prompt) + "</p></div>";
   h += last ? blankCompare(b, run) : blankBody(b, run, stageId);
   h += "</div>";

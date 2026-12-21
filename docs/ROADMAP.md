@@ -35,6 +35,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R1c | Now | Phone layout audit (320-430px): no sideways scroll, footer buttons on one line, answer feedback visible | Done | S | none |
 | R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
 | R13 | Now | Small fixes: fresh-learner review scope, glossary term popovers, panel bold, root imports, README refresh | In progress | S | none |
+| R14 | Now | New mascot: Nodo across dock, result, hero, studio, search and favicon | In progress | S | none |
 
 ## Item details and acceptance criteria
 
@@ -186,6 +187,31 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
 - `interactions.js` and `quiz.js` imported `"../state.js"` / `"../quiz.js"` from the repo root; now `"./"`.
 - README refreshed: current unit order, file list (glossary, studio, srs, find), script order, Review/SRS,
   studio, search and test-out descriptions.
+- Follow-up from live verification (2026-12-21, R13 live on Vercel): the glossary card could clip below the
+  fold on a phone viewport. It is now a bottom sheet appended to `document.body` (no ancestor can clip it),
+  fixed clear of the lesson footer and safe area, `max-height` in `dvh` with its own scroll; its buttons route
+  through the sheet itself since it lives outside `#app`. Napkin Math panel bold is now weight 800, and a
+  leading `# ` panel line renders as a styled question (`.panel-q`, escape-first via `panelLine()` in
+  `util.js`) instead of showing the literal marker.
+
+**R14 Nodo.** The old blue box said nothing about the course, and the first replacement
+concepts still read as a rounded rectangle with legs. The owner picked Nodo from four
+silhouette-first concepts on 2026-12-21: a living network graph, one big pale central node
+with the face inside and a dashed orbit ring, four gold/teal/blue satellite nodes joined by
+thick arrowed edges, no arms or legs (Nodo floats over a soft shadow).
+`mascotSVG(state)` in `render/mascot.js` draws one geometry with `idle` / `good` /
+`bad` / `think` faces; each spoke (edge + arrowhead + satellite) pulsates in length from
+Nodo's centre, staggered per satellite, so the sub-nodes breathe in and out (faster when
+good, barely when bad, static mid-length under reduced motion), and the whole orbit
+gently rotates around the upright face (livelier when good, drooped and near-still when
+bad, swaying around its tilt when thinking); satellites also spread and sparkle when
+good and droop and dim when bad; dock
+reactions, success chance and timers are unchanged.
+Placements: quiz dock (good/bad), result card
+(pass/fail), home hero greeting (idle), Design Studio entry and brief (think), search empty state (think),
+and a simplified Nodo `favicon.svg`. Token colours, CSP-safe inline SVG, decorative `aria-hidden`, static
+poses under reduced motion. Smoke fixtures for home/studio/result updated with the new markup; pixel
+baselines still wait on R12. In progress until the browser gates run.
 
 ## Session log
 
@@ -217,3 +243,5 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
 | 2026-12-08 | R10 dropped | Owner: the app is a self-learning tool, so there is no teacher support (no instructor notes, discussion prompts or report page). Printable recaps are not wanted either. Next: R11 |
 | 2026-12-21 | Humanizer pass on course prose | Em dashes in prose cut from about 1,040 to 371 (the rest are label-style, left on purpose); a few AI-sounding lines hand-edited in unit 18 and event sourcing; UI strings in `render/*` and `quiz.js` no longer use dashes. No facts, titles, ids or Case keys changed. 74 tests, phone gate pass. |
 | 2026-12-21 | R13 small fixes (branch `r13-small-fixes`, uncommitted for review) | Fresh-learner Review scoped to unlocked units, glossary term popovers, panel `**bold**`, root `./` imports, README refresh. 84 tests, build, typecheck and CSP check pass. Left In progress: smoke/phone/parity harnesses could not launch Chrome in that environment (launch policy error), so run them before marking Done; pixel gate still waits on R12. |
+| 2026-12-21 | R13 live-verification follow-up (with R14 branch) | Glossary card is now a body-level bottom sheet (dvh max-height, scrollable, clear of footer/safe area); panel bold weight 800; leading `# ` panel lines render as styled questions. Tests in `tests/r14.test.mjs`. Browser gates still outstanding |
+| 2026-12-21 | R14 Nodo mascot (branch `r14-mascot`, uncommitted for review) | Owner picked Nodo, the network-graph node, over the earlier mascot concepts; new mascot across dock, result, hero, studio, search empty state and favicon; stale mascot naming removed from served sources. Unit tests, build, typecheck and CSP check pass; smoke/phone/parity and pixel gates still outstanding (R12) |

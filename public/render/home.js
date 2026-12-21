@@ -2,7 +2,7 @@
 import {UNITS, LESSONS, FLAT, S, session, doneCount, hearts, byId, nextLesson,
   firstLockedUnit, unitUnlocked, unitExamPassed, examCount, resumeTarget, reviewDue} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
-import {mascotHide} from "./mascot.js";
+import {mascotHide, inlineMascot} from "./mascot.js";
 
 /* ---------- home ---------- */
 function examBand(ui){
@@ -54,9 +54,10 @@ export function renderHome(opt){
   var nxt=nextLesson();
   var lockedUi=firstLockedUnit();
   var h=topBar()+noticeBar()+'<div class="wrap hero">'+
-    '<div><span class="eyebrow">A system design course</span>'+
+    '<div class="hero-top"><div class="hero-copy"><span class="eyebrow">A system design course</span>'+
     '<h1>Learn how systems really work.</h1>'+
     '<p>'+Object.keys(LESSONS).length+' step-by-step lessons with quick-check quizzes, from a single request to whole systems, drawn as boxes and arrows.</p></div>'+
+    inlineMascot("idle","hero-nodo")+'</div>'+
     '<div class="progress"><div class="row"><span class="small">Your progress</span><b>'+dc+' / '+FLAT.length+' lessons</b></div>'+
     '<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div></div>';
   if(nxt){
@@ -104,7 +105,7 @@ export function renderHome(opt){
   var briefs=(typeof STUDIO_BRIEFS!=="undefined")?STUDIO_BRIEFS:[];
   if(briefs.length){
     h+='<section class="unit studio" style="--uc:var(--u11)"><div class="unithd"><span class="num">Studio</span><h2>Design studio</h2></div>'+
-      '<p class="small st-intro">Apply a lesson to a fresh design: six short stages, checked against a reference.</p><div class="lessons">';
+      '<div class="st-intro-row">'+inlineMascot("think","studio-nodo")+'<p class="small st-intro">Nodo is thinking it through with you: apply a lesson to a fresh design, six short stages, checked against a reference.</p></div><div class="lessons">';
     briefs.forEach(function(b){
       var run=S.studio&&S.studio[b.id],ok=!!S.done[b.after],dis=!ok,fin=!!(run&&run.done);
       var L=byId(b.after);

@@ -94,7 +94,7 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 **Files and ownership**
 
 - `app/layout.tsx` — the **real page shell** (Server Component): metadata/viewport, Google
-  Fonts links, SVG sprite, the `#splash` overlay (outside `#app`), the Boxy mascot dock, the
+  Fonts links, SVG sprite, the `#splash` overlay (outside `#app`), the Nodo mascot dock, the
   noscript fallback, and the eleven classic scripts loaded in fixed order via `next/script`
   `strategy="beforeInteractive"` (no callbacks). `app/page.tsx` renders only an empty
   `<div id="app" />`; the legacy module owns that subtree.
@@ -252,11 +252,20 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
 
 - `render/result.js::renderResult()` serves lessons, exams and review with the same 70% threshold;
   exams may pass their own `passed`. Pass = confetti canvas painted from `app.js` (CSP-safe, no
-  library) plus Boxy's hop; fail = Boxy's slump plus a "review these" list of missed questions.
-- Boxy's art is the `MASCOT_SVG` template in `render/mascot.js` (injected into `#mascot-inner`,
-  reused by the result card). Fail is always shown; success is rolled at
-  `MASCOT_SUCCESS_CHANCE` (0.45) and forced on a lesson's last *quiz* step. The slump is a static
-  end-state, so `prefers-reduced-motion` still reads as down (vs the up hop).
+  library) plus Nodo's hop; fail = Nodo's slump plus a "review these" list of missed questions.
+- Nodo (R14) is `mascotSVG(state)` in `render/mascot.js`: one inline-SVG drawing
+  (pale central node with the face inside, dashed orbit ring, four gold/teal/blue satellite
+  nodes joined by arrowed edges, no arms or legs: Nodo floats) with `idle` / `good` /
+  `bad` / `think` faces; each spoke (edge + arrowhead + satellite) pulsates in length
+  from Nodo's centre, staggered per satellite, so the sub-nodes breathe in and out
+  (faster when good, barely when bad), and the whole orbit gently rotates around the
+  upright face (livelier when good, drooped and near-still when bad, swaying around its
+  tilt when thinking); satellites also spread and sparkle when good and droop and dim when bad. Injected into `#mascot-inner` for quiz reactions and reused via
+  `inlineMascot(state, cls)` in the home hero (idle), Design Studio entry and brief (think) and
+  the search empty state (think); `favicon.svg` is a simplified Nodo mark. Decorative
+  (`aria-hidden`), token-coloured, no external assets. Fail is always shown; success is rolled at
+  `MASCOT_SUCCESS_CHANCE` (0.45) and forced on a lesson's last *quiz* step. Every state is a static
+  pose first (slump, hop end-state, think tilt), so `prefers-reduced-motion` still reads correctly.
 
 **UI behaviour (styles.css / modules)**
 
