@@ -24,7 +24,8 @@ test("storage keys and defaults are stable", () => {
   assert.equal(THEME_KEY, "boxes-and-arrows-theme");
   assert.equal(STATE_VERSION, 3);
   assert.deepEqual(freshState(), { v: 3, done: {}, last: null, xp: 0, hearts: 5,
-    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {} });
+    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {},
+    canvas: { designs: [], lastId: null } });
 });
 
 test("normalizeState repairs malformed fields without dropping valid progress", () => {

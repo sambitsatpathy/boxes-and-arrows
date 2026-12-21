@@ -580,3 +580,42 @@ button:disabled{cursor:not-allowed}
 .st-term dd{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
 .st-open{display:block;margin-top:6px;min-height:44px;text-align:left}
 .st-none{margin:16px 0}
+
+/* ---------- free practice canvas (R18) ---------- */
+.cv-designs .st-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-title-in{font:700 17px var(--font-display)}
+.cv-diagram{margin:14px 0 4px}
+.cv-svg{touch-action:none}
+.cv-box{cursor:grab}
+.cv-box:active{cursor:grabbing}
+.cv-box-rect{fill:var(--surface-2);stroke:var(--line-strong);stroke-width:2.5}
+.cv-tone-edge .cv-box-rect{fill:color-mix(in srgb,var(--u2) 12%,var(--surface));stroke:var(--u2)}
+.cv-tone-app .cv-box-rect{fill:color-mix(in srgb,var(--accent) 12%,var(--surface));stroke:var(--accent)}
+.cv-tone-data .cv-box-rect{fill:color-mix(in srgb,var(--u3) 12%,var(--surface));stroke:var(--u3)}
+.cv-tone-async .cv-box-rect{fill:color-mix(in srgb,var(--gold) 16%,var(--surface));stroke:var(--gold)}
+.cv-tone-note .cv-box-rect{fill:color-mix(in srgb,var(--u1) 14%,var(--surface));stroke:var(--u1);stroke-dasharray:6 5}
+.cv-box.sel .cv-box-rect{stroke:var(--uc,var(--accent));stroke-width:4}
+.cv-box.from .cv-box-rect{stroke:var(--good);stroke-width:4}
+.cv-box:focus-visible{outline:none}
+.cv-box:focus-visible .cv-box-rect{stroke:var(--accent);stroke-width:4}
+.cv-box-type{font:700 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
+.cv-box-label{font:700 16px var(--font-display);fill:var(--fg);text-anchor:middle}
+.cv-arrow-line{stroke:var(--muted);stroke-width:2.5}
+.cv-arrow.async .cv-arrow-line{stroke-dasharray:7 6}
+.cv-arrowhead{fill:var(--muted)}
+.cv-arrow-hit{stroke:transparent;stroke-width:22;cursor:pointer;pointer-events:stroke}
+.cv-arrow-label{font:700 12px var(--font-mono);fill:var(--muted);text-anchor:middle;
+  paint-order:stroke;stroke:var(--surface);stroke-width:4}
+.cv-empty{font:600 17px var(--font-body);fill:var(--muted);text-anchor:middle}
+.cv-panel{margin:12px 0}
+.cv-panel h3{font:800 16px var(--font-display);margin-bottom:8px}
+.cv-label-in{font:600 16px var(--font-body)}
+.cv-notes{min-height:132px;font:600 15px/1.5 var(--font-body)}
+.cv-arrow-btns{display:inline-flex;gap:8px;align-items:center;flex:none}
+.cv-mini{min-height:44px;padding:6px 10px;font-size:12.5px}
+.cv-share .btn{flex:1 1 auto}
+.cv-danger{color:var(--bad-fg)}
+@media (prefers-reduced-motion:reduce){
+  .cv-box{cursor:default}
+}
+.st-links li>span:first-child{min-width:0;overflow-wrap:anywhere}

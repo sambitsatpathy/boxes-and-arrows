@@ -3,6 +3,7 @@
    the global when called without an argument). All keys, the exams backfill and
    the __exam__ qk conventions are owned by the caller, never rewritten here. */
 import { cleanSrs, seedFromQuiz } from "./srs.js";
+import { cleanCanvasState } from "./canvas.js";
 export const STORAGE_KEY = "boxes-and-arrows-v3";
 export const THEME_KEY = "boxes-and-arrows-theme";
 export const BACKUP_KEY = "boxes-and-arrows-v3.backup";
@@ -15,7 +16,8 @@ function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 
 export function freshState() {
   return { v: STATE_VERSION, done: {}, last: null, xp: 0, hearts: 5,
-    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {} };
+    streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {},
+    canvas: { designs: [], lastId: null } };
 }
 
 /* Copy only well-shaped entries. A corrupted answer object would otherwise be
@@ -107,6 +109,11 @@ export function normalizeState(raw, units, today) {
      the answers it already holds; the raw value is in the backup written at load. */
   o.srs = raw.srs === undefined ? (today ? seedFromQuiz(o.quiz, today) : {}) : cleanSrs(raw.srs);
   o.studio = cleanStudio(raw.studio);
+  /* Free canvas designs (R18): additive, so STATE_VERSION stays 3. A save
+     from before R18 has no canvas field and loads with none; export and
+     import carry designs with the rest of the state (the blank brief's
+     one-liner stays in its own key, outside the export, as before). */
+  o.canvas = cleanCanvasState(raw.canvas);
   o.last = str(raw.last, null);
   o.lastDay = str(raw.lastDay, null);
   o.xp = num(raw.xp, 0);

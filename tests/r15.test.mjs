@@ -205,7 +205,7 @@ test("app wiring: hashchange, push/replace, copy link, versioned assets", () => 
   assert.match(util, /navigator\.clipboard\.writeText/, "clipboard first");
   assert.match(util, /className = "toast"/, "URL toast fallback");
   for (const f of ["app/layout.tsx", "app/AppModule.tsx", "index.html"]) {
-    assert.ok(read(f).includes("r17-upi"), f + " version bumped");
+    assert.ok(read(f).includes("r18-canvas"), f + " version bumped");
     assert.ok(!read(f).includes("r11-house-style"), f + " old version gone");
   }
   /* public/ mirrors stay byte-identical, router included. */

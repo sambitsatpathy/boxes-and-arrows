@@ -39,6 +39,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R15 | Now | Deep links: hash routes for lessons, units, exams, glossary, search, studio, review | In progress | S | none |
 | R16 | Now | Search coverage: index lesson body, callouts and changes, not just titles/summaries | In progress | S | none |
 | R17 | Now | UPI lesson factual pass: roles, PIN, settlement, reversal, dated stats | In progress | S | none |
+| R18 | Now | Free practice canvas: drag boxes, arrows, templates, saved designs, share links | In progress | M | R8, R15 |
 
 ## Item details and acceptance criteria
 
@@ -275,6 +276,24 @@ The undated "60% of digital retail" stat is replaced with dated NPCI figures (No
 Remitter bank and Beneficiary bank (94 terms). Entry assets bumped to `?v=r17-upi`. Tests in
 `tests/r17.test.mjs`. In progress until the browser gates run.
 
+**R18 Free practice canvas.** The studio briefs are staged and checked, and the blank brief is
+done "on paper"; there was nowhere to just draw. The canvas is an always-open practice editor
+(first row of the home Design Studio section, `#/studio/canvas`, never locked, no XP/hearts):
+a 12-part palette in course vocabulary (glossary definitions where entries exist), tap to add,
+pointer drag to move (DOM preview, commit on release), tap-tap or list-based connect with
+sync/async arrows, rename/duplicate/delete, title + notes, prompt templates (blank, URL
+shortener, chat app, news feed, file storage) that prefill starters without implying a graded
+answer, and a tickable six-item self-check mirroring the studio stages. Boxes are focusable;
+arrow keys nudge, Delete removes, Enter selects/connects, and every pointer action has a
+button/list equivalent. Up to 24 designs autosave in additive `S.canvas` (40 boxes / 80 arrows
+caps, cleaned on load, STATE_VERSION stays 3) and are included in progress export/import; the
+last-opened design is restored. Copy outline (text) and copy share link
+(`#/studio/canvas/<base64url JSON>`, size-guarded); a shared design opens as an unsaved draft
+that only joins saved designs on "Save a copy", so a link never overwrites saved work, and a
+malformed payload lands on the plain canvas with a notice. Pure logic in `canvas.js`, actions in
+`canvas-run.js`, view in `render/canvas.js`; entry assets bumped to `?v=r18-canvas`. Tests in
+`tests/r18.test.mjs`. In progress until the browser gates run.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -313,3 +332,4 @@ Remitter bank and Beneficiary bank (94 terms). Entry assets bumped to `?v=r17-up
 | 2026-12-21 | R11 cache-bust follow-up | Live check: returning browser served stale unversioned course-unit*.js (old summaries, search missing unit 18). All classic course scripts now carry ?v=ASSET_VERSION like entry assets; bump ASSET_VERSION on any content-script change |
 | 2026-12-21 | R16 search coverage | Live check: body-only terms found nothing; searchLessons now indexes step body/callouts/changes (HTML stripped) and course-map titles, ranked title > head > body, index cached per lessons object. ASSET_VERSION bumped to r16-search  Typeahead glossary entry + lesson mention added (word occurred nowhere before) |
 | 2026-12-21 | R17 UPI factual pass | Roles corrected to payer/payee PSP + remitter/beneficiary, NPCI routes while banks debit/credit, PIN checked by remitter bank, T+1 auto-reversal, deferred net settlement via RBI, dated Nov 2026 NPCI stats, consistent Alice/Bob example, 4 glossary terms (94). ASSET_VERSION bumped to r17-upi. Browser gates still outstanding |
+| 2026-12-21 | R18 free practice canvas | Always-open canvas in the Design Studio section (`#/studio/canvas`): palette add, pointer drag, tap-tap/list connect (sync/async), rename/duplicate/delete, templates, notes + self-check, 24 autosaved designs in `S.canvas` (export/import included), copy outline + share link opening as an unsaved draft, keyboard equivalents for every pointer action. ASSET_VERSION bumped to r18-canvas. Browser gates still outstanding |

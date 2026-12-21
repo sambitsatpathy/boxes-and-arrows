@@ -112,6 +112,11 @@ export function renderHome(opt){
     if(noticeAtTarget&&opt.scrollStudio)h+=noticeBar(true);
     h+='<section class="unit studio" data-studio="1" style="--uc:var(--u11)"><div class="unithd"><span class="num">Studio</span><h2>Design studio</h2></div>'+
       '<div class="st-intro-row">'+inlineMascot("think","studio-nodo")+'<p class="small st-intro">Nodo is thinking it through with you: apply a lesson to a fresh design, six short stages, checked against a reference.</p></div><div class="lessons">';
+    var cvn=(S.canvas&&S.canvas.designs)?S.canvas.designs.length:0;
+    h+='<button class="lrow" data-act="opencanvas">'+
+      '<span class="idx">'+ic("boxes")+'</span>'+
+      '<span class="tt"><b>Free canvas</b><span>'+(cvn?cvn+' saved design'+(cvn===1?"":"s")+' \u00b7 always open':'Draw your own system \u00b7 always open, no score')+'</span></span>'+
+      '<svg class="ic caret"><use href="#i-next"/></svg></button>';
     briefs.forEach(function(b){
       var run=S.studio&&S.studio[b.id],ok=!!S.done[b.after],dis=!ok,fin=!!(run&&run.done);
       var L=byId(b.after);

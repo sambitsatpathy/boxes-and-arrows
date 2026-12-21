@@ -68,6 +68,15 @@ glossary knows are tappable and show their definition in place.
   Systems exam. Six guided stages (requirements, numbers, boxes, bottleneck,
   trade-offs, failure), committed before the reference design is revealed and
   checked deterministically: no server, no AI grading.
+- **Free canvas**: an always-open practice diagram editor in the Design Studio
+  section. Add boxes from a palette (client, load balancer, cache, queue, …),
+  drag them around, connect arrows (sync or async), rename, duplicate and
+  delete, keep notes and a self-check list, and start from prompt templates
+  (blank, URL shortener, chat app, news feed, file storage). Up to 24 designs
+  autosave in this browser and travel with Export progress. Copy a design as a
+  text outline, or as a share link that carries the whole design in the URL;
+  opening a share link shows an unsaved copy you can keep or discard. No score,
+  no hearts, nothing to unlock.
 - **Search and glossary**: one view searches lessons and the 94-term glossary;
   every term points at the lesson that teaches it. Locked lessons are shown
   but cannot be opened until their unit unlocks.
@@ -91,6 +100,8 @@ terms have **Copy link** buttons.
 | `#/search/sharding` | Search with that query (`#/search?q=sharding` also works) |
 | `#/studio` | Course map scrolled to the Design Studio |
 | `#/studio/url-shortener` | That studio brief |
+| `#/studio/canvas` | Free practice canvas (always open) |
+| `#/studio/canvas/<data>` | A shared canvas design, as an unsaved copy |
 | `#/review` | A spaced-review round |
 
 Links cannot bypass progression: a locked lesson, unit, exam or brief
@@ -135,9 +146,11 @@ static copies of the root assets.
   keyboard shortcuts.
 - `diagram.js` — SVG diagram geometry and rendering.
 - `studio.js`, `studio-run.js` — pure studio scoring; studio actions.
+- `canvas.js`, `canvas-run.js` — pure free-canvas logic (palette, templates,
+  share encoding, outline); canvas actions and autosave.
 - `util.js` — shared helpers (`esc`, `boldMd`, choice shuffling).
 - `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/find.js`,
-  `render/studio.js`, `render/quiz-view.js`, `render/result.js`,
+  `render/studio.js`, `render/canvas.js`, `render/quiz-view.js`, `render/result.js`,
   `render/mascot.js` — HTML-string view builders.
 - `vercel.json` — pins the Vercel build (`npm ci`, `npm run build`, output
   directory `out`, no framework preset) plus the production CSP.
@@ -227,7 +240,7 @@ for the capture protocol (re-baselining needs the Mac Chrome, roadmap R12).
   csp:check` enforces this. `'unsafe-eval'` and HMR websockets are dev-only
   in `next.config.mjs` and must never reach production.
 - Persistence is `localStorage` only, under `boxes-and-arrows-v3` (progress,
-  XP, hearts, streak, quiz answers, review boxes, studio runs) and
+  XP, hearts, streak, quiz answers, review boxes, studio runs, canvas designs) and
   `boxes-and-arrows-theme` (colour theme, defaults to `auto`). **Accepted
   limitation:** an explicit light/dark override that differs from the OS
   preference flashes the OS theme before hydration; ADR-0001 forbids an

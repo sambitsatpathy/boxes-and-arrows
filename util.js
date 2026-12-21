@@ -20,12 +20,11 @@ export function panelLine(s) {
   return boldMd(t);
 }
 
-/* Copy a deep link (R15). Clipboard API first; if it is unavailable or
-   rejects (permissions, insecure context), show the URL in a toast the
-   learner can copy by hand. No network, CSP-safe. The button label
-   flips to "Copied" briefly as confirmation. */
-export function copyDeepLink(hash, btn) {
-  var url = location.origin + location.pathname + hash;
+/* Copy text (deep links R15, canvas outline/share R18). Clipboard API
+   first; if it is unavailable or rejects (permissions, insecure
+   context), show the text in a toast the learner can copy by hand.
+   No network, CSP-safe. The button label flips briefly. */
+export function copyText(text, btn, doneMsg) {
   function toast(msg) {
     var old = document.querySelector(".toast");
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -37,7 +36,7 @@ export function copyDeepLink(hash, btn) {
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4200);
   }
   function done() {
-    toast("Link copied: " + url);
+    toast(doneMsg || "Copied");
     if (btn) {
       var was = btn.innerHTML;
       btn.textContent = "Copied";
@@ -45,8 +44,12 @@ export function copyDeepLink(hash, btn) {
     }
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done, function () { toast(url); });
-  } else toast(url);
+    navigator.clipboard.writeText(text).then(done, function () { toast(text); });
+  } else toast(text);
+}
+export function copyDeepLink(hash, btn) {
+  var url = location.origin + location.pathname + hash;
+  copyText(url, btn, "Link copied: " + url);
 }
 
 /* Display order of a question's choices, as original indices. The order is a

@@ -28,6 +28,8 @@ export function bindEvents(app, actions) {
     else if (a === "prev") actions.prev();
     else if (a === "studio") actions.studio(t.dataset.op, t.dataset.v);
     else if (a === "openstudio") actions.openStudio(t.dataset.id);
+    else if (a === "canvas") actions.canvas(t.dataset.op, t.dataset.v, t);
+    else if (a === "opencanvas") actions.openCanvas();
     else if (a === "find") actions.find();
     else if (a === "openlesson") actions.openLesson(t.dataset.id);
     else if (a === "export") actions.exportProgress();
@@ -43,6 +45,13 @@ export function bindEvents(app, actions) {
     if (t && t.matches && t.matches("[data-num]")) actions.studioInput(t.dataset.num, t.value);
     else if (t && t.matches && t.matches("[data-note]")) actions.studioNote(t.value);
     else if (t && t.matches && t.matches("[data-find]")) actions.findQuery(t.value);
+    else if (t && t.matches && t.matches("[data-canvas]")) actions.canvasInput(t.dataset.canvas, t.value);
+  });
+  /* Box label commits on change (blur/Enter), then the diagram redraws. */
+  app.addEventListener("change", function(e) {
+    var t = e.target;
+    if (t && t.matches && t.matches("[data-canvas-label]"))
+      actions.canvasLabel(t.dataset.canvasLabel, t.value);
   });
   document.addEventListener("keydown", function(e) {
     /* Typing in a field must never trigger shortcuts (Shift+E, digits, arrows). */
@@ -62,6 +71,11 @@ export function bindEvents(app, actions) {
     }
     /* While the popover is open, lesson shortcuts (digits, arrows) stay parked. */
     if (session.termPop) return;
+    if (session.view === "canvas") {
+      var boxEl = tg && tg.closest ? tg.closest("[data-canvas-box]") : null;
+      if (boxEl && actions.canvasKey(e, boxEl.dataset.canvasBox)) return;
+      return;
+    }
     if (session.view === "studio") {
       if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key >= "1" && e.key <= "4") actions.studioKey(+e.key);
       return;

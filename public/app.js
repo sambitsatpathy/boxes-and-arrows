@@ -15,6 +15,8 @@ import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
 import {openStudio, studioOp, studioInput, studioKey, studioNote, studioUnlocked} from "./studio-run.js";
 import {renderStudio, briefById} from "./render/studio.js";
+import {renderCanvas} from "./render/canvas.js";
+import {openCanvas, canvasOp, canvasInput, canvasLabel, canvasKey, canvasDragDone} from "./canvas-run.js";
 import {renderFind, findResultsHTML} from "./render/find.js";
 import {UNITS, session, nextLesson, dayKey, lessonUnit, unitUnlocked, byId} from "./state.js";
 import {parseRoute, buildRoute, resolveRoute, routeTitle, slugifyTerm} from "./router.js";
@@ -75,7 +77,7 @@ function importProgress(){
   inp.addEventListener("change",function(){
     var f=inp.files&&inp.files[0];if(!f)return;
     f.text().then(function(text){
-      if(!window.confirm("Replace all current lessons, quiz answers and exam results with this export? The old state is kept in a backup key."))return;
+      if(!window.confirm("Replace all current lessons, quiz answers, exam results and canvas designs with this export? The old state is kept in a backup key."))return;
       var r=importState(null,text,UNITS,dayKey());
       if(!r.ok){session.notice=r.error;session.focusIntent="notice";renderHome();return;}
       location.reload();
@@ -100,6 +102,7 @@ function rerender(){
   if(session.view==="lesson")renderStep();
   else if(session.view==="result"){if(session.lastResult)renderResult(session.lastResult);else renderHome();}
   else if(session.view==="studio")renderStudio();
+  else if(session.view==="canvas")renderCanvas({keepScroll:true});
   else if(session.view==="find")renderFind();
   else if(session.view==="reviewdone")renderReviewDone();
   else renderHome({keepScroll:true});
@@ -169,6 +172,14 @@ function applyAction(action,opt){
       session.notice="";renderHome({scrollStudio:true,boot:!!opt.boot});break;
     case "brief":
       session.notice="";openStudio(action.id);break;
+    case "canvas": {
+      var opened=openCanvas(action.share);
+      /* A shared design keeps its URL (reload reopens the same draft);
+         a malformed payload normalises to the plain canvas route. */
+      if(opened==="bad-share")
+        syncRoute({name:"canvas"},true,null,routeTitle({type:"canvas"}));
+      break;
+    }
     case "review":
       session.notice="";startReview();
       if(session.view==="home")syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
@@ -239,6 +250,10 @@ function goFind(){
   syncRoute({name:"search",query:session.findQuery||""},false,null,
     routeTitle({type:"search",query:session.findQuery||""}));
 }
+function goCanvas(){
+  session.notice="";openCanvas();
+  syncRoute({name:"canvas"},false,null,routeTitle({type:"canvas"}));
+}
 function goStudio(id){
   openStudio(id);
   if(session.view==="studio"){
@@ -251,6 +266,7 @@ function goStudio(id){
 }
 
 /* ---------- wire the view to its events ---------- */
+session.canvasDragDone=canvasDragDone;
 bindEvents(app, {
   theme: toggleTheme,
   dismiss: function(){session.notice="";session.focusIntent="main";rerender();},
@@ -292,6 +308,16 @@ bindEvents(app, {
       syncRoute({name:"home"},false,null,routeTitle({type:"home"}));
   },
   openStudio: goStudio,
+  openCanvas: goCanvas,
+  canvas: function(op,v,btn){
+    canvasOp(op,v,btn);
+    /* Saving/discarding a shared draft leaves the share URL behind. */
+    if((op==="save-shared"||op==="discard-shared")&&!session.canvasDraft)
+      syncRoute({name:"canvas"},true,null,routeTitle({type:"canvas"}));
+  },
+  canvasInput: canvasInput,
+  canvasLabel: canvasLabel,
+  canvasKey: canvasKey,
   studioInput: studioInput,
   studioNote: studioNote,
   studioKey: studioKey,

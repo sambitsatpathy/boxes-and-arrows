@@ -15,6 +15,8 @@
      #/search                search/glossary view, empty query
      #/studio                home scrolled to the Design Studio section
      #/studio/<brief-id>     a studio brief
+     #/studio/canvas         free practice canvas (R18, never locked)
+     #/studio/canvas/<data>  canvas with a shared design encoded in <data>
      #/review                a spaced-review round
    Anything else is "unknown": app.js lands on home and normalises. */
 
@@ -73,6 +75,17 @@ export function parseRoute(hash) {
   if (head === "exam" && arg && parts.length === 2) return { name: "exam", id: arg };
   if (head === "studio") {
     if (parts.length === 1) return { name: "studio" };
+    /* The free canvas is practice, not progression: it resolves before
+       brief lookup and is never locked (R18). */
+    if (parts[1] === "canvas") {
+      if (parts.length === 2) return { name: "canvas" };
+      if (parts.length === 3 && parts[2]) {
+        var share = dec(parts[2]);
+        return share === null ? { name: "unknown", raw: h }
+          : { name: "canvas", share: share };
+      }
+      return { name: "unknown", raw: h };
+    }
     if (arg && parts.length === 2) return { name: "studio", id: arg };
   }
   if (head === "glossary") {
@@ -96,6 +109,9 @@ export function buildRoute(route) {
     case "exam": return "#/exam/" + encodeURIComponent(route.id || "");
     case "studio":
       return route.id ? "#/studio/" + encodeURIComponent(route.id) : "#/studio";
+    case "canvas":
+      return route.share ? "#/studio/canvas/" + encodeURIComponent(route.share)
+        : "#/studio/canvas";
     case "glossary":
       return route.slug ? "#/glossary/" + encodeURIComponent(route.slug) : "#/glossary";
     case "search":
@@ -117,6 +133,7 @@ export function buildRoute(route) {
      {type:"home"} {type:"lesson", id, ui} {type:"unit", ui}
      {type:"exam", ui} {type:"glossary", term|null}
      {type:"search", query} {type:"studio"} {type:"brief", id}
+     {type:"canvas", share} (share may be undefined)
      {type:"review"}
      {type:"locked", ui, notice}  home scrolled to ui, notice shown;
                                   ui -1 means plain home
@@ -153,6 +170,8 @@ export function resolveRoute(route, ctx) {
       var g = termBySlug(route.slug, ctx.glossary);
       return g ? { type: "glossary", term: g } : { type: "unknown" };
     }
+    case "canvas":
+      return { type: "canvas", share: route.share };
     case "studio": {
       if (!route.id) return { type: "studio" };
       var briefs = ctx.briefs || [], b = null;
@@ -211,6 +230,7 @@ export function routeTitle(action) {
       return action.query ? "Search: " + action.query + " · Boxes & Arrows"
         : "Search and glossary · Boxes & Arrows";
     case "studio": return "Design studio · Boxes & Arrows";
+    case "canvas": return "Free canvas · Design studio · Boxes & Arrows";
     case "brief": return action.title ? action.title + " · Design studio · Boxes & Arrows" : base;
     case "review": return "Review · Boxes & Arrows";
     /* Locked keeps the destination's name: the hash still points at it,
