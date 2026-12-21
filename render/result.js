@@ -4,12 +4,12 @@ import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome
 import {resultMascot, mascotHide} from "./mascot.js";
 
 function passLine(o){
-  if(o.mode==="exam")return "Section cleared — the next section is unlocked.";
+  if(o.mode==="exam")return "Section cleared. The next section is unlocked.";
   if(o.mode==="review")return "Solid round. The ones you missed will come around again.";
   return "Lesson complete. You kept the promises straight.";
 }
 function failLine(o){
-  if(o.mode==="exam")return "Not passed yet — "+o.correct+" of "+o.total+". Review the ones below and retake.";
+  if(o.mode==="exam")return "Not passed yet: "+o.correct+" of "+o.total+". Review the ones below and retake.";
   if(o.mode==="review")return "A shaky round, but that is what review is for. Try again.";
   return "A couple of quick checks slipped. Worth another pass before you move on.";
 }
@@ -46,7 +46,7 @@ function confettiBurst(host,colors){
 }
 function resultHeadline(o,passed){
   if(passed)return o.mode==="exam"?"Section passed":(o.mode==="review"?"Review complete":"Lesson complete");
-  return o.mode==="exam"?"Not yet — review and retry":(o.mode==="review"?"Not this round":"Not quite");
+  return o.mode==="exam"?"Not yet: review and retry":(o.mode==="review"?"Not this round":"Not quite");
 }
 export function renderResult(o){
   session.view="result";session.lastResult=o;mascotHide();

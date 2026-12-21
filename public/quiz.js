@@ -79,7 +79,7 @@ export function missedList(L,getAns){
 export function startReview(){
   /* Misses first, then the most overdue, then questions not seen yet (srs.js). */
   var plan=reviewPlan(REVIEW_N),pick=plan.picks;
-  if(!pick.length){session.notice="No questions yet — finish a lesson first.";session.focusIntent="notice";renderHome();return;}
+  if(!pick.length){session.notice="No questions yet. Finish a lesson first.";session.focusIntent="notice";renderHome();return;}
   if(plan.early){session.notice="Nothing is due. Practising what comes due soonest.";}
   session.reviewState={answers:{},total:pick.length};
   var steps=pick.map(function(p){return {short:"Review",chapter:"quiz",title:"Review",qk:p.qk,quiz:p.st.quiz};});

@@ -39,7 +39,7 @@ export function quizHTML(st){
     var goal=good?null:goalFor(st.qk);
     if(goal)body+='<p class="q-goal"><b>Goal to revisit:</b> '+esc(goal.text)+' <span>('+esc(goal.lessonTitle)+')</span></p>';
     h+='<div class="q-fb '+(good?"good":"bad")+'" role="status" aria-live="polite">'+
-      '<div class="q-fb-h">'+(good?'Correct! +10 XP':"Not quite — the answer is: "+esc(correct?correct.t:""))+'</div>'+
+      '<div class="q-fb-h">'+(good?'Correct! +10 XP':"Not quite, the answer is: "+esc(correct?correct.t:""))+'</div>'+
       body+'</div>';
   }else{
     h+='<div class="q-hint">Pick one to continue.</div>';

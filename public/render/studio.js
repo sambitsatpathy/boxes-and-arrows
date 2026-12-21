@@ -121,7 +121,7 @@ function choiceHTML(b, stageId, run, done) {
   if (!has) return h + '<div class="q-hint">Pick one to continue.</div></div>';
   var s = scoreChoice(st, picked), body = s.ok ? "<p>" + esc(s.right.why) + "</p>" :
     "<p><b>Your pick:</b> " + esc(s.picked.why) + "</p><p><b>The answer:</b> " + esc(s.right.why) + "</p>";
-  return h + feedback(s.ok, s.ok ? "Right" : "Not quite — the answer is: " + s.right.t, body) + "</div>";
+  return h + feedback(s.ok, s.ok ? "Right" : "Not quite, the answer is: " + s.right.t, body) + "</div>";
 }
 function feedback(good, head, body) {
   return '<div class="q-fb ' + (good ? "good" : "bad") + '" role="status" aria-live="polite"><div class="q-fb-h">' + esc(head) + "</div>" + body + "</div>";

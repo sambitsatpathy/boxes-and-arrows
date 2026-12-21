@@ -57,7 +57,7 @@ var QUIZ_BANK={
   C("Round robin",false,"Round robin takes turns without looking at busyness."),
   C("Least connections",true,"It looks at how busy each server actually is."),
   C("IP hash",false,"IP hash pins a client to one server, not the least busy one."),
-  C("Power of two choices",false,"That picks two at random and uses the less busy — a different trick.")])
+  C("Power of two choices",false,"That picks two at random and uses the less busy. A different trick.")])
 ],
 "stateless":[
  Q("What is the recommended fix for state in a horizontally scaled system?",[
@@ -233,7 +233,7 @@ var QUIZ_BANK={
 ],
 "sagas":[
  Q("A saga trades…",[
-  C("availability for isolation",false,"It trades isolation for availability — the reverse."),
+  C("availability for isolation",false,"It trades isolation for availability. The reverse."),
   C("isolation for availability",true,"No locks are held across services; the system is briefly between states."),
   C("consistency for cost",false,"Not the saga trade-off."),
   C("latency for durability",false,"Not the saga trade-off.")])
@@ -248,7 +248,7 @@ var QUIZ_BANK={
 /* ---------- Unit 07 · Security ---------- */
 "authentication":[
  Q("Store passwords as…",[
-  C("MD5 or SHA-256",false,"Fast hashes are the wrong tool — a GPU tries billions per second."),
+  C("MD5 or SHA-256",false,"Fast hashes are the wrong tool. A GPU tries billions per second."),
   C("a slow, salted hash (bcrypt/Argon2)",true,"Slow and salted resists cracking."),
   C("plain text, encrypted at rest",false,"Assume the database leaks."),
   C("a reversible cipher",false,"Reversible means stealable.")])
@@ -277,7 +277,7 @@ var QUIZ_BANK={
 ],
 "cicd":[
  Q("Build once, promote…",[
-  C("the same artifact",true,"Never rebuild for production — you might ship a different program."),
+  C("the same artifact",true,"Never rebuild for production. You might ship a different program."),
   C("a fresh build for each environment",false,"That is the anti-pattern."),
   C("only the config",false,"Config is not the artifact."),
   C("whatever is fastest",false,"Speed is not the point.")])
@@ -410,7 +410,7 @@ var QUIZ_BANK={
 "whatsapp":[
  Q("A message is stored before it is put on the sync queue. Why?",[
   C("so the sender's ack can be sent sooner",false,"That is a useful side effect, not the reason."),
-  C("so no consumer sees a message the store does not have",true,"Publish only after the commit — the queue must never get ahead of the record."),
+  C("so no consumer sees a message the store does not have",true,"Publish only after the commit. The queue must never get ahead of the record."),
   C("so the sequencing service can be skipped",false,"The ID is assigned before the write."),
   C("so push notifications are guaranteed",false,"Push stays best-effort even with a durable queue.")]),
  Q("Bob is offline when Alice sends. What happens to the message?",[
@@ -455,7 +455,7 @@ var QUIZ_BANK={
   C("so every device downloads the same number of bytes",false,"The whole point is that the renditions differ in size."),
   C("so the player can pick a rung that suits its screen and connection",true,"Renditions are the raw material of adaptive bitrate playback."),
   C("so the original source file can be deleted immediately",false,"The source is usually kept as well."),
-  C("so the CDN does not have to cache the video",false,"CDNs cache the renditions — that is how they stay fast.")])
+  C("so the CDN does not have to cache the video",false,"CDNs cache the renditions. That is how they stay fast.")])
 ],
 "live-streaming":[
  Q("Why cut a live video into segments only a few seconds long?",[
@@ -485,7 +485,7 @@ var QUIZ_BANK={
 /* ---------- Unit 15 · Build the Giants: Social & Mail ---------- */
 "twitter-for-you":[
  Q("Why cut roughly 500 million candidate tweets down to about 1,500 before ranking?",[
-  C("so the ranking model can see only posts from people you follow",false,"Follow graph is only one candidate source — the cut is about cost, not ownership."),
+  C("so the ranking model can see only posts from people you follow",false,"Follow graph is only one candidate source. The cut is about cost, not ownership."),
   C("the heavy scorer can only afford a small pool, so cheap rules prune first",true,"Global filtering throws away most of the pool so the neural ranker sees a manageable set."),
   C("because a neural network cannot process more than 1,500 inputs at all, whatever hardware it runs on",false,"The limit is a latency and cost choice, not a hard model limit."),
   C("so that ads can be inserted before the tweets are scored",false,"Ads are injected at the final mixing stage, after ranking.")]),

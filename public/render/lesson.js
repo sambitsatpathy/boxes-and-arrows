@@ -10,7 +10,7 @@ import {startReview} from "../quiz.js";
 
 /* ---------- lesson ---------- */
 export function startLesson(id,ui){
-  if(hearts()<=0){session.notice="Out of hearts — answer review questions to refill.";session.focusIntent="notice";startReview();return;}
+  if(hearts()<=0){session.notice="Out of hearts. Answer review questions to refill.";session.focusIntent="notice";startReview();return;}
   var L=byId(id);if(!L)return;
   if(ui!==undefined&&!unitUnlocked(ui)){session.notice="Pass the previous section exam to unlock this section.";session.focusIntent="notice";renderHome();return;}
   session.curId=id;session.curUi=(ui===undefined?0:ui);session.step=0;session.view="lesson";session.notice="";
