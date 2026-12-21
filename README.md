@@ -68,7 +68,7 @@ glossary knows are tappable and show their definition in place.
   Systems exam. Six guided stages (requirements, numbers, boxes, bottleneck,
   trade-offs, failure), committed before the reference design is revealed and
   checked deterministically: no server, no AI grading.
-- **Search and glossary**: one view searches lessons and the 89-term glossary;
+- **Search and glossary**: one view searches lessons and the 90-term glossary;
   every term points at the lesson that teaches it. Locked lessons are shown
   but cannot be opened until their unit unlocks.
 - **Export / Import progress** buttons on the home screen (Shift+E / Shift+I

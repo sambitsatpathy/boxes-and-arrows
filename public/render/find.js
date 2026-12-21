@@ -1,5 +1,5 @@
 /* Search and glossary view (R9). Typing updates only #find-results, never the input. */
-import {LESSONS, session, byId, lessonUnit, unitUnlocked} from "../state.js";
+import {LESSONS, UNITS, session, byId, lessonUnit, unitUnlocked} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
 import {mascotHide, inlineMascot} from "./mascot.js";
 import {searchGlossary, searchLessons, tokens} from "../glossary.js";
@@ -12,9 +12,13 @@ function openBtn(id, label) {
   return '<button class="btn ghost st-open" data-act="openlesson" data-id="' + esc(id) + '"' + (ok ? "" : " disabled") + ">" +
     esc(label || L.title) + (ok ? "" : " (locked)") + "</button>";
 }
+/* Course-map titles are sometimes shorter than lesson titles ("Sagas &
+   Distributed Tx"); index both so the name a learner saw is searchable. */
+var MAP_TITLES = {};
+UNITS.forEach(function(u) { u.lessons.forEach(function(e) { MAP_TITLES[e.id] = e.title; }); });
 export function findResultsHTML(q) {
   var qq = String(q || ""), has = tokens(qq).length > 0, h = "";
-  var terms = searchGlossary(qq), lessons = has ? searchLessons(qq, LESSONS, 12) : [];
+  var terms = searchGlossary(qq), lessons = has ? searchLessons(qq, LESSONS, 12, MAP_TITLES) : [];
   if (has && !terms.length && !lessons.length) return '<div class="find-none" role="status">' + inlineMascot("think", "find-nodo") + '<p class="small st-none">Nothing matches “' + esc(qq) + "”. Nodo checked the whole graph. Try a shorter word.</p></div>";
   if (lessons.length) {
     h += '<h2 class="st-h">Lessons</h2><div class="lessons">';

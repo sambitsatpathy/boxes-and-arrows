@@ -37,6 +37,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R13 | Now | Small fixes: fresh-learner review scope, glossary term popovers, panel bold, root imports, README refresh | In progress | S | none |
 | R14 | Now | New mascot: Nodo across dock, result, hero, studio, search and favicon | In progress | S | none |
 | R15 | Now | Deep links: hash routes for lessons, units, exams, glossary, search, studio, review | In progress | S | none |
+| R16 | Now | Search coverage: index lesson body, callouts and changes, not just titles/summaries | In progress | S | none |
 
 ## Item details and acceptance criteria
 
@@ -248,6 +249,18 @@ Entry assets bumped to `?v=r15-deep-links`. Tests in `tests/r15.test.mjs` (round
 every lesson/unit/brief, locked decisions, unknown routes, slug uniqueness). In progress until
 the browser gates run.
 
+**R16 Search coverage.** `searchLessons()` indexed only title, summary, goals and step titles, so
+a term taught only in step body text found nothing. The index now also covers step body (HTML
+stripped, so tag names never match), callout text and changes lines, plus the shorter course-map
+titles where they differ from lesson titles. Ranking: title matches first, then summary/goals/step
+titles, then body-only matches; all query words must still match somewhere in the lesson. The
+normalised index is cached per lessons object (WeakMap) so typing does not re-strip the course per
+keystroke. Entry assets bumped to `?v=r16-search`. Tests in `tests/glossary.test.mjs`. A Typeahead
+   glossary entry (90 terms, aliases autocomplete/type-ahead, taught in `how-search-engines-work`,
+   which now names typeahead in its query-analysis step) closes the gap where the word occurred
+   nowhere in the course. In progress
+until the browser gates run.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -284,3 +297,4 @@ the browser gates run.
 | 2026-12-21 | R15 polish: route notices in view | Live check found locked/unknown notices off-screen after the scroll landing; locked notice now renders directly above the highlighted unit/studio section and the scroll lands on it, unknown routes land at the top, locked landings keep their hash with a “(locked)” title. Tests added in `tests/r15.test.mjs` |
 | 2026-12-21 | R11 house style units 13-18 (branch `r11-house-style`, uncommitted for review) | Summaries/hooks/meta-voice/recaps/term spans/chapter arc normalised to units 1-12 style; 18 Case steps with predict prompts; table-header bug fixed; quiz option lengths rebalanced; Next-up chain fixed. 110 tests, build, typecheck, CSP check pass; smoke/phone/parity gates still outstanding |
 | 2026-12-21 | R11 cache-bust follow-up | Live check: returning browser served stale unversioned course-unit*.js (old summaries, search missing unit 18). All classic course scripts now carry ?v=ASSET_VERSION like entry assets; bump ASSET_VERSION on any content-script change |
+| 2026-12-21 | R16 search coverage | Live check: body-only terms found nothing; searchLessons now indexes step body/callouts/changes (HTML stripped) and course-map titles, ranked title > head > body, index cached per lessons object. ASSET_VERSION bumped to r16-search  Typeahead glossary entry + lesson mention added (word occurred nowhere before) |

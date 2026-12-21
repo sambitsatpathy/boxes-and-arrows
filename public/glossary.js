@@ -89,7 +89,8 @@ export const GLOSSARY = [
   { t: "HLD", d: "High-level design: the main parts and how they connect.", l: "hld-lld" },
   { t: "LLD", d: "Low-level design: the classes, data shapes and details inside one part.", l: "hld-lld" },
   { t: "Fan-out on write", d: "Pushing a new post into every follower’s feed when it is written.", l: "design-news-feed" },
-  { t: "Gateway (chat)", d: "A server that only holds open connections, so chat logic can stay stateless.", l: "design-chat" }
+  { t: "Gateway (chat)", d: "A server that only holds open connections, so chat logic can stay stateless.", l: "design-chat" },
+  { t: "Typeahead", d: "Autocomplete: suggestions as you type, served from a prefix index or trie inside a tight latency budget.", l: "how-search-engines-work" }
 ];
 
 const norm = (s) => String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -108,7 +109,9 @@ const TERM_ALIASES = {
   "high level design": "HLD",
   "low level design": "LLD",
   "cursor": "Cursor pagination",
-  "snowflake": "Snowflake id"
+  "snowflake": "Snowflake id",
+  "autocomplete": "Typeahead",
+  "type ahead": "Typeahead"
 };
 const singular = (w) => w.length > 3 && w.endsWith("ies") ? w.slice(0, -3) + "y"
   : w.length > 3 && /(ses|xes|zes|ches|shes)$/.test(w) ? w.slice(0, -2)
@@ -157,16 +160,42 @@ export function searchGlossary(q, list) {
   return hits.map((h) => h.g);
 }
 
-/* Lessons whose title, summary, goals or step titles contain every word. Title hits rank first. */
-export function searchLessons(q, lessons, limit) {
+/* Lessons containing every word, searching title, summary, goals and step
+   titles first, then step body, callouts and changes lines (R16: a term
+   taught only in body text, e.g. a named system in a Case step, must still
+   find its lesson). Ranking: all words in the title (or the shorter
+   course-map title, passed as altTitles) first, then all in the head
+   fields, then matches that need the body. The normalised index is cached
+   per lessons object so typing does not re-strip 71 lessons per keystroke. */
+const stripHtml = (s) => String(s == null ? "" : s)
+  .replace(/<[^>]+>/g, " ")
+  .replace(/&(?:amp|lt|gt|quot|apos|nbsp|#39|#x27);/g, " ");
+const lessonIndexCache = new WeakMap();
+function lessonIndex(lessons) {
+  let idx = lessonIndexCache.get(lessons);
+  if (idx) return idx;
+  idx = Object.keys(lessons).map((id) => {
+    const L = lessons[id], steps = L.steps || [];
+    const head = norm([L.summary].concat(
+      (L.goals || []).map((g) => g.text),
+      steps.map((s) => s.title), steps.map((s) => s.short)).join(" "));
+    const body = norm(steps.map((s) => [].concat(s.body || [],
+      s.callout && s.callout.text, s.changes || []).map(stripHtml).join(" ")).join(" "));
+    return { id: id, title: norm(L.title), head: head, body: body };
+  });
+  lessonIndexCache.set(lessons, idx);
+  return idx;
+}
+export function searchLessons(q, lessons, limit, altTitles) {
   const ts = tokens(q);
   if (!ts.length) return [];
   const hits = [];
-  Object.keys(lessons).forEach((id) => {
-    const L = lessons[id], title = norm(L.title);
-    const rest = norm([L.summary].concat((L.goals || []).map((g) => g.text), (L.steps || []).map((s) => s.title)).join(" "));
-    if (!ts.every((t) => (title + " " + rest).indexOf(t) >= 0)) return;
-    hits.push({ id: id, rank: ts.every((t) => title.indexOf(t) >= 0) ? 0 : 1 });
+  lessonIndex(lessons).forEach((e) => {
+    const alt = altTitles && altTitles[e.id] ? norm(altTitles[e.id]) : "";
+    const inTitle = ts.every((t) => e.title.indexOf(t) >= 0 || alt.indexOf(t) >= 0);
+    const inHead = inTitle || ts.every((t) => (e.title + " " + alt + " " + e.head).indexOf(t) >= 0);
+    if (!inHead && !ts.every((t) => (e.title + " " + alt + " " + e.head + " " + e.body).indexOf(t) >= 0)) return;
+    hits.push({ id: e.id, rank: inTitle ? 0 : inHead ? 1 : 2 });
   });
   hits.sort((a, b) => a.rank - b.rank || lessons[a.id].title.localeCompare(lessons[b.id].title));
   return hits.slice(0, limit || 12).map((h) => h.id);
