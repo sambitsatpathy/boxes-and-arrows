@@ -31,7 +31,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R8 | Next | Design studio: blank brief, guided steps, self-check against a reference design | Done | L | R5 |
 | R9 | Later | Glossary, search, placement check, visible export and import | Done | M | none |
 | R10 | Later | Teacher kit: instructor notes, discussion prompts, printable recaps, progress report page | Dropped | M | R9 |
-| R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
+| R11 | Later | Bring units 13-18 into the house style | In progress | M | none |
 | R1c | Now | Phone layout audit (320-430px): no sideways scroll, footer buttons on one line, answer feedback visible | Done | S | none |
 | R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
 | R13 | Now | Small fixes: fresh-learner review scope, glossary term popovers, panel bold, root imports, README refresh | In progress | S | none |
@@ -172,7 +172,19 @@ resolve, accepted answers non-empty, correct options not usually longest); stora
 *Open decisions for the owner.* (1) Gate by lesson, or leave the studio open from the start? Plan: lesson-gated. (2) How many briefs
 in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the course is self-guided. v1 has no free text except the blank brief's one-liner, kept out of the export. (Original plan: yes, in the existing progress file, so a teacher (R10) can read them.
 
-**R9-R11** are described in the review doc. Expand each here when it becomes the next item.
+**R11 House style for units 13-18.** The "Build the Giants" units were written as book reports on their
+ByteByteGo guides; units 1-12 teach directly. House style derived from units 1-12 (measured): concrete
+second-person problem hook, problem -> solution/technique -> tradeoff -> Case step with predict-before-reveal
+-> quick checks -> recap with `<ul class="takeaways">` and a "Next up:" callout naming the following lesson;
+summaries <=24 words; ~49 words/step; ~4 glossary term spans per lesson; correct quiz option uniquely longest
+in ~27% of questions. R11 applied it to all 18 lessons: summaries cut to <=24 words, openings rewritten as
+hooks, guide meta-voice removed from prose (source credit once per lesson; units 16-18 repeated it nearly
+every step), one existing failure step per lesson converted to a Case step with a predict prompt (18 new,
+99 of 101 Case steps now covered), recaps converted to takeaways, splintered compare-table headers in
+units 13-14 fixed, term spans added (70 total, all resolving), fix steps relabelled `solution`, quiz
+option lengths rebalanced (correct uniquely longest 44% -> 29%), and wrong Next-up targets fixed
+(Reddit pointed at payments, search/maps at "the unit review"). Ids, titles, goals, scenes, step counts
+and correct answers unchanged. Guarded by `tests/r11.test.mjs`. In progress until browser gates run.
 
 **R13 Small fixes.** Five leftovers from a fresh read of the live app against latest main.
 - Fresh-learner Review: `reviewItems()` fell back to every lesson when nothing was finished or boxed, so a new
@@ -270,3 +282,4 @@ the browser gates run.
 | 2026-12-21 | R14 Nodo mascot (branch `r14-mascot`, uncommitted for review) | Owner picked Nodo, the network-graph node, over the earlier mascot concepts; new mascot across dock, result, hero, studio, search empty state and favicon; stale mascot naming removed from served sources. Unit tests, build, typecheck and CSP check pass; smoke/phone/parity and pixel gates still outstanding (R12) |
 | 2026-12-21 | R15 deep links (branch `r15-deep-links`, uncommitted for review) | Hash routes (`#/lesson/<id>`, `#/unit/<id>`, `#/exam/<unit-id>`, `#/glossary/<slug>`, `#/search/<q>`, `#/studio[/<brief>]`, `#/review`) via pure `router.js`; locked routes land on the map with a notice, unknown hashes normalise home; copy-link in lesson/glossary; titles per route. 102 tests, build, typecheck, CSP check pass; smoke/phone/parity gates still outstanding |
 | 2026-12-21 | R15 polish: route notices in view | Live check found locked/unknown notices off-screen after the scroll landing; locked notice now renders directly above the highlighted unit/studio section and the scroll lands on it, unknown routes land at the top, locked landings keep their hash with a “(locked)” title. Tests added in `tests/r15.test.mjs` |
+| 2026-12-21 | R11 house style units 13-18 (branch `r11-house-style`, uncommitted for review) | Summaries/hooks/meta-voice/recaps/term spans/chapter arc normalised to units 1-12 style; 18 Case steps with predict prompts; table-header bug fixed; quiz option lengths rebalanced; Next-up chain fixed. 110 tests, build, typecheck, CSP check pass; smoke/phone/parity gates still outstanding |

@@ -454,7 +454,7 @@ var QUIZ_BANK={
  Q("Why transcode an upload into a ladder of resolutions and bitrates?",[
   C("so every device downloads the same number of bytes",false,"The whole point is that the renditions differ in size."),
   C("so the player can pick a rung that suits its screen and connection",true,"Renditions are the raw material of adaptive bitrate playback."),
-  C("so the original source file can be deleted immediately",false,"The source is usually kept as well."),
+  C("so the original source file can be deleted as soon as one rendition is ready",false,"The source is usually kept as well."),
   C("so the CDN does not have to cache the video",false,"CDNs cache the renditions. That is how they stay fast.")])
 ],
 "live-streaming":[
@@ -528,10 +528,10 @@ var QUIZ_BANK={
   C("It was the all-encompassing API gateway",false,"The single gateway belongs to the second generation."),
   C("It indexed nearby restaurants with geohash",false,"Geohash belongs to the separate proximity guide.")
  ]),
- Q("Why does the proximity guide encode locations as geohash prefixes?",[
-  C("So a radius search can use an index instead of computing distance to every row",true,"Prefix lookups shrink the candidate set before any precise distance work."),
+ Q("Why encode locations as geohash prefixes?",[
+  C("So a radius search can use an index, not scan every row",true,"Prefix lookups shrink the candidate set before any precise distance work."),
   C("Because latitude and longitude cannot be stored in a SQL database",false,"They can; the problem is the cost of scanning all of them."),
-  C("To make every grid cell hold roughly the same number of restaurants",false,"The guide explicitly notes that skew between dense and empty cells remains."),
+  C("To make every grid cell hold roughly the same number of restaurants",false,"Skew between dense and empty cells remains; the grid does not fix it."),
   C("To remove the need for any distance calculation at all",false,"An exact distance check is still applied to the finalists.")
  ])
 ],
@@ -543,7 +543,7 @@ var QUIZ_BANK={
   C("The presentation service",false,"Presentation services aggregate results for clients.")
  ]),
  Q("What had to happen before Airbnb could eliminate the Monorail?",[
-  C("All reads and writes had to move to the new services",true,"The guide says the monolith was removed after the full migration."),
+  C("All reads and writes had to move to the new services",true,"The monolith was removed only after the full migration."),
   C("It had to be kept on as a read replica",false,"Keeping a second owner for the same data is the problem, not the fix."),
   C("Every service had to be rewritten in Ruby on Rails",false,"Rails was the old monolith, not a migration requirement."),
   C("The gateway had to be moved inside it",false,"The gateway fronts the services; it is not part of the monolith.")
@@ -551,8 +551,8 @@ var QUIZ_BANK={
 ],
 "ecommerce-workflow":[
  Q("In the e-commerce workflow, what happens just before the customer pays?",[
-  C("Order management reserves stock in the inventory system",true,"The guide reserves stock first and then takes payment."),
-  C("Transportation ships the parcel",false,"The outbound order comes after payment."),
+  C("Order management reserves stock in the inventory system",true,"Stock is reserved first, and only then is payment taken."),
+  C("Transportation ships the parcel out of the nearest warehouse",false,"The outbound order comes after payment."),
   C("The promotion system defines coupons",false,"Promotions are set up earlier, before the customer orders."),
   C("Procurement settles invoices with suppliers",false,"That is a separate business-area flow.")
  ]),
@@ -567,7 +567,7 @@ var QUIZ_BANK={
 /* ---------- Unit 17 · Payments ---------- */
 "payment-system-design":[
  Q("What triggers the payment service to call more than one payment executor?",[
-  C("A single checkout can contain items from several sellers",true,"The guide gives a multi-seller checkout as its example: one payment event, one executor per payment order."),
+  C("A single checkout can contain items from several sellers",true,"A multi-seller checkout is the example: one payment event, one executor per payment order."),
   C("Each seller runs a separate payment service",false,"There is one payment service; it fans the event out to executors."),
   C("The wallet is updated once per seller",false,"Wallet updates happen after execution, not before the fan-out."),
   C("Settlement files arrive in several parts",false,"Settlement files arrive nightly and are unrelated to the fan-out.")
@@ -587,7 +587,7 @@ var QUIZ_BANK={
   C("Removes the need for a PIN",false,"Bob still sets a PIN for two-factor authentication at the issuing bank.")
  ]),
  Q("Which two account movements does NPCI instruct in the direct-payment example?",[
-  C("Debit Alice's HDFC account and credit Bob's SBI account",true,"The guide lists the debit of INR 100 at HDFC and the instruction to add INR 100 at SBI."),
+  C("Debit Alice's HDFC account and credit Bob's SBI account",true,"INR 100 is debited at HDFC, and SBI is instructed to add INR 100."),
   C("Debit the acquiring bank and credit the payment app",false,"Acquiring banks carry the request, not the money being moved."),
   C("Debit PhonePe and credit NPCI",false,"Neither is where the payer's or payee's money sits."),
   C("Credit Alice and debit Bob",false,"That reverses the direction of the payment.")
@@ -601,7 +601,7 @@ var QUIZ_BANK={
   C("Let the PSP decide how many times to charge",false,"The design places the responsibility on the payment system's own API.")
  ]),
  Q("Where does the idempotency key come from and how is it sent?",[
-  C("A client-generated UUID carried in an Idempotency-Key HTTP header",true,"The guide recommends a client-generated UUID sent as an HTTP header."),
+  C("A client-generated UUID carried in an Idempotency-Key HTTP header",true,"The client generates a UUID and sends it as an HTTP header."),
   C("A value the PSP assigns to each card",false,"The key belongs to a request, not to a card."),
   C("A timestamp the server invents after receiving the request",false,"The key must be generated by the client so retries can reuse it."),
   C("The buyer's UPI ID",false,"A UPI ID identifies an account, not a single payment attempt.")
@@ -616,11 +616,11 @@ var QUIZ_BANK={
   C("Geocoding, routing, and tiles",false,"Those are the three parts of the Maps design."),
   C("WebSocket, queue, and transform",false,"Those belong to the collaborative editor design.")
  ]),
- Q("After a browser cache miss, what happens next in the 'type google.com' guide?",[
+ Q("After a browser cache miss, what happens next when you type google.com?",[
   C("A DNS lookup through root, TLD and authoritative servers",true,"The guide sends a cache miss into DNS resolution, which returns the IP address."),
   C("The page is rendered immediately from the cache",false,"A cache miss means the browser has to go and find the address first."),
   C("The authoritative DNS server draws the page",false,"DNS resolves a name to an IP; it never produces page content."),
-  C("A crawler downloads the page into the index",false,"Crawling belongs to the search-engine guide, not the browser journey.")
+  C("A crawler downloads the page into the index",false,"Crawling belongs to the search engine, not the browser journey.")
  ])
 ],
 "design-google-maps":[
@@ -631,7 +631,7 @@ var QUIZ_BANK={
   C("Tiles are encrypted separately for each viewer by the CDN edge",false,"Nothing in the design calls for per-viewer tile encryption.")
  ]),
  Q("What does the route planner do first in the navigation flow?",[
-  C("Calculate the top-K shortest paths between A and B",true,"The guide lists three steps in order: shortest paths, time estimates, then ranking."),
+  C("Calculate the top-K shortest paths between A and B",true,"Three steps in order: shortest paths, time estimates, then ranking."),
   C("Rank the paths by predicted travel time",false,"Ranking is the third step, after estimating each path's time."),
   C("Resolve the address to latitude and longitude",false,"That is the separate geocoding service's job."),
   C("Blur faces and plates in street imagery",false,"That is an entirely different Maps feature, not part of routing.")
@@ -1082,6 +1082,115 @@ PB("geohashing",{
 });
 
 
+/* R11 predict additions: units 13-18 Case steps */
+PB("whatsapp",{
+ "Case: Bob reconnects and the queue redelivers":P("Bob reconnects saying he has up to 10,412, but the queue redelivers older messages too. What does his client do?",[
+  C("Shows duplicates until Bob restarts the app",false,"Dedupe by message ID drops repeats; no restart needed."),
+  C("Replays the gap after 10,412 and dedupes by ID",true,"The store is authoritative; replay plus ID dedupe heals the drop."),
+  C("Trusts the push notification and skips the store",false,"Push is best-effort; the stored log is the truth."),
+  C("Asks Alice's phone to resend the missing messages",false,"Phones are not authorities; the server replays from its store.")])});
+PB("discord-messages",{
+ "Case: one mega-channel outgrows its partition":P("One mega-channel's traffic outgrows a single partition. What keeps its tail reads fast?",[
+  C("Move the whole channel onto one bigger node",false,"That recreates the single-node ceiling the design escaped."),
+  C("Time-bucket the partition and cache the recent tail",true,"Buckets spread the load; the tail cache absorbs most reads."),
+  C("Stop accepting writes until readers catch up",false,"Writes keep landing once; reads come from the log's edge."),
+  C("Copy every message into each reader's inbox",false,"Copies multiply writes; one log plus a tail cache wins.")])});
+PB("slack-message",{
+ "Case: one region's gateway falls behind":P("A region's gateway falls behind the Channel Server. What stops it growing without limit?",[
+  C("Bigger socket buffers on every gateway",false,"Unbounded buffering just delays the overflow."),
+  C("Bounded queues; drop stale frames, resync by ID",true,"Backpressure bounds memory; channel history fills the gaps."),
+  C("Pause the Channel Server until gateways catch up",false,"That stalls writers for one slow region."),
+  C("Replay the full channel history to every client",false,"Clients resync from their last-seen ID, not from zero.")])});
+PB("youtube-uploads",{
+ "Case: a corrupt upload, then a viral rush":P("A worker dies halfway through encoding a viral upload's ladder. What do viewers see?",[
+  C("A half-finished ladder with missing rungs",false,"Partial output stays under temporary keys, unpublished."),
+  C("Nothing new until the complete ladder publishes",true,"Publish is all-or-nothing: the whole ladder or none."),
+  C("The raw upload, served straight from ingest",false,"Viewers get stored renditions via CDN, not raw ingest."),
+  C("An error page until a human restarts the job",false,"Jobs retry, and idempotent outputs make replay safe.")])});
+PB("live-streaming",{
+ "Case: your uplink stalls mid-stream":P("Your uplink stalls and an edge misses a segment mid-stream. What happens next?",[
+  C("Every player's stream restarts from zero",false,"Segments are independent; playback moves to the next piece."),
+  C("Gap spotted: resend from buffer, or skip to keyframe",true,"Numbering exposes gaps; the rolling buffer or a keyframe recovers."),
+  C("The origin re-encodes the whole broadcast so far",false,"Only the missing seconds matter; the replay store holds the rest."),
+  C("Viewers buffer indefinitely until the uplink recovers",false,"Buffers drain, bitrate steps down, empty means a stall.")])});
+PB("netflix-caching",{
+ "Case: EVCache goes down at prime time":P("EVCache goes down at prime time. Which read has no fallback?",[
+  C("A lookaside lookup, falling through to Cassandra",false,"Lookaside falls through: slower, but still answered."),
+  C("A precomputed home page, stored only in EVCache",true,"Primary-store pages need rebuilds and last-known-good copies."),
+  C("A playback session, which simply expires",false,"Sessions are transient by design; expiry is expected."),
+  C("Video bytes, served from S3 and Open Connect",false,"Bytes never lived in EVCache; edges keep serving them.")])});
+PB("twitter-for-you",{
+ "Case: the candidate producers go quiet at peak":P("Candidate producers go quiet at peak hour. What should the feed do?",[
+  C("Wait for the producers to recover before serving",false,"Holding the scroll hostage turns a partial failure into a total one."),
+  C("Score fewer candidates with default features, or serve the last good page",true,"Degrading by shrinking the candidate set keeps the feed fast and fresh enough."),
+  C("Score the full 500 million pool directly to compensate",false,"The expensive model on the unfiltered pool is exactly what the funnel exists to avoid."),
+  C("Turn off the diversity stage until producers return",false,"That floods the screen with one author or topic: the other failure mode.")])});
+PB("design-gmail",{
+ "Case: the next mail server is down":P("The next mail server is down. What happens to Alice's message?",[
+  C("It bounces back to Alice immediately",false,"Store-and-forward exists precisely so a temporary outage is not a bounce."),
+  C("It waits in a queue and the MTA retries later",true,"Queuing turns an outage into delay rather than loss."),
+  C("It is delivered to Alice's own mailbox instead",false,"Delivery means the recipient's system accepted it, not a fallback mailbox."),
+  C("It is dropped after one failed attempt",false,"Retries are the design; the cost is possible duplicates, handled by message IDs.")])});
+PB("reddit-architecture",{
+ "Case: a cache miss storm hits Postgres":P("A hot page expires and thousands of readers miss the cache at once. What protects Postgres?",[
+  C("Cache warming and request coalescing",true,"One refill serves the crowd instead of every miss hitting the database."),
+  C("Turning off the CDN so traffic spreads out",false,"That sends even more traffic at the origin, not less."),
+  C("Routing all reads through RabbitMQ",false,"The queue defers writes like votes; reads need an answer now."),
+  C("Disabling memcached until traffic calms down",false,"Removing the cache makes the stampede permanent.")])});
+PB("uber-api-layer",{
+ "Case: every team’s change queues at one gateway":P("Every team's change now waits on shared gateway code. What is the fix Uber chose?",[
+  C("A bigger central gateway team to clear the queue",false,"That keeps the single meeting point; the boundary itself was the problem."),
+  C("Self-service, decentralised, layered edge ownership",true,"Teams ship their own edge rules within shared invariants instead of queueing centrally."),
+  C("Removing authentication and routing from the edge",false,"Rules that must hold for every request still belong at the edge."),
+  C("Freezing new product lines until the gateway catches up",false,"Freight, groceries and the rest were the pressure, not a mistake to undo.")])});
+PB("airbnb-soa",{
+ "Case: the last caller still writes to the Monorail":P("The new services are live, but one old caller still writes to the Monorail. Why is that dangerous?",[
+  C("It only adds a little latency to that one path",false,"Latency is minor next to split ownership of the data."),
+  C("Two owners for the same data means two sources of truth",true,"A partial migration is the worst of both designs until every read and write moves."),
+  C("The gateway cannot route to old and new at once",false,"Gradual coexistence at the edge is normal; dual writes are the risk."),
+  C("Nothing: reads matter more than writes here",false,"The end state required all reads and writes migrated before removing the Monorail.")])});
+PB("ecommerce-workflow",{
+ "Case: your basket ships from several warehouses":P("Your basket is stocked across several warehouses. Where should order splitting happen?",[
+  C("After payment, once the money is secured",false,"You may have charged for stock no single warehouse can fulfil."),
+  C("Between order management and inventory reservation",true,"Each sub-order then reserves stock from the warehouse that will ship it."),
+  C("At the carrier, when parcels are labelled",false,"By then reservations were made against the wrong warehouses."),
+  C("In procurement, when supplier contracts are signed",false,"Splitting depends on this basket and current stock locations, not contracts.")])});
+PB("payment-system-design",{
+ "Case: the payment stamped 23:59:55":P("Tonight's reconciliation flags your 23:59:55 payment as missing from the bank's file. First move?",[
+  C("Park it; re-check tomorrow's file",true,"The external stamp may be 00:00:30: a cut-off break that clears itself."),
+  C("Refund the buyer at once, since the bank's file is the authoritative record of the day",false,"The payment likely happened; refunding creates a real loss from a timing artefact."),
+  C("Delete the internal record so both totals agree before anyone audits the difference",false,"That destroys the evidence reconciliation exists to compare."),
+  C("Re-run the authorisation tonight so a fresh record lands inside the same settlement window",false,"That risks a second charge for a payment that already succeeded.")])});
+PB("upi-in-india",{
+ "Case: Alice is debited, Bob is not credited":P("Alice is debited INR 100, the credit leg times out, Bob has nothing. What must happen before any retry?",[
+  C("Establish the state of both legs",true,"Retrying blind can debit Alice twice; the coordinator must know what counts as done."),
+  C("Ask Alice to pay again immediately so Bob is not kept waiting while banks investigate",false,"A second payment without idempotency is a second debit."),
+  C("Credit Bob from the switch's own funds and sort out the bank records at the nightly settlement",false,"The switch coordinates accounts; it does not hold the money."),
+  C("Reverse Alice's debit automatically, since an uncredited payment can never have been intended",false,"The credit may still land, leaving Bob paid and Alice refunded.")])});
+PB("avoiding-double-payment",{
+ "Case: the $10 charge with no acknowledgement":P("Your $10 charge succeeded but the acknowledgement was lost and you saw a timeout. How do you retry safely?",[
+  C("Retry with the same idempotency key",true,"The server recognises the repeat and returns the original result instead of charging again."),
+  C("Generate a fresh key for the retry so the server treats it as a clean, unambiguous request",false,"A new key looks like a new payment: exactly how duplicates happen."),
+  C("Assume the timeout means failure and submit a brand-new payment order for the same purchase",false,"Timeout means unknown, not that it did not happen."),
+  C("Wait for the original key to expire, then retry once the server has forgotten the first attempt",false,"Expiry removes the protection that makes the retry safe.")])});
+PB("how-search-engines-work",{
+ "Case: a breaking story, searched a minute later":P("A breaking story is not showing up in results yet. Which trade-off are you actually facing?",[
+  C("Fresher crawling costs bandwidth and processing",true,"Freshness, coverage and speed are competing budgets; improving one spends another."),
+  C("A deeper index always makes every lookup faster, so coverage should be maximised first",false,"A deeper index makes lookup heavier, not lighter."),
+  C("Richer ranking is free once the pages are indexed, so relevance can be perfected independently",false,"Richer ranking takes longer to compute on every query."),
+  C("Stopping the crawler frees capacity that serving can use to answer the same queries better",false,"Answers would drift out of date: the story would never appear.")])});
+PB("design-google-maps",{
+ "Case: rush hour, a billion daily users":P("Pings every few seconds, tile requests and route searches all spike together. Why split the system in three?",[
+  C("Each part scales on its own terms",true,"A write stream, static images and path searches have different growth curves."),
+  C("Tiles must be recomputed whenever a client moves, so rendering needs its own dedicated fleet",false,"Tiles are static and precomputed; traffic is the live layer."),
+  C("Geocoding can absorb the location stream because addresses and coordinates are the same data",false,"Geocoding translates addresses; it does not record pings."),
+  C("A CDN can store the incoming pings near users, removing the need for a location service",false,"CDNs serve static copies; pings are writes that must be recorded.")])});
+PB("how-google-docs-works",{
+ "Case: the edit that must not vanish":P("Two edits collide and neither may be lost. What really decides OT versus CRDT here?",[
+  C("What metadata and complexity you can carry",true,"CRDTs ease convergence reasoning but carry more metadata; OT keeps messages compact with careful central logic."),
+  C("OT removes the possibility of conflicts entirely, so no transformation step is ever required",false,"OT is the transformation step; conflicts still occur."),
+  C("CRDTs need no stored operations, so the queue and operation history can both be deleted",false,"Operations are one of the three stored data kinds regardless."),
+  C("The message queue alone resolves same-position edits, making the algorithm choice purely cosmetic",false,"The queue orders and persists; something must still reconcile the edits.")])});
 
 /* ---------- R5 additions: typed questions tagged to lesson goals ----------
    Appended with push() so existing question indexes (saved in progress) never move.
@@ -2220,7 +2329,7 @@ QUIZ_BANK["netflix-caching"].push(
 QUIZ_BANK["twitter-for-you"].push(
  H("diagnose",6,"Candidate producers lag, but the ranker is healthy. What do readers notice?",[
   C("A thin, stale pool, so the feed turns repetitive",true,"Ranking can only order what sourcing supplied, so a quiet source means repeats."),
-  C("Slower scoring on every request",false,"Scoring cost depends on how many candidates arrive, not on how stale they are."),
+  C("Slower scoring on every request, because each candidate takes longer to evaluate",false,"Scoring cost depends on how many candidates arrive, not on how stale they are."),
   C("One author flooding the whole screen",false,"That is what a skipped or misconfigured diversity stage causes."),
   C("Missing ads and who-to-follow cards",false,"The mixer adds those after ranking, from other sources.")]),
  H("tradeoff",5,"Why was write-time fan-out brutal for an account with millions of followers?",[
@@ -2237,7 +2346,7 @@ QUIZ_BANK["twitter-for-you"].push(
 QUIZ_BANK["design-gmail"].push(
  H("diagnose",1,"Alice's server must find where to deliver mail for Bob's domain. What does it query?",[
   C("The domain's MX records, through DNS",true,"MX entries name the SMTP server that accepts mail for the domain."),
-  C("Bob's mail client directly",false,"Clients are edge devices that may be offline; mail goes to servers."),
+  C("Bob's mail client directly, at whatever address it last used",false,"Clients are edge devices that may be offline; mail goes to servers."),
   C("The recipient's IMAP mailbox",false,"IMAP is for reading mail that has already been filed."),
   C("A POP3 index at Gmail",false,"POP3 downloads mail to a client; it does not locate a domain.")]),
  H("diagnose",4,"A receiver acknowledged a message just before crashing, so the sender retried. What can happen?",[
@@ -2255,7 +2364,7 @@ QUIZ_BANK["reddit-architecture"].push(
  H("diagnose",5,"A cache miss storm hits Reddit. What takes the load?",[
   C("Postgres, which sits behind memcached",true,"Missing keys fall through to the core database, which is not sized for the full read load."),
   C("Cassandra, which replaces the cache",false,"Cassandra serves newer features; it is not the cache's fallback."),
-  C("RabbitMQ workers",false,"Queues carry deferred writes such as votes, not read misses."),
+  C("RabbitMQ workers, which drain the vote queue behind the page",false,"Queues carry deferred writes such as votes, not read misses."),
   C("The CDN origin shield",false,"The CDN handles edge reads; here the miss is behind the application.")]),
  H("diagnose",5,"A RabbitMQ backlog builds up during a viral post. What do users see?",[
   C("Votes and submissions lag behind the page",true,"The action is acknowledged, but workers apply it later."),
@@ -2281,14 +2390,14 @@ QUIZ_BANK["uber-api-layer"].push(
   C("Routing between 2,200 services",false,"That came with the second-generation gateway.")]),
  H("diagnose",5,"A geohash cell in downtown Manhattan holds a huge share of restaurants while an ocean cell holds none. What is this?",[
   C("Skew, because cells are fixed-size but people are not",true,"A uniform grid over a non-uniform world creates hotspots and empty cells."),
-  C("A bug in prefix matching",false,"Prefix lookups work; the imbalance is a property of fixed cells."),
+  C("A bug in prefix matching that sends restaurants to the wrong cell",false,"Prefix lookups work; the imbalance is a property of fixed cells."),
   C("A sign the index is missing",false,"The index exists; the cells simply fill unevenly."),
   C("Boundary handling failing",false,"Boundary issues concern neighbouring cells, not occupancy.")])
 );
 QUIZ_BANK["airbnb-soa"].push(
  H("diagnose",5,"Every Airbnb service layer may call every other layer. What is the risk?",[
   C("A distributed monolith with worse latency",true,"Loose coupling only helps when dependency directions stay intentional."),
-  C("The gateway stops routing",false,"The gateway still routes; the problem is the web of calls below it."),
+  C("The gateway stops routing requests to the services below it",false,"The gateway still routes; the problem is the web of calls below it."),
   C("Data services lose their tables",false,"Ownership is unchanged; calls multiply."),
   C("The Monorail comes back",false,"It was eliminated once all reads and writes had moved.")]),
  H("diagnose",6,"Half of an entity's writes still go to the Monorail and half to a new data service. What is wrong?",[
@@ -2316,7 +2425,7 @@ QUIZ_BANK["ecommerce-workflow"].push(
  H("diagnose",6,"Two teams share one private version set and one adds a dependency. What must also happen in Brazil?",[
   C("The new dependency is merged into that version set",true,"A new dependency must also be merged into the private space."),
   C("It must be published to the live set",false,"The live set is the public default; the private set needs its own entry."),
-  C("The build graph must be turned off",false,"The DAG is what makes builds repeatable."),
+  C("The build graph must be turned off until the dependency lands",false,"The DAG is what makes builds repeatable."),
   C("The package builder must run ARM only",false,"It supports several platforms; this is unrelated.")])
 );
 QUIZ_BANK["payment-system-design"].push(
@@ -2327,7 +2436,7 @@ QUIZ_BANK["payment-system-design"].push(
   C("Execute via PSP, append ledger, record event, update wallet",false,"The event must be written before any follow-up action.")]),
  H("tradeoff",4,"Why keep both a wallet and a ledger?",[
   C("The wallet is current state; the ledger shows how it arose",true,"A disputed payout is answered from the ledger entries."),
-  C("They are copies of the same number",false,"They answer different questions: spendable balance versus history."),
+  C("They are copies of the same number, kept in two places for safety",false,"They answer different questions: spendable balance versus history."),
   C("The ledger is faster to read",false,"The wallet gives the current balance quickly."),
   C("Regulators forbid a wallet alone",false,"The reason is auditability, not a rule about wallets.")]),
  H("diagnose",6,"A transaction appears in the ledger today but in the PSP's file only tomorrow. How should reconciliation treat it?",[
@@ -2349,7 +2458,7 @@ QUIZ_BANK["upi-in-india"].push(
   C("None: the apps move the money",false,"The apps are front ends; NPCI orders the legs.")]),
  H("diagnose",6,"The payer sees an instant confirmation, yet the banks still reconcile overnight. Why?",[
   C("The visible payment and the back-office clearing run on different clocks",true,"The user sees instant transfer while institutions settle on a slower cycle."),
-  C("The confirmation is fake until morning",false,"It is real; clearing is simply a separate process."),
+  C("The confirmation is fake until morning, when the banks finally agree it happened",false,"It is real; clearing is simply a separate process."),
   C("UPI cannot settle at all",false,"Settlement happens, just on a batch cycle."),
   C("NPCI retries the debit nightly",false,"The nightly job is about reconciliation, not retrying the payment.")])
 );
@@ -2363,7 +2472,7 @@ QUIZ_BANK["avoiding-double-payment"].push(
   C("It is defeated, since each retry looks like a new payment",true,"The client must create the key once and reuse it for retries."),
   C("It still works, since UUIDs are unique",false,"Uniqueness is the problem: the server never sees the same key twice."),
   C("It works only for Stripe",false,"Any service using idempotency keys depends on the same client behaviour."),
-  C("It expires faster",false,"Expiry is a server-side window, not tied to key reuse.")]),
+  C("It expires faster, so the server forgets the first attempt sooner",false,"Expiry is a server-side window, not tied to key reuse.")]),
  H("tradeoff",4,"On a repeat of a known idempotency key, what should the server return?",[
   C("The recorded outcome of the first execution",true,"Storing the answer lets later calls return the same result without executing again."),
   C("An error saying the key was used",false,"The repeat is the same operation observed twice, not an error."),
@@ -2373,7 +2482,7 @@ QUIZ_BANK["avoiding-double-payment"].push(
 QUIZ_BANK["how-search-engines-work"].push(
  H("diagnose",1,"A search engine stops crawling for a year. What drifts?",[
   C("Freshness, as pages change and appear",true,"Discovery is never finished; the crawler is the system's freshness budget."),
-  C("The ranking formula itself",false,"Ranking logic is unchanged; its inputs go stale."),
+  C("The ranking formula itself, which decays without fresh crawls",false,"Ranking logic is unchanged; its inputs go stale."),
   C("The browser's DNS cache",false,"The browser and DNS are part of a separate request path."),
   C("The TCP handshake",false,"Connections still work; the data is old.")]),
  H("tradeoff",2,"Why is the index organised around words rather than stored as a pile of pages?",[
@@ -2390,7 +2499,7 @@ QUIZ_BANK["how-search-engines-work"].push(
 QUIZ_BANK["design-google-maps"].push(
  H("tradeoff",3,"Why are map tiles easy to serve through a CDN?",[
   C("Each tile is a static, precomputed file",true,"Static files can be cached near users without changing."),
-  C("Tiles are generated per user",false,"Per-user content could not be cached for everyone."),
+  C("Tiles are generated per user, on the device that asks for them",false,"Per-user content could not be cached for everyone."),
   C("Traffic is baked into every tile",false,"Live traffic is a separate component from static imagery."),
   C("The CDN computes routes",false,"Routes come from the route planner, not from tiles.")]),
  H("order",5,"Which order does the route planner follow?",[
@@ -2400,7 +2509,7 @@ QUIZ_BANK["design-google-maps"].push(
   C("Find one shortest path and stop",false,"The shortest path is not always the fastest, so several are kept.")]),
  H("diagnose",4,"A user types an address as the destination. What must happen before route search?",[
   C("Geocoding resolves it to latitude and longitude",true,"Route calculation needs positions, not address text."),
-  C("The client downloads every tile",false,"Tiles are for drawing, not for resolving an address."),
+  C("The client downloads every tile for the whole route first",false,"Tiles are for drawing, not for resolving an address."),
   C("The location service ranks routes",false,"The location service records pings."),
   C("Location pings are deleted",false,"Pings are kept to spot road changes and feed live traffic.")])
 );
