@@ -38,6 +38,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R14 | Now | New mascot: Nodo across dock, result, hero, studio, search and favicon | In progress | S | none |
 | R15 | Now | Deep links: hash routes for lessons, units, exams, glossary, search, studio, review | In progress | S | none |
 | R16 | Now | Search coverage: index lesson body, callouts and changes, not just titles/summaries | In progress | S | none |
+| R17 | Now | UPI lesson factual pass: roles, PIN, settlement, reversal, dated stats | In progress | S | none |
 
 ## Item details and acceptance criteria
 
@@ -261,6 +262,19 @@ keystroke. Entry assets bumped to `?v=r16-search`. Tests in `tests/glossary.test
    nowhere in the course. In progress
 until the browser gates run.
 
+**R17 UPI factual pass.** The UPI lesson (`upi-in-india`) conflated acquiring/issuing with the
+actual roles and had NPCI debiting customer accounts. It now uses one coherent example (Alice:
+PhonePe via ICICI payer PSP bank, HDFC remitter bank; Bob: bob@okaxis via Axis payee PSP bank,
+SBI beneficiary bank), SIM-verified registration and account discovery, UPI PIN set and checked
+by the account-holding bank, handle-based VPA resolution by the issuing PSP, debit/credit by the
+two banks, collect/QR on the same rails, the ₹1 lakh standard cap with bank-set daily limits,
+free person-to-person payments, UDIR/status-check failure handling with RBI T+1 auto-reversal
+(₹100/day beyond), and deferred net interbank settlement through RBI accounts in daily cycles.
+The undated "60% of digital retail" stat is replaced with dated NPCI figures (November 2026:
+24.7 billion payments, ₹31.1 lakh crore). Glossary gains Virtual payment address, PSP bank,
+Remitter bank and Beneficiary bank (94 terms). Entry assets bumped to `?v=r17-upi`. Tests in
+`tests/r17.test.mjs`. In progress until the browser gates run.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -298,3 +312,4 @@ until the browser gates run.
 | 2026-12-21 | R11 house style units 13-18 (branch `r11-house-style`, uncommitted for review) | Summaries/hooks/meta-voice/recaps/term spans/chapter arc normalised to units 1-12 style; 18 Case steps with predict prompts; table-header bug fixed; quiz option lengths rebalanced; Next-up chain fixed. 110 tests, build, typecheck, CSP check pass; smoke/phone/parity gates still outstanding |
 | 2026-12-21 | R11 cache-bust follow-up | Live check: returning browser served stale unversioned course-unit*.js (old summaries, search missing unit 18). All classic course scripts now carry ?v=ASSET_VERSION like entry assets; bump ASSET_VERSION on any content-script change |
 | 2026-12-21 | R16 search coverage | Live check: body-only terms found nothing; searchLessons now indexes step body/callouts/changes (HTML stripped) and course-map titles, ranked title > head > body, index cached per lessons object. ASSET_VERSION bumped to r16-search  Typeahead glossary entry + lesson mention added (word occurred nowhere before) |
+| 2026-12-21 | R17 UPI factual pass | Roles corrected to payer/payee PSP + remitter/beneficiary, NPCI routes while banks debit/credit, PIN checked by remitter bank, T+1 auto-reversal, deferred net settlement via RBI, dated Nov 2026 NPCI stats, consistent Alice/Bob example, 4 glossary terms (94). ASSET_VERSION bumped to r17-upi. Browser gates still outstanding |

@@ -90,6 +90,10 @@ export const GLOSSARY = [
   { t: "LLD", d: "Low-level design: the classes, data shapes and details inside one part.", l: "hld-lld" },
   { t: "Fan-out on write", d: "Pushing a new post into every follower’s feed when it is written.", l: "design-news-feed" },
   { t: "Gateway (chat)", d: "A server that only holds open connections, so chat logic can stay stateless.", l: "design-chat" },
+  { t: "Virtual payment address", d: "A UPI ID like bob@okaxis that maps to a bank account without revealing its number; the handle names the PSP bank that issued it.", l: "upi-in-india" },
+  { t: "PSP bank", d: "Payment service provider bank: connects a UPI app to NPCI and issues or maps its users' virtual payment addresses.", l: "upi-in-india" },
+  { t: "Remitter bank", d: "The payer's bank in a transfer: it verifies authorisation and debits the payer's account.", l: "upi-in-india" },
+  { t: "Beneficiary bank", d: "The payee's bank in a transfer: it credits the payee's account.", l: "upi-in-india" },
   { t: "Typeahead", d: "Autocomplete: suggestions as you type, served from a prefix index or trie inside a tight latency budget.", l: "how-search-engines-work" }
 ];
 
@@ -111,7 +115,9 @@ const TERM_ALIASES = {
   "cursor": "Cursor pagination",
   "snowflake": "Snowflake id",
   "autocomplete": "Typeahead",
-  "type ahead": "Typeahead"
+  "type ahead": "Typeahead",
+  "psp": "PSP bank",
+  "vpa": "Virtual payment address"
 };
 const singular = (w) => w.length > 3 && w.endsWith("ies") ? w.slice(0, -3) + "y"
   : w.length > 3 && /(ses|xes|zes|ches|shes)$/.test(w) ? w.slice(0, -2)

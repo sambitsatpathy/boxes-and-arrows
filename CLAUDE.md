@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 112 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 116 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 5 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -162,7 +162,7 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   so a copied exam URL cannot place anyone. Unknown/malformed hashes land home, normalised to
   `#/`. Copy-link buttons (lesson chip row, glossary sheet and entries) use
   `copyDeepLink()` in `util.js` (clipboard, URL toast fallback). Result cards keep the
-  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r16-search`.
+  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r17-upi`.
 - `storage.js` — versioned validation, backup-before-save, export/import, theme persistence.
 - `state.js` — `UNITS` / `session` / `nextLesson` and derived progress state.
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,

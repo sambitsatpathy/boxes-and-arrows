@@ -580,15 +580,15 @@ var QUIZ_BANK={
  ])
 ],
 "upi-in-india":[
- Q("What does NPCI do when Bob links his SBI account to bob@axis?",[
-  C("Acts as a switch and resolves the VPA to the issuing bank",true,"The guide describes NPCI switching between acquiring and issuing banks to resolve account details from a VPA."),
-  C("Creates the VPA on its own without involving any bank or app",false,"The payment app creates the VPA with the acquiring bank."),
+ Q("What does NPCI do when Bob links his SBI account to bob@okaxis?",[
+  C("Routes between the PSP banks and the account-holding banks",true,"NPCI switches messages; Axis maps the handle and SBI holds the account and PIN check."),
+  C("Creates the VPA on its own without involving any bank or app",false,"The payee PSP bank creates and maps the VPA for the app."),
   C("Moves Bob's money into an NPCI wallet that holds it until he pays",false,"The rail coordinates accounts; the money stays at the banks."),
-  C("Removes the need for a PIN",false,"Bob still sets a PIN for two-factor authentication at the issuing bank.")
+  C("Removes the need for a PIN",false,"Bob still sets a UPI PIN, checked by SBI, his account-holding bank.")
  ]),
- Q("Which two account movements does NPCI instruct in the direct-payment example?",[
-  C("Debit Alice's HDFC account and credit Bob's SBI account",true,"INR 100 is debited at HDFC, and SBI is instructed to add INR 100."),
-  C("Debit the acquiring bank and credit the payment app",false,"Acquiring banks carry the request, not the money being moved."),
+ Q("Which two account movements happen in the direct-payment example?",[
+  C("HDFC debits Alice and SBI credits Bob",true,"HDFC, the remitter bank, debits ₹100 after PIN verification; SBI, the beneficiary bank, credits Bob."),
+  C("Debit the PSP bank and credit the payment app",false,"PSP banks carry the request, not the money being moved."),
   C("Debit PhonePe and credit NPCI",false,"Neither is where the payer's or payee's money sits."),
   C("Credit Alice and debit Bob",false,"That reverses the direction of the payment.")
  ])
@@ -1165,7 +1165,7 @@ PB("upi-in-india",{
  "Case: Alice is debited, Bob is not credited":P("Alice is debited INR 100, the credit leg times out, Bob has nothing. What must happen before any retry?",[
   C("Establish the state of both legs",true,"Retrying blind can debit Alice twice; the coordinator must know what counts as done."),
   C("Ask Alice to pay again immediately so Bob is not kept waiting while banks investigate",false,"A second payment without idempotency is a second debit."),
-  C("Credit Bob from the switch's own funds and sort out the bank records at the nightly settlement",false,"The switch coordinates accounts; it does not hold the money."),
+  C("Credit Bob from the switch's own funds and sort out the bank records at settlement",false,"The switch coordinates accounts; it does not hold the money."),
   C("Reverse Alice's debit automatically, since an uncredited payment can never have been intended",false,"The credit may still land, leaving Bob paid and Alice refunded.")])});
 PB("avoiding-double-payment",{
  "Case: the $10 charge with no acknowledgement":P("Your $10 charge succeeded but the acknowledgement was lost and you saw a timeout. How do you retry safely?",[
@@ -2447,20 +2447,20 @@ QUIZ_BANK["payment-system-design"].push(
 );
 QUIZ_BANK["upi-in-india"].push(
  H("tradeoff",3,"What does NPCI hold in a UPI transfer?",[
-  C("The routing, not the money",true,"It resolves the handle and orders debit and credit at the two banks."),
-  C("The balances of both users",false,"The money stays at the issuing banks."),
-  C("The payer's PIN",false,"PIN authentication happens with the bank during linking."),
+  C("The routing, not the money",true,"It routes by handle; the remitter bank debits and the beneficiary bank credits."),
+  C("The balances of both users",false,"The money stays at the remitter and beneficiary banks."),
+  C("The payer's PIN",false,"The PIN travels encrypted and is checked by the remitter bank."),
   C("The merchant's card",false,"UPI moves between bank accounts, not through a card network.")]),
- H("estimate",5,"Alice pays Bob INR 100 over UPI. How many account movements does NPCI instruct?",[
-  C("Two: a debit and a credit",true,"One debit at Alice's bank and one credit at Bob's bank."),
+ H("estimate",5,"Alice pays Bob ₹100 over UPI. How many account movements happen?",[
+  C("Two: a debit and a credit",true,"HDFC debits Alice; SBI credits Bob. NPCI routes both requests."),
   C("One: a single transfer",false,"Two different banks each need their own instruction."),
-  C("Three: debit, credit and fee",false,"The guide describes only the two legs."),
-  C("None: the apps move the money",false,"The apps are front ends; NPCI orders the legs.")]),
- H("diagnose",6,"The payer sees an instant confirmation, yet the banks still reconcile overnight. Why?",[
-  C("The visible payment and the back-office clearing run on different clocks",true,"The user sees instant transfer while institutions settle on a slower cycle."),
-  C("The confirmation is fake until morning, when the banks finally agree it happened",false,"It is real; clearing is simply a separate process."),
-  C("UPI cannot settle at all",false,"Settlement happens, just on a batch cycle."),
-  C("NPCI retries the debit nightly",false,"The nightly job is about reconciliation, not retrying the payment.")])
+  C("Three: debit, credit and fee",false,"Person-to-person UPI is free; there are only the two legs."),
+  C("None: the apps move the money",false,"The apps are front ends; the two banks move the money.")]),
+ H("diagnose",6,"Bob is credited in seconds, yet HDFC and SBI settle later. Why?",[
+  C("Customer credit is real-time; interbank settlement is deferred and netted",true,"NPCI nets each bank's obligations and settles through RBI accounts in cycles through the day."),
+  C("The confirmation is fake until settlement, when the banks finally agree it happened",false,"Bob's credit is real and spendable; settlement is a separate process."),
+  C("UPI cannot settle at all",false,"Settlement happens in net cycles through the day."),
+  C("NPCI retries the debit at settlement",false,"Settlement nets obligations; it does not retry the payment.")])
 );
 QUIZ_BANK["avoiding-double-payment"].push(
  H("diagnose",3,"A payment reached the server but the acknowledgement was lost. The client retries without a key. What results?",[
