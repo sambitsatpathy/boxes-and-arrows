@@ -17,6 +17,8 @@
      #/studio/<brief-id>     a studio brief
      #/studio/canvas         free practice canvas (R18, never locked)
      #/studio/canvas/<data>  canvas with a shared design encoded in <data>
+     #/napkin                napkin-math calculator (R19, never locked)
+     #/napkin/<data>         calculator with shared assumptions in <data>
      #/review                a spaced-review round
    Anything else is "unknown": app.js lands on home and normalises. */
 
@@ -95,6 +97,15 @@ export function parseRoute(hash) {
   if (head === "search") {
     return { name: "search", query: arg || q || "" };
   }
+  if (head === "napkin") {
+    if (parts.length === 1) return { name: "napkin" };
+    if (parts.length === 2 && parts[1]) {
+      var napkinShare = dec(parts[1]);
+      return napkinShare === null ? { name: "unknown", raw: h }
+        : { name: "napkin", share: napkinShare };
+    }
+    return { name: "unknown", raw: h };
+  }
   if (head === "review" && parts.length === 1) return { name: "review" };
   return { name: "unknown", raw: h };
 }
@@ -116,6 +127,8 @@ export function buildRoute(route) {
       return route.slug ? "#/glossary/" + encodeURIComponent(route.slug) : "#/glossary";
     case "search":
       return route.query ? "#/search/" + encodeURIComponent(route.query) : "#/search";
+    case "napkin":
+      return route.share ? "#/napkin/" + encodeURIComponent(route.share) : "#/napkin";
     case "review": return "#/review";
     default: return "#/";
   }
@@ -134,6 +147,7 @@ export function buildRoute(route) {
      {type:"exam", ui} {type:"glossary", term|null}
      {type:"search", query} {type:"studio"} {type:"brief", id}
      {type:"canvas", share} (share may be undefined)
+     {type:"napkin", share} (share may be undefined)
      {type:"review"}
      {type:"locked", ui, notice}  home scrolled to ui, notice shown;
                                   ui -1 means plain home
@@ -172,6 +186,8 @@ export function resolveRoute(route, ctx) {
     }
     case "canvas":
       return { type: "canvas", share: route.share };
+    case "napkin":
+      return { type: "napkin", share: route.share };
     case "studio": {
       if (!route.id) return { type: "studio" };
       var briefs = ctx.briefs || [], b = null;
@@ -231,6 +247,7 @@ export function routeTitle(action) {
         : "Search and glossary · Boxes & Arrows";
     case "studio": return "Design studio · Boxes & Arrows";
     case "canvas": return "Free canvas · Design studio · Boxes & Arrows";
+    case "napkin": return "Napkin math · Boxes & Arrows";
     case "brief": return action.title ? action.title + " · Design studio · Boxes & Arrows" : base;
     case "review": return "Review · Boxes & Arrows";
     /* Locked keeps the destination's name: the hash still points at it,

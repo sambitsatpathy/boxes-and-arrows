@@ -626,3 +626,26 @@ button:disabled{cursor:not-allowed}
   .cv-box{cursor:default}
 }
 .st-links li>span:first-child{min-width:0;overflow-wrap:anywhere}
+
+/* ---------- napkin-math calculator (R19) ---------- */
+.nk-custom{display:inline-flex;align-items:center;cursor:default}
+.nk-preset-note{margin:2px 0 6px;line-height:1.5}
+.nk-group{margin:20px 0 4px}
+.nk-fields{display:grid;gap:14px;margin:10px 0 4px}
+@media (min-width:560px){.nk-fields{grid-template-columns:1fr 1fr}}
+.nk-field{min-width:0}
+.nk-unit{font:600 12px var(--font-mono);color:var(--muted)}
+.nk-in{font-size:16px}
+.nk-echo{white-space:nowrap}
+.nk-slider{width:100%;min-height:44px;accent-color:var(--uc,var(--accent));margin:2px 0 0}
+.nk-hint{font:500 12.5px/1.5 var(--font-mono);color:var(--muted);margin:4px 0 0}
+.nk-headline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.nk-stat{padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);text-align:center;min-width:0}
+.nk-stat b{display:block;font:800 clamp(17px,5vw,24px)/1.15 var(--font-display);overflow-wrap:anywhere}
+.nk-stat span{font:600 12px var(--font-mono);color:var(--muted)}
+.nk-section{margin:12px 0}
+.nk-rows{margin:0;display:grid;gap:14px}
+.nk-row{display:grid;gap:2px}
+.nk-row dt{font:700 13px var(--font-mono);color:var(--muted)}
+.nk-value{margin:0;font:800 20px/1.25 var(--font-display);overflow-wrap:anywhere}
+.nk-working{margin:0;font:500 13.5px/1.55 var(--font-mono);color:var(--muted);overflow-wrap:anywhere}

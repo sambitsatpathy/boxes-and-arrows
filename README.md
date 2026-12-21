@@ -77,6 +77,13 @@ glossary knows are tappable and show their definition in place.
   text outline, or as a share link that carries the whole design in the URL;
   opening a share link shows an unsaved copy you can keep or discard. No score,
   no hearts, nothing to unlock.
+- **Napkin math**: an always-open estimation calculator (`#/napkin`) beside the
+  free canvas. Eight assumptions (users, writes, reads per write, record size,
+  retention, replication, peak factor, hot-set share), four presets to argue
+  with, and every result — QPS, storage, bandwidth, cache, servers — showing
+  its working, including the 86,400-seconds-≈-10⁵ shortcut. Copy the summary
+  or a share link; the last assumptions autosave and travel with Export
+  progress. No score, nothing to unlock.
 - **Search and glossary**: one view searches lessons and the 94-term glossary;
   every term points at the lesson that teaches it. Locked lessons are shown
   but cannot be opened until their unit unlocks.
@@ -102,6 +109,8 @@ terms have **Copy link** buttons.
 | `#/studio/url-shortener` | That studio brief |
 | `#/studio/canvas` | Free practice canvas (always open) |
 | `#/studio/canvas/<data>` | A shared canvas design, as an unsaved copy |
+| `#/napkin` | Napkin-math calculator (always open) |
+| `#/napkin/<data>` | Calculator with shared assumptions |
 | `#/review` | A spaced-review round |
 
 Links cannot bypass progression: a locked lesson, unit, exam or brief
@@ -148,9 +157,12 @@ static copies of the root assets.
 - `studio.js`, `studio-run.js` — pure studio scoring; studio actions.
 - `canvas.js`, `canvas-run.js` — pure free-canvas logic (palette, templates,
   share encoding, outline); canvas actions and autosave.
+- `napkin.js`, `napkin-run.js` — pure napkin-math estimation (presets,
+  workings, share encoding); calculator actions and autosave.
 - `util.js` — shared helpers (`esc`, `boldMd`, choice shuffling).
 - `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/find.js`,
-  `render/studio.js`, `render/canvas.js`, `render/quiz-view.js`, `render/result.js`,
+  `render/studio.js`, `render/canvas.js`, `render/napkin.js`,
+  `render/quiz-view.js`, `render/result.js`,
   `render/mascot.js` — HTML-string view builders.
 - `vercel.json` — pins the Vercel build (`npm ci`, `npm run build`, output
   directory `out`, no framework preset) plus the production CSP.
@@ -240,7 +252,8 @@ for the capture protocol (re-baselining needs the Mac Chrome, roadmap R12).
   csp:check` enforces this. `'unsafe-eval'` and HMR websockets are dev-only
   in `next.config.mjs` and must never reach production.
 - Persistence is `localStorage` only, under `boxes-and-arrows-v3` (progress,
-  XP, hearts, streak, quiz answers, review boxes, studio runs, canvas designs) and
+  XP, hearts, streak, quiz answers, review boxes, studio runs, canvas designs,
+  napkin-math assumptions) and
   `boxes-and-arrows-theme` (colour theme, defaults to `auto`). **Accepted
   limitation:** an explicit light/dark override that differs from the OS
   preference flashes the OS theme before hydration; ADR-0001 forbids an

@@ -25,7 +25,10 @@ test("storage keys and defaults are stable", () => {
   assert.equal(STATE_VERSION, 3);
   assert.deepEqual(freshState(), { v: 3, done: {}, last: null, xp: 0, hearts: 5,
     streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {},
-    canvas: { designs: [], lastId: null } });
+    canvas: { designs: [], lastId: null },
+    napkin: { inputs: { dau: 10000000, writesPerUser: 1, readsPerWrite: 10,
+      recordKB: 1, retentionYears: 5, replication: 3, peakFactor: 3,
+      hotSharePct: 20 }, preset: "custom" } });
 });
 
 test("normalizeState repairs malformed fields without dropping valid progress", () => {

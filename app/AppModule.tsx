@@ -8,7 +8,7 @@ import { useEffect } from "react";
    pairing this fresh module graph with a stale cached stylesheet. The effect
    runs after hydration,
    so the classic global bundles have already populated COURSE_UNITS / QUIZ_BANK. */
-const APP_MODULE = "/app.js?v=r18-canvas-fix";
+const APP_MODULE = "/app.js?v=r19-napkin";
 const BOOT_ID = "ba-app-boot";
 
 export default function AppModule() {

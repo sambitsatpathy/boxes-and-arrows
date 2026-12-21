@@ -30,6 +30,8 @@ export function bindEvents(app, actions) {
     else if (a === "openstudio") actions.openStudio(t.dataset.id);
     else if (a === "canvas") actions.canvas(t.dataset.op, t.dataset.v, t);
     else if (a === "opencanvas") actions.openCanvas();
+    else if (a === "napkin") actions.napkin(t.dataset.op, t.dataset.v, t);
+    else if (a === "opennapkin") actions.openNapkin();
     else if (a === "find") actions.find();
     else if (a === "openlesson") actions.openLesson(t.dataset.id);
     else if (a === "export") actions.exportProgress();
@@ -46,6 +48,8 @@ export function bindEvents(app, actions) {
     else if (t && t.matches && t.matches("[data-note]")) actions.studioNote(t.value);
     else if (t && t.matches && t.matches("[data-find]")) actions.findQuery(t.value);
     else if (t && t.matches && t.matches("[data-canvas]")) actions.canvasInput(t.dataset.canvas, t.value);
+    else if (t && t.matches && t.matches("[data-napkin]")) actions.napkinInput(t.dataset.napkin, t.value, false);
+    else if (t && t.matches && t.matches("[data-napkin-slider]")) actions.napkinInput(t.dataset.napkinSlider, t.value, true);
   });
   /* Box label commits on change (blur/Enter), then the diagram redraws. */
   app.addEventListener("change", function(e) {
@@ -71,6 +75,7 @@ export function bindEvents(app, actions) {
     }
     /* While the popover is open, lesson shortcuts (digits, arrows) stay parked. */
     if (session.termPop) return;
+    if (session.view === "napkin") return;
     if (session.view === "canvas") {
       var boxEl = tg && tg.closest ? tg.closest("[data-canvas-box]") : null;
       if (boxEl && actions.canvasKey(e, boxEl.dataset.canvasBox)) return;

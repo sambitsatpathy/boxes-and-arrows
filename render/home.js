@@ -117,6 +117,10 @@ export function renderHome(opt){
       '<span class="idx">'+ic("boxes")+'</span>'+
       '<span class="tt"><b>Free canvas</b><span>'+(cvn?cvn+' saved design'+(cvn===1?"":"s")+' \u00b7 always open':'Draw your own system \u00b7 always open, no score')+'</span></span>'+
       '<svg class="ic caret"><use href="#i-next"/></svg></button>';
+    h+='<button class="lrow" data-act="opennapkin">'+
+      '<span class="idx">'+ic("chart")+'</span>'+
+      '<span class="tt"><b>Napkin math</b><span>Estimate QPS, storage and bandwidth \u00b7 always open, workings shown</span></span>'+
+      '<svg class="ic caret"><use href="#i-next"/></svg></button>';
     briefs.forEach(function(b){
       var run=S.studio&&S.studio[b.id],ok=!!S.done[b.after],dis=!ok,fin=!!(run&&run.done);
       var L=byId(b.after);

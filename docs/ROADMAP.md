@@ -40,6 +40,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R16 | Now | Search coverage: index lesson body, callouts and changes, not just titles/summaries | In progress | S | none |
 | R17 | Now | UPI lesson factual pass: roles, PIN, settlement, reversal, dated stats | In progress | S | none |
 | R18 | Now | Free practice canvas: drag boxes, arrows, templates, saved designs, share links | In progress | M | R8, R15 |
+| R19 | Now | Napkin-math calculator: estimation with workings, presets, share links | In progress | S | R15, R18 |
 
 ## Item details and acceptance criteria
 
@@ -294,6 +295,26 @@ malformed payload lands on the plain canvas with a notice. Pure logic in `canvas
 `canvas-run.js`, view in `render/canvas.js`; entry assets bumped to `?v=r18-canvas-fix` (polish follow-up). Tests in
 `tests/r18.test.mjs`. In progress until the browser gates run.
 
+**R19 Napkin-math calculator.** Estimation is taught in the lessons and demanded by every
+studio brief, but the learner had nowhere to practise the arithmetic with feedback. R19 adds an
+always-open calculator at `#/napkin` (home row in the Design Studio section, linked from the
+canvas self-check): eight grouped inputs (daily active users, writes per user, reads per write,
+record size, retention, replication, peak factor, hot-set share; sliders for the last three),
+four presets labelled as assumptions to argue with (URL shortener, chat app, news feed, photo
+sharing; any change marks the preset custom), and results that each show their working —
+writes/reads per day, average and peak QPS with the 86,400 ≈ 10⁵ shortcut stated, storage per
+day/year/total with retention × replication, bandwidth in/out average and peak, cache memory
+for the hot set, and app servers at a stated ~5,000 QPS-per-server assumption. Human formatting
+(K/M/B, KB–PB) plus magnitude guidance ("round to the nearest power of ten"). Copy summary
+(assumptions + results + workings) and copy share link (`#/napkin/<base64url>`, size-guarded);
+a shared link loads as a session override that never overwrites saved assumptions, and a
+malformed payload lands on the saved assumptions with a notice. Last inputs autosave in additive
+`S.napkin` (cleaned/clamped on load, STATE_VERSION stays 3) and travel with progress
+export/import. Pure logic in `napkin.js`, actions in `napkin-run.js`, view in
+`render/napkin.js`; typing repaints only the results so the caret stays put. Entry assets
+bumped to `?v=r19-napkin`. Tests in `tests/r19.test.mjs`. In progress until the browser
+gates run.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -334,3 +355,4 @@ malformed payload lands on the plain canvas with a notice. Pure logic in `canvas
 | 2026-12-21 | R17 UPI factual pass | Roles corrected to payer/payee PSP + remitter/beneficiary, NPCI routes while banks debit/credit, PIN checked by remitter bank, T+1 auto-reversal, deferred net settlement via RBI, dated Nov 2026 NPCI stats, consistent Alice/Bob example, 4 glossary terms (94). ASSET_VERSION bumped to r17-upi. Browser gates still outstanding |
 | 2026-12-21 | R18 free practice canvas | Always-open canvas in the Design Studio section (`#/studio/canvas`): palette add, pointer drag, tap-tap/list connect (sync/async), rename/duplicate/delete, templates, notes + self-check, 24 autosaved designs in `S.canvas` (export/import included), copy outline + share link opening as an unsaved draft, keyboard equivalents for every pointer action. ASSET_VERSION bumped to r18-canvas. Browser gates still outstanding |
 | 2026-12-21 | R18 canvas polish | Live check: added boxes spawned overlapping template boxes (count cascade), panel hint/name truncated, heading painted a focus ring after reload, connect panel below the fold. Spawn is now a deterministic first-free-grid scan (duplicate lands beside, never on, the original), panel/hint/design chips wrap, canvas heading suppresses the programmatic-focus ring (still announced, not a tab stop), connect mode scrolls the diagram into view clear of sticky bars. ASSET_VERSION bumped to r18-canvas-fix. Browser gates still outstanding |
+| 2026-12-21 | R19 napkin-math calculator | Always-open estimation tool (`#/napkin`, home Design Studio row + canvas self-check link): 8 grouped inputs with sliders, 4 presets (change marks custom), every result shows its working (86,400 ≈ 10⁵ shortcut stated, ~5,000 QPS/server assumption labelled), copy summary + share link opening as a session override, last inputs autosaved in additive `S.napkin` (export/import included). ASSET_VERSION bumped to r19-napkin. Browser gates still outstanding |

@@ -258,12 +258,12 @@ test("router: canvas route parses, builds, resolves unlocked, titles", () => {
     { name: "studio", id: "url-shortener" });
 });
 
-test("asset version bumped to r18-canvas-fix everywhere", () => {
-  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r18-canvas-fix"'));
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r18-canvas-fix"'));
-  assert.ok(read("index.html").includes("styles.css?v=r18-canvas-fix"));
-  assert.ok(!read("index.html").includes("r17-upi"));
-  assert.ok(read("CLAUDE.md").includes("r18-canvas-fix"));
+test("asset version bumped past r19-napkin everywhere", () => {
+  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r19-napkin"'));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r19-napkin"'));
+  assert.ok(read("index.html").includes("styles.css?v=r19-napkin"));
+  assert.ok(!read("index.html").includes("r18-canvas-fix"));
+  assert.ok(read("CLAUDE.md").includes("r19-napkin"));
 });
 
 test("canvas polish: wrap, heading focus ring, connect scroll", () => {

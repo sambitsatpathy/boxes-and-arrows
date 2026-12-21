@@ -215,6 +215,8 @@ export function renderCanvas(opt) {
       ' aria-pressed="' + on + '">' + (on ? "✓ " : "") + esc(c.label) + "</button>";
   });
   h += "</div>";
+  h += '<div class="st-palette"><button class="st-chip" data-act="opennapkin">' +
+    "Open the napkin-math calculator for the estimates</button></div>";
   h += '<div class="st-palette cv-share">' +
     '<button class="btn ghost" ' + act("copy-outline") + ">Copy outline</button>" +
     '<button class="btn ghost" ' + act("copy-link") + ">Copy share link</button>" +

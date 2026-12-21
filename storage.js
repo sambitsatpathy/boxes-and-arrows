@@ -4,6 +4,7 @@
    the __exam__ qk conventions are owned by the caller, never rewritten here. */
 import { cleanSrs, seedFromQuiz } from "./srs.js";
 import { cleanCanvasState } from "./canvas.js";
+import { cleanNapkinState } from "./napkin.js";
 export const STORAGE_KEY = "boxes-and-arrows-v3";
 export const THEME_KEY = "boxes-and-arrows-theme";
 export const BACKUP_KEY = "boxes-and-arrows-v3.backup";
@@ -17,7 +18,7 @@ function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 export function freshState() {
   return { v: STATE_VERSION, done: {}, last: null, xp: 0, hearts: 5,
     streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {},
-    canvas: { designs: [], lastId: null } };
+    canvas: { designs: [], lastId: null }, napkin: cleanNapkinState(null) };
 }
 
 /* Copy only well-shaped entries. A corrupted answer object would otherwise be
@@ -114,6 +115,10 @@ export function normalizeState(raw, units, today) {
      import carry designs with the rest of the state (the blank brief's
      one-liner stays in its own key, outside the export, as before). */
   o.canvas = cleanCanvasState(raw.canvas);
+  /* Napkin-math assumptions (R19): additive, so STATE_VERSION stays 3.
+     A save from before R19 loads with the defaults; export and import
+     carry the last-used assumptions with the rest of the state. */
+  o.napkin = cleanNapkinState(raw.napkin);
   o.last = str(raw.last, null);
   o.lastDay = str(raw.lastDay, null);
   o.xp = num(raw.xp, 0);
