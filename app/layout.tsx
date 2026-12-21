@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Boxes & Arrows — System Design",
   description:
     "A mobile-first system design course: 71 step-by-step lessons with quick-check quizzes, drawn as boxes and arrows. Free, no sign-up.",
-  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
+  icons: { icon: [{ url: "/favicon.svg?v=r14-nodo", type: "image/svg+xml" }] },
 };
 
 export const viewport: Viewport = {
@@ -27,9 +27,12 @@ export const viewport: Viewport = {
 };
 
 /* Fixed order from index.html. These are classic globals, not modules: every
-   later course bundle augments the globals of earlier ones. Phase 3 retired
-   the cache-busters and dropped the obsolete file:// notice script; the ten
-   course bundles and course-quizzes.js keep their exact order. */
+   later course bundle augments the globals of earlier ones. The ten course
+   bundles and course-quizzes.js keep their exact order; they revalidate via
+   the Cache-Control headers in vercel.json, while the entry stylesheet,
+   app.js module and favicon carry a ?v= version (bump it when their markup
+   contract changes) so a returning browser can never pair fresh JS with a
+   stale stylesheet, which once rendered Nodo as a black silhouette. */
 const CLASSIC_SCRIPTS = [
   "/course.js",
   "/course-judgement.js",
@@ -54,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
         />
-        <link rel="stylesheet" href="/styles.css" />
+        <link rel="stylesheet" href="/styles.css?v=r14-nodo" />
       </head>
       <body>
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false"

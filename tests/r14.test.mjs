@@ -143,3 +143,49 @@ test("panel bold is clearly heavier in monospace panels", () => {
   assert.match(read("styles.css"), /\.panelcard b\{[^}]*font-weight:800/);
   assert.match(read("styles.css"), /\.panel-q\{[^}]*font:800 /);
 });
+
+/* ---------- stale-stylesheet defence (live black-silhouette bug) ---------- */
+test("Nodo carries presentation-attribute fallbacks and intrinsic size", () => {
+  for (const s of MASCOT_STATES) {
+    const svg = mascotSVG(s);
+    // Colours survive with no/stale CSS: no part relies on a class for paint.
+    for (const paint of ['fill="#e8f3fd"', 'fill="#e9a100"', 'fill="#0d9488"',
+      'fill="#1478d4"', 'fill="#5aaeff"', 'stroke="#0b559c"',
+      'fill="#15202b"', 'fill="#ffffff"', 'fill="#ff8a8a"']) {
+      assert.ok(svg.includes(paint), s + " missing fallback " + paint);
+    }
+    assert.match(svg, /width="118" height="118"/, s + " intrinsic dock size");
+    // Only the current face/extras show without CSS opacity rules.
+    assert.ok(svg.includes('nodo-face-' + s + '" opacity="1"'), s + " face visible");
+    for (const other of MASCOT_STATES.filter((x) => x !== s)) {
+      assert.ok(svg.includes('nodo-face-' + other + '" opacity="0"'),
+        s + " hides " + other + " face without CSS");
+    }
+  }
+  assert.match(inlineMascot("idle", "hero-nodo"), /width="76" height="76"/,
+    "hero Nodo cannot blow up over the hero copy if CSS is stale");
+  assert.match(inlineMascot("think", "studio-nodo"), /width="54" height="54"/);
+  assert.match(inlineMascot("think", "find-nodo"), /width="52" height="52"/);
+  assert.match(resultMascot("good"), /width="118" height="118"/);
+  assert.match(mascotSVG("bad"), /nodo-sweat[^>]*opacity="1"\/>/,
+    "sweat path stays self-closing after the opacity fallback");
+});
+
+test("entry assets are versioned and CSS/JS/favicon revalidate", () => {
+  for (const f of ["app/layout.tsx", "index.html"]) {
+    assert.ok(read(f).includes("styles.css?v=r14-nodo"), f + " versions stylesheet");
+    assert.ok(read(f).includes("favicon.svg?v=r14-nodo"), f + " versions favicon");
+  }
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r14-nodo"'),
+    "app module versioned in step with the stylesheet");
+  assert.ok(read("index.html").includes('src="app.js?v=r14-nodo"'));
+  const vercel = JSON.parse(read("vercel.json"));
+  assert.equal(vercel.framework, null);
+  const bySource = Object.fromEntries(vercel.headers.map((h) => [h.source, h.headers]));
+  for (const src of ["/(.*).css", "/(.*).js", "/favicon.svg"]) {
+    const cc = (bySource[src] || []).find((h) => h.key === "Cache-Control");
+    assert.equal(cc && cc.value, "public, max-age=0, must-revalidate", src);
+  }
+  const csp = bySource["/(.*)"].find((h) => h.key === "Content-Security-Policy");
+  assert.ok(csp && csp.value.includes("connect-src 'none'"), "CSP untouched");
+});

@@ -210,7 +210,12 @@ reactions, success chance and timers are unchanged.
 Placements: quiz dock (good/bad), result card
 (pass/fail), home hero greeting (idle), Design Studio entry and brief (think), search empty state (think),
 and a simplified Nodo `favicon.svg`. Token colours, CSP-safe inline SVG, decorative `aria-hidden`, static
-poses under reduced motion. Smoke fixtures for home/studio/result updated with the new markup; pixel
+poses under reduced motion. Live check found a returning browser pairing fresh JS with a
+stale cached stylesheet (unversioned assets, no cache headers), rendering Nodo as an
+oversized black silhouette; fixed by versioning the entry stylesheet/app.js/favicon
+(`?v=r14-nodo`), adding `must-revalidate` Cache-Control for CSS/JS/favicon in
+`vercel.json`, and giving Nodo's SVG presentation-attribute fallbacks plus intrinsic
+width/height so stale CSS alone can never blacken or blow it up. Smoke fixtures for home/studio/result updated with the new markup; pixel
 baselines still wait on R12. In progress until the browser gates run.
 
 ## Session log

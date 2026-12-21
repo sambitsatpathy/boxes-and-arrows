@@ -70,7 +70,13 @@ for f in *.js render/*.js styles.css favicon.svg; do cp "$f" "public/$f"; done
 npm run build
 ```
 
-There are no cache-busting `?v=` query strings (retired in Phase 3) — do not reintroduce them.
+Entry assets (styles.css, app.js, favicon.svg) carry a `?v=` version in
+`app/layout.tsx`, `app/AppModule.tsx` and `index.html` — bump it whenever their markup
+contract changes (R14: a returning browser paired fresh JS with a stale cached stylesheet
+and Nodo rendered as an oversized black silhouette). All other CSS/JS revalidates via the
+`Cache-Control: public, max-age=0, must-revalidate` headers in `vercel.json`. Nodo's SVG
+also carries presentation-attribute fallbacks and intrinsic width/height, so stale CSS
+alone can never blacken or blow it up again.
 Keep this file in sync with any structural change; it is the primary context future agents get.
 
 ## Deployment (Vercel)
@@ -175,8 +181,9 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
 - `tests/*.test.mjs` (unit tests), `tests/smoke.mjs`, `tests/pixel-baseline.mjs`,
   `tests/next-parity*.mjs`, `tests/csp-*.mjs`, `tests/fixtures/` — regression harness.
 
-Retired — do not reintroduce: `file-notice.js` and `file://` support, cache-busting `?v=`
-queries, `mascot-concepts.html`.
+Retired — do not reintroduce: `file-notice.js` and `file://` support,
+`mascot-concepts.html`. (Cache-busting `?v=` on entry assets was reintroduced in R14
+after the stale-stylesheet Nodo incident; see Deployment.)
 
 **Script order matters:** `course.js` → `course-judgement.js` → `course-enhance.js` →
 `course-unit13.js` → `course-unit14.js` → `course-unit15.js` → `course-unit16.js` →
