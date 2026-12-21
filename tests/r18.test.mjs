@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PALETTE, TEMPLATES, CHECKLIST, MAX_BOXES, MAX_DESIGNS, SHARE_MAX,
+  CANVAS_W, CANVAS_H, BOX_W, BOX_H, nextBoxPos,
   newDesign, addBox, moveBox, renameBox, deleteBox, duplicateBox, addArrow,
   toggleArrowKind, deleteArrow, setDesignText, toggleCheck, cleanDesign,
   cleanCanvasState, mergeCanvasState, encodeShare, decodeShare, outlineText }
@@ -60,6 +61,36 @@ test("box operations: add, move (clamped), rename, duplicate, delete", () => {
   let full = newDesign("blank", "d9", 0);
   for (let i = 0; i < MAX_BOXES + 5; i++) full = addBox(full, "note", "n" + i, i);
   assert.equal(full.boxes.length, MAX_BOXES, "box cap holds");
+});
+
+test("added boxes spawn in free slots, never overlapping existing boxes", () => {
+  const overlaps = (a, b) =>
+    a.x < b.x + BOX_W && a.x + BOX_W > b.x &&
+    a.y < b.y + BOX_H && a.y + BOX_H > b.y;
+  for (const t of TEMPLATES) {
+    let d = newDesign(t.id, "d1", 0);
+    for (let i = 0; i < 12; i++) {
+      const before = d.boxes.slice();
+      d = addBox(d, "worker", "add" + i, i + 1);
+      const added = d.boxes[d.boxes.length - 1];
+      assert.ok(added.x >= 0 && added.x + BOX_W <= CANVAS_W &&
+        added.y >= 0 && added.y + BOX_H <= CANVAS_H,
+        t.id + " add " + i + " inside the canvas");
+      for (const b of before)
+        assert.ok(!overlaps(added, b),
+          t.id + " add " + i + " overlaps " + b.label);
+    }
+  }
+  /* A box dragged onto the first grid slot pushes the spawn elsewhere,
+     and the scan is deterministic. */
+  let d = newDesign("blank", "d2", 0);
+  d = addBox(d, "client", "b1", 1);
+  assert.deepEqual(nextBoxPos(d), nextBoxPos(d), "deterministic scan");
+  const pos = nextBoxPos(d);
+  assert.ok(!overlaps({ x: pos.x, y: pos.y }, d.boxes[0]));
+  /* Duplicates land beside the original, not on top of it. */
+  const dup = duplicateBox(d, "b1", "b2", 2);
+  assert.ok(!overlaps(dup.boxes[1], dup.boxes[0]), "duplicate does not overlap");
 });
 
 test("arrow operations: add, dedupe, kind toggle, delete", () => {
@@ -227,10 +258,29 @@ test("router: canvas route parses, builds, resolves unlocked, titles", () => {
     { name: "studio", id: "url-shortener" });
 });
 
-test("asset version bumped to r18-canvas everywhere", () => {
-  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r18-canvas"'));
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r18-canvas"'));
-  assert.ok(read("index.html").includes("styles.css?v=r18-canvas"));
+test("asset version bumped to r18-canvas-fix everywhere", () => {
+  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r18-canvas-fix"'));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r18-canvas-fix"'));
+  assert.ok(read("index.html").includes("styles.css?v=r18-canvas-fix"));
   assert.ok(!read("index.html").includes("r17-upi"));
-  assert.ok(read("CLAUDE.md").includes("r18-canvas"));
+  assert.ok(read("CLAUDE.md").includes("r18-canvas-fix"));
+});
+
+test("canvas polish: wrap, heading focus ring, connect scroll", () => {
+  const css = read("styles.css");
+  assert.match(css, /\.cv-panel h3\{[^}]*overflow-wrap:anywhere/,
+    "selected-box name wraps instead of truncating");
+  assert.match(css, /\.cv-hint\{[^}]*overflow-wrap:anywhere/,
+    "hint text wraps");
+  assert.ok(!/\.cv-designs \.st-chip\{[^}]*ellipsis/.test(css),
+    "design chips no longer ellipsise");
+  assert.match(css, /\.cv-title:focus[^{]*\{outline:none\}/,
+    "programmatically focused heading paints no ring");
+  assert.match(css, /\.cv-diagram\{[^}]*scroll-margin-top/,
+    "diagram clears sticky bars when scrolled into view");
+  assert.match(read("render/canvas.js"), /ltitle cv-title/);
+  assert.match(read("canvas-run.js"), /scrollDiagram: true/,
+    "connect mode scrolls the diagram into view");
+  for (const f of ["canvas.js", "canvas-run.js", "render/canvas.js", "styles.css"])
+    assert.equal(read("public/" + f), read(f), "public/" + f + " in sync");
 });

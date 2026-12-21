@@ -111,7 +111,7 @@ function selectedHTML(design) {
         }).join("") +
       '<button class="st-chip" ' + act("connect-cancel") + ">Cancel</button></div></div>";
   }
-  if (!b) return '<p class="q-hint">Tap a box to rename, connect, duplicate or delete it. Drag to move it.</p>';
+  if (!b) return '<p class="q-hint cv-hint">Tap a box to rename, connect, duplicate or delete it. Drag to move it.</p>';
   var item = paletteItem(b.type) || paletteItem("note");
   var h = '<div class="panelcard cv-panel"><h3>' + esc(item.label) + "</h3>" +
     '<label class="st-field"><span>Label</span><input class="st-in cv-label-in" type="text" ' +
@@ -158,7 +158,7 @@ export function renderCanvas(opt) {
       '<span class="stepcount">' + designs.length + " / " + MAX_DESIGNS + " saved</span>" +
     "</div></div>";
   h += noticeBar() + '<div class="wrap lbody" style="--uc:' + uc + '">';
-  h += '<h1 class="ltitle">Draw your own system</h1>';
+  h += '<h1 class="ltitle cv-title">Draw your own system</h1>';
   h += '<div class="st-brief-row">' + inlineMascot("think", "studio-nodo") +
     '<div class="lshort">No stages, no score, no hearts: ' +
     "just boxes, arrows and your notes, saved in this browser.</div></div>";
@@ -229,6 +229,17 @@ export function renderCanvas(opt) {
   measureTop();
   window.scrollTo(0, scrollY);
   bindDrag(design);
+  /* Connect mode: the panel that starts it sits below the diagram, so
+     bring the diagram back into view for the target tap. scroll-margin
+     in CSS keeps it clear of the sticky bars. */
+  if (opt.scrollDiagram) {
+    var diagram = app.querySelector(".cv-diagram");
+    if (diagram && diagram.scrollIntoView) {
+      var reduced = !!(window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      diagram.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    }
+  }
   if (session.canvasFocus) {
     var el = app.querySelector('[data-canvas-box="' + session.canvasFocus + '"]');
     session.canvasFocus = null;

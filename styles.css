@@ -582,9 +582,13 @@ button:disabled{cursor:not-allowed}
 .st-none{margin:16px 0}
 
 /* ---------- free practice canvas (R18) ---------- */
-.cv-designs .st-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-designs .st-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* The heading only ever receives programmatic focus (tabindex=-1 via
+   focusAfterRender, for screen-reader announcement after reload); it is
+   not a tab stop, so no focus ring should paint on it. */
+.cv-title:focus,.cv-title:focus-visible{outline:none}
 .cv-title-in{font:700 17px var(--font-display)}
-.cv-diagram{margin:14px 0 4px}
+.cv-diagram{margin:14px 0 4px;scroll-margin-top:calc(var(--top-h,64px) + 84px)}
 .cv-svg{touch-action:none}
 .cv-box{cursor:grab}
 .cv-box:active{cursor:grabbing}
@@ -607,8 +611,11 @@ button:disabled{cursor:not-allowed}
 .cv-arrow-label{font:700 12px var(--font-mono);fill:var(--muted);text-anchor:middle;
   paint-order:stroke;stroke:var(--surface);stroke-width:4}
 .cv-empty{font:600 17px var(--font-body);fill:var(--muted);text-anchor:middle}
-.cv-panel{margin:12px 0}
-.cv-panel h3{font:800 16px var(--font-display);margin-bottom:8px}
+.cv-panel{margin:10px 0;padding:12px 14px}
+.cv-panel h3{font:800 16px/1.3 var(--font-display);margin-bottom:8px;
+  white-space:normal;overflow-wrap:anywhere}
+.cv-panel .st-chip,.cv-hint{white-space:normal;overflow-wrap:anywhere}
+.cv-hint{margin:10px 0;line-height:1.5}
 .cv-label-in{font:600 16px var(--font-body)}
 .cv-notes{min-height:132px;font:600 15px/1.5 var(--font-body)}
 .cv-arrow-btns{display:inline-flex;gap:8px;align-items:center;flex:none}

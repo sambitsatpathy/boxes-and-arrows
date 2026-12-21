@@ -291,7 +291,7 @@ last-opened design is restored. Copy outline (text) and copy share link
 (`#/studio/canvas/<base64url JSON>`, size-guarded); a shared design opens as an unsaved draft
 that only joins saved designs on "Save a copy", so a link never overwrites saved work, and a
 malformed payload lands on the plain canvas with a notice. Pure logic in `canvas.js`, actions in
-`canvas-run.js`, view in `render/canvas.js`; entry assets bumped to `?v=r18-canvas`. Tests in
+`canvas-run.js`, view in `render/canvas.js`; entry assets bumped to `?v=r18-canvas-fix` (polish follow-up). Tests in
 `tests/r18.test.mjs`. In progress until the browser gates run.
 
 ## Session log
@@ -333,3 +333,4 @@ malformed payload lands on the plain canvas with a notice. Pure logic in `canvas
 | 2026-12-21 | R16 search coverage | Live check: body-only terms found nothing; searchLessons now indexes step body/callouts/changes (HTML stripped) and course-map titles, ranked title > head > body, index cached per lessons object. ASSET_VERSION bumped to r16-search  Typeahead glossary entry + lesson mention added (word occurred nowhere before) |
 | 2026-12-21 | R17 UPI factual pass | Roles corrected to payer/payee PSP + remitter/beneficiary, NPCI routes while banks debit/credit, PIN checked by remitter bank, T+1 auto-reversal, deferred net settlement via RBI, dated Nov 2026 NPCI stats, consistent Alice/Bob example, 4 glossary terms (94). ASSET_VERSION bumped to r17-upi. Browser gates still outstanding |
 | 2026-12-21 | R18 free practice canvas | Always-open canvas in the Design Studio section (`#/studio/canvas`): palette add, pointer drag, tap-tap/list connect (sync/async), rename/duplicate/delete, templates, notes + self-check, 24 autosaved designs in `S.canvas` (export/import included), copy outline + share link opening as an unsaved draft, keyboard equivalents for every pointer action. ASSET_VERSION bumped to r18-canvas. Browser gates still outstanding |
+| 2026-12-21 | R18 canvas polish | Live check: added boxes spawned overlapping template boxes (count cascade), panel hint/name truncated, heading painted a focus ring after reload, connect panel below the fold. Spawn is now a deterministic first-free-grid scan (duplicate lands beside, never on, the original), panel/hint/design chips wrap, canvas heading suppresses the programmatic-focus ring (still announced, not a tab stop), connect mode scrolls the diagram into view clear of sticky bars. ASSET_VERSION bumped to r18-canvas-fix. Browser gates still outstanding |

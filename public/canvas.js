@@ -222,9 +222,28 @@ function touch(design, now) {
 export function boxById(design, id) {
   return (design.boxes || []).filter(function (b) { return b.id === id; })[0] || null;
 }
-/* Where a new box lands: a gentle cascade so adds never stack exactly. */
+/* Where a new box lands: the first free slot in a deterministic
+   row-major grid scan, so adds never spawn on top of an existing box
+   (the old count-based cascade landed on template boxes, e.g. Client).
+   A small pad keeps a visible gap. If the grid is full, a finer scan
+   looks for any gap; only a genuinely packed canvas falls back to the
+   old cascade (clamped inside the 720x480 space). */
+function overlapsBox(x, y, boxes, pad) {
+  return boxes.some(function (b) {
+    return x < b.x + BOX_W + pad && x + BOX_W + pad > b.x &&
+      y < b.y + BOX_H + pad && y + BOX_H + pad > b.y;
+  });
+}
 export function nextBoxPos(design) {
-  var n = design.boxes.length;
+  var boxes = design.boxes || [];
+  var xs = [24, 192, 360, 528], ys = [24, 112, 200, 288, 376];
+  for (var r = 0; r < ys.length; r++)
+    for (var c = 0; c < xs.length; c++)
+      if (!overlapsBox(xs[c], ys[r], boxes, 8)) return { x: xs[c], y: ys[r] };
+  for (var y = 0; y <= CANVAS_H - BOX_H; y += 24)
+    for (var x = 0; x <= CANVAS_W - BOX_W; x += 24)
+      if (!overlapsBox(x, y, boxes, 4)) return { x: x, y: y };
+  var n = boxes.length;
   return clampBoxPos(36 + (n % 4) * 168, 36 + Math.floor(n / 4) * 104);
 }
 export function addBox(design, type, id, now) {
@@ -257,7 +276,16 @@ export function deleteBox(design, id, now) {
 export function duplicateBox(design, id, newId, now) {
   var d = clone(design), b = boxById(d, id);
   if (!b || d.boxes.length >= MAX_BOXES) return d;
-  var pos = clampBoxPos(b.x + 28, b.y + 28);
+  /* Land beside the original where there is room, else first free slot:
+     never stacked on top of it. */
+  var pos = null, offsets = [[168, 0], [-168, 0], [0, 88], [0, -88],
+    [168, 88], [-168, 88], [168, -88], [-168, -88]];
+  for (var i = 0; i < offsets.length && !pos; i++) {
+    var cand = clampBoxPos(b.x + offsets[i][0], b.y + offsets[i][1]);
+    if ((cand.x !== b.x || cand.y !== b.y) &&
+        !overlapsBox(cand.x, cand.y, d.boxes, 8)) pos = cand;
+  }
+  if (!pos) pos = nextBoxPos(d);
   d.boxes.push({ id: cleanId(newId) || ("b" + Date.now().toString(36)),
     type: b.type, label: b.label, x: pos.x, y: pos.y });
   return touch(d, now);

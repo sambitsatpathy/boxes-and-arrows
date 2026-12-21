@@ -173,16 +173,16 @@ test("Nodo carries presentation-attribute fallbacks and intrinsic size", () => {
 
 test("entry assets are versioned and CSS/JS/favicon revalidate", () => {
   const layout = read("app/layout.tsx");
-  assert.ok(layout.includes('const ASSET_VERSION = "r18-canvas"'),
+  assert.ok(layout.includes('const ASSET_VERSION = "r18-canvas-fix"'),
     "single asset version constant");
   for (const f of ["app/layout.tsx", "index.html"]) {
     assert.ok(read(f).includes("styles.css?v="), f + " versions stylesheet");
     assert.ok(read(f).includes("favicon.svg?v="), f + " versions favicon");
   }
-  assert.ok(read("index.html").includes("styles.css?v=r18-canvas"));
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r18-canvas"'),
+  assert.ok(read("index.html").includes("styles.css?v=r18-canvas-fix"));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r18-canvas-fix"'),
     "app module versioned in step with the stylesheet");
-  assert.ok(read("index.html").includes('src="app.js?v=r18-canvas"'));
+  assert.ok(read("index.html").includes('src="app.js?v=r18-canvas-fix"'));
   /* Classic course scripts are versioned too: unversioned, returning
      browsers served stale course content after R11 (old summaries, search
      missing unit 18). Every CLASSIC_SCRIPTS entry and index.html tag. */
@@ -193,7 +193,7 @@ test("entry assets are versioned and CSS/JS/favicon revalidate", () => {
   for (const c of classic) {
     assert.ok(layout.includes("`/" + c + "?v=${ASSET_VERSION}`"),
       c + " versioned in layout");
-    assert.ok(read("index.html").includes('src="' + c + '?v=r18-canvas"'),
+    assert.ok(read("index.html").includes('src="' + c + '?v=r18-canvas-fix"'),
       c + " versioned in index.html");
   }
   const vercel = JSON.parse(read("vercel.json"));

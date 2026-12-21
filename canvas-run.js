@@ -166,7 +166,7 @@ export function canvasOp(op, v, btn) {
   } else if (op === "connect-from") {
     session.canvasFrom = v;
     session.canvasSel = v;
-    rerender();
+    renderCanvas({ keepScroll: true, scrollDiagram: true });
   } else if (op === "connect-cancel") {
     session.canvasFrom = null;
     rerender();
