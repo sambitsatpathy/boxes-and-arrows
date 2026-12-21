@@ -35,6 +35,7 @@ export function bindEvents(app, actions) {
     else if (a === "placeout") actions.placeOut(+t.dataset.ui);
     else if (a === "term") actions.term(t);
     else if (a === "termclose") actions.termClose(true);
+    else if (a === "copylink") actions.copyLink(t.dataset.route, t);
   });
   /* Typed estimates: keep a draft, never re-render (it would drop the caret). */
   app.addEventListener("input", function(e) {

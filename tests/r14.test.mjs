@@ -173,12 +173,12 @@ test("Nodo carries presentation-attribute fallbacks and intrinsic size", () => {
 
 test("entry assets are versioned and CSS/JS/favicon revalidate", () => {
   for (const f of ["app/layout.tsx", "index.html"]) {
-    assert.ok(read(f).includes("styles.css?v=r14-nodo"), f + " versions stylesheet");
-    assert.ok(read(f).includes("favicon.svg?v=r14-nodo"), f + " versions favicon");
+    assert.ok(read(f).includes("styles.css?v=r15-deep-links"), f + " versions stylesheet");
+    assert.ok(read(f).includes("favicon.svg?v=r15-deep-links"), f + " versions favicon");
   }
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r14-nodo"'),
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r15-deep-links"'),
     "app module versioned in step with the stylesheet");
-  assert.ok(read("index.html").includes('src="app.js?v=r14-nodo"'));
+  assert.ok(read("index.html").includes('src="app.js?v=r15-deep-links"'));
   const vercel = JSON.parse(read("vercel.json"));
   assert.equal(vercel.framework, null);
   const bySource = Object.fromEntries(vercel.headers.map((h) => [h.source, h.headers]));

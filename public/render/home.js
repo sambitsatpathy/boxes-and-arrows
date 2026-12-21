@@ -82,7 +82,7 @@ export function renderHome(opt){
     var doneU=u.lessons.filter(function(l){return S.done[l.id];}).length;
     var p2=u.lessons.length?Math.round(doneU/u.lessons.length*100):0;
     var unlocked=unitUnlocked(ui),passed=unitExamPassed(ui);
-    h+='<section class="unit" style="--uc:var(--u'+(ui+1)+')">'+
+    h+='<section class="unit" data-unit="'+esc(u.id)+'" style="--uc:var(--u'+(ui+1)+')">'+
       '<div class="unithd"><span class="num">'+u.num+'</span><h2>'+esc(u.title)+'</h2>'+
       '<span class="bar"><i style="width:'+p2+'%"></i></span><span class="count">'+doneU+'/'+u.lessons.length+'</span>'+
       (passed?'<span class="passchip">'+ic("check")+'</span>':"")+
@@ -104,7 +104,7 @@ export function renderHome(opt){
   });
   var briefs=(typeof STUDIO_BRIEFS!=="undefined")?STUDIO_BRIEFS:[];
   if(briefs.length){
-    h+='<section class="unit studio" style="--uc:var(--u11)"><div class="unithd"><span class="num">Studio</span><h2>Design studio</h2></div>'+
+    h+='<section class="unit studio" data-studio="1" style="--uc:var(--u11)"><div class="unithd"><span class="num">Studio</span><h2>Design studio</h2></div>'+
       '<div class="st-intro-row">'+inlineMascot("think","studio-nodo")+'<p class="small st-intro">Nodo is thinking it through with you: apply a lesson to a fresh design, six short stages, checked against a reference.</p></div><div class="lessons">';
     briefs.forEach(function(b){
       var run=S.studio&&S.studio[b.id],ok=!!S.done[b.after],dis=!ok,fin=!!(run&&run.done);
@@ -135,7 +135,17 @@ export function renderHome(opt){
      marks the one behind the splash: it lands instantly and is pulsed at handover.
      `keepScroll` covers rerender() — a theme toggle or dismissed notice — which
      must never yank the page. */
-  if(opt.resume)scrollToResume(!!opt.boot);else if(!opt.keepScroll)window.scrollTo(0,0);
+  /* Deep links (R15): land on a unit / the studio section instead of the
+     resume row. Same instant-on-boot, smooth-later, pulse-once cue. */
+  var target=null;
+  if(opt.scrollUnit!=null&&UNITS[opt.scrollUnit])target=app.querySelector('[data-unit="'+UNITS[opt.scrollUnit].id+'"]');
+  else if(opt.scrollStudio)target=app.querySelector('[data-studio]');
+  if(target){
+    target.scrollIntoView({block:"start",behavior:(opt.boot||reduceMotion())?"auto":"smooth"});
+    if(opt.boot)session.resumeRow=target.querySelector(".lrow")||target;
+    else if(!reduceMotion()){target.classList.add("route-here");setTimeout(function(){target.classList.remove("route-here");},1400);}
+  }
+  else if(opt.resume)scrollToResume(!!opt.boot);else if(!opt.keepScroll)window.scrollTo(0,0);
   /* Boot deliberately leaves focus alone; the resume scroll and pulse own it. */
   if(!opt.boot)focusAfterRender(opt.resume?"resume":"main");
 }

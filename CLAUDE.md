@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 84 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 102 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 5 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -149,7 +149,18 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   Feeds the inline "Quick check" steps, the section exams (`examPool`) and Review mode.
 - `app.js` — **module bootstrap/orchestration entry only** (`type="module"`, injected after
   hydration by `app/AppModule.tsx`). Wires storage, state, events and renderers; no longer
-  contains the whole app.
+  contains the whole app. Also owns deep-link history/titles (R15, below).
+- Deep links (R15): `router.js` is pure parse/build/resolve for hash routes — `#/` home,
+  `#/lesson/<id>`, `#/unit/<id>` (home scrolled to the unit), `#/exam/<unit-id>`,
+  `#/glossary/<term-slug>`, `#/search/<query>` (`?q=` accepted), `#/studio[/<brief-id>]`,
+  `#/review`. `app.js` pushes on in-app navigation, replaces while typing a search, applies
+  `hashchange` for Back/Forward, boots cold loads from the hash and sets `document.title` per
+  route. Locked lessons/units/exams/briefs resolve to the course map plus a notice naming what
+  unlocks them — a URL can never bypass progression; test-out carries `history.state.place`
+  so a copied exam URL cannot place anyone. Unknown/malformed hashes land home, normalised to
+  `#/`. Copy-link buttons (lesson chip row, glossary sheet and entries) use
+  `copyDeepLink()` in `util.js` (clipboard, URL toast fallback). Result cards keep the
+  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r15-deep-links`.
 - `storage.js` — versioned validation, backup-before-save, export/import, theme persistence.
 - `state.js` — `UNITS` / `session` / `nextLesson` and derived progress state.
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,
@@ -224,7 +235,7 @@ to the `CLASSIC_SCRIPTS` list in `app/layout.tsx` before `course-quizzes.js` (an
   `"boxes-and-arrows-v3"`; theme from `"boxes-and-arrows-theme"`. `storage.js` owns load /
   versioned validation / backup-before-save / export / import / `save()`. `exams` is separate
   from `done` so completion maths is unaffected.
-- `view` is `"home"`, `"lesson"`, `"result"` or `"reviewdone"`; `current = {unit, lesson, step}`.
+- `view` is `"home"`, `"lesson"`, `"result"`, `"reviewdone"`, `"find"` or `"studio"`; `current = {unit, lesson, step}`.
   Each view rebuilds `app.innerHTML` from HTML strings in `render/*`; `rerender()` re-runs the
   current view (used by the theme toggle).
 - UI is event-driven by delegation: one click listener on `#app` reads `data-act`

@@ -20,6 +20,35 @@ export function panelLine(s) {
   return boldMd(t);
 }
 
+/* Copy a deep link (R15). Clipboard API first; if it is unavailable or
+   rejects (permissions, insecure context), show the URL in a toast the
+   learner can copy by hand. No network, CSP-safe. The button label
+   flips to "Copied" briefly as confirmation. */
+export function copyDeepLink(hash, btn) {
+  var url = location.origin + location.pathname + hash;
+  function toast(msg) {
+    var old = document.querySelector(".toast");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4200);
+  }
+  function done() {
+    toast("Link copied: " + url);
+    if (btn) {
+      var was = btn.innerHTML;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.innerHTML = was; }, 1600);
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, function () { toast(url); });
+  } else toast(url);
+}
+
 /* Display order of a question's choices, as original indices. The order is a
    deterministic shuffle seeded from the question text, so the same question
    looks the same in a lesson, an exam and review, and saved progress (which

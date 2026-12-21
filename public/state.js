@@ -25,7 +25,7 @@ export const session = {
   view: "home", curId: null, curUi: 0, step: 0,
   reviewState: null, reviewLesson: null, examLesson: null,
   lastResult: null, predicted: {}, notice: "", theme: loadTheme(null), resumeRow: null,
-  termPop: null
+  termPop: null, findQuery: "", findTerm: null, route: "#/"
 };
 
 /* ---------- gamification ---------- */

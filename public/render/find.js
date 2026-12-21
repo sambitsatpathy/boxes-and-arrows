@@ -3,6 +3,7 @@ import {LESSONS, session, byId, lessonUnit, unitUnlocked} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
 import {mascotHide, inlineMascot} from "./mascot.js";
 import {searchGlossary, searchLessons, tokens} from "../glossary.js";
+import {slugifyTerm, buildRoute} from "../router.js";
 
 function openBtn(id, label) {
   var ui = lessonUnit(id), L = byId(id);
@@ -28,7 +29,12 @@ export function findResultsHTML(q) {
   if (terms.length) {
     h += '<h2 class="st-h">' + (has ? "Glossary" : "Glossary, A to Z") + '</h2><dl class="st-gloss">';
     terms.forEach(function(g) {
-      h += "<div class=\"st-term\"><dt>" + esc(g.t) + "</dt><dd>" + esc(g.d) + " " + openBtn(g.l, "Learn it in “" + (byId(g.l) ? byId(g.l).title : g.l) + "”") + "</dd></div>";
+      var slug = slugifyTerm(g.t);
+      var target = session.findTerm === slug;
+      h += "<div class=\"st-term" + (target ? " st-term-target" : "") + "\" id=\"term-" + slug + "\"><dt>" + esc(g.t) +
+        ' <button type="button" class="copylink" data-act="copylink" data-route="' + esc(buildRoute({name: "glossary", slug: slug})) +
+        '" aria-label="Copy link to ' + esc(g.t) + '">' + ic("route") + "Copy link</button></dt><dd>" + esc(g.d) + " " +
+        openBtn(g.l, "Learn it in “" + (byId(g.l) ? byId(g.l).title : g.l) + "”") + "</dd></div>";
     });
     h += "</dl>";
   }
@@ -47,7 +53,10 @@ export function renderFind() {
     '<div id="find-results" aria-live="polite">' + findResultsHTML(session.findQuery) + "</div></div>";
   app.innerHTML = h;
   measureTop();
-  window.scrollTo(0, 0);
+  /* Glossary deep link (R15): land on the term, not the top of the list. */
+  var el = session.findTerm ? document.getElementById("term-" + session.findTerm) : null;
+  if (el) el.scrollIntoView({block: "center", behavior: "auto"});
+  else window.scrollTo(0, 0);
   focusAfterRender("title");
   return true;
 }

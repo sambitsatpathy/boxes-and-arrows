@@ -36,6 +36,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
 | R13 | Now | Small fixes: fresh-learner review scope, glossary term popovers, panel bold, root imports, README refresh | In progress | S | none |
 | R14 | Now | New mascot: Nodo across dock, result, hero, studio, search and favicon | In progress | S | none |
+| R15 | Now | Deep links: hash routes for lessons, units, exams, glossary, search, studio, review | In progress | S | none |
 
 ## Item details and acceptance criteria
 
@@ -218,6 +219,22 @@ oversized black silhouette; fixed by versioning the entry stylesheet/app.js/favi
 width/height so stale CSS alone can never blacken or blow it up. Smoke fixtures for home/studio/result updated with the new markup; pixel
 baselines still wait on R12. In progress until the browser gates run.
 
+**R15 Deep links.** Hash routing so any static host serves shareable URLs: `#/` home,
+`#/lesson/<id>`, `#/unit/<id>` (home scrolled to the unit), `#/exam/<unit-id>`,
+`#/glossary/<term-slug>` (slug from the term, unique across the glossary), `#/search/<query>`
+(`?q=` also accepted), `#/studio` (home scrolled to the studio section), `#/studio/<brief-id>`,
+`#/review`. Pure parse/build/resolve in `router.js`; `app.js` owns history (push on in-app
+navigation, replace while typing a search, `hashchange` for Back/Forward), document titles per
+route, and cold-load boot from the hash. Locked lessons/units/exams/briefs never resolve to
+content: they land on the course map scrolled to the unit (or studio section) with a notice
+naming the lesson and the exam that unlocks it; test-out stays an in-app action (its exam route
+carries `history.state.place`, so a copied exam URL cannot place anyone). Unknown or malformed
+hashes land home with the hash normalised to `#/`. Copy-link buttons in the lesson chip row,
+the glossary bottom sheet and each glossary entry (clipboard API, URL toast fallback).
+Entry assets bumped to `?v=r15-deep-links`. Tests in `tests/r15.test.mjs` (round-trips for
+every lesson/unit/brief, locked decisions, unknown routes, slug uniqueness). In progress until
+the browser gates run.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -250,3 +267,4 @@ baselines still wait on R12. In progress until the browser gates run.
 | 2026-12-21 | R13 small fixes (branch `r13-small-fixes`, uncommitted for review) | Fresh-learner Review scoped to unlocked units, glossary term popovers, panel `**bold**`, root `./` imports, README refresh. 84 tests, build, typecheck and CSP check pass. Left In progress: smoke/phone/parity harnesses could not launch Chrome in that environment (launch policy error), so run them before marking Done; pixel gate still waits on R12. |
 | 2026-12-21 | R13 live-verification follow-up (with R14 branch) | Glossary card is now a body-level bottom sheet (dvh max-height, scrollable, clear of footer/safe area); panel bold weight 800; leading `# ` panel lines render as styled questions. Tests in `tests/r14.test.mjs`. Browser gates still outstanding |
 | 2026-12-21 | R14 Nodo mascot (branch `r14-mascot`, uncommitted for review) | Owner picked Nodo, the network-graph node, over the earlier mascot concepts; new mascot across dock, result, hero, studio, search empty state and favicon; stale mascot naming removed from served sources. Unit tests, build, typecheck and CSP check pass; smoke/phone/parity and pixel gates still outstanding (R12) |
+| 2026-12-21 | R15 deep links (branch `r15-deep-links`, uncommitted for review) | Hash routes (`#/lesson/<id>`, `#/unit/<id>`, `#/exam/<unit-id>`, `#/glossary/<slug>`, `#/search/<q>`, `#/studio[/<brief>]`, `#/review`) via pure `router.js`; locked routes land on the map with a notice, unknown hashes normalise home; copy-link in lesson/glossary; titles per route. 102 tests, build, typecheck, CSP check pass; smoke/phone/parity gates still outstanding |

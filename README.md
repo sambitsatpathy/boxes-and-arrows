@@ -74,6 +74,29 @@ glossary knows are tappable and show their definition in place.
 - **Export / Import progress** buttons on the home screen (Shift+E / Shift+I
   also work) move the `localStorage` save between browsers as JSON.
 
+## Deep links
+
+Every view has a shareable hash URL (hash routing, so static hosting
+serves them all). In-app navigation updates the URL, Back/Forward move
+between views, and a reload keeps your place. Lessons and glossary
+terms have **Copy link** buttons.
+
+| URL | Lands on |
+| --- | --- |
+| `#/` | Course map (resume scroll) |
+| `#/lesson/dns` | That lesson, from step 1 |
+| `#/unit/scaling` | Course map scrolled to the unit |
+| `#/exam/foundations` | That unit's section exam |
+| `#/glossary/load-balancer` | Glossary, scrolled to the term |
+| `#/search/sharding` | Search with that query (`#/search?q=sharding` also works) |
+| `#/studio` | Course map scrolled to the Design Studio |
+| `#/studio/url-shortener` | That studio brief |
+| `#/review` | A spaced-review round |
+
+Links cannot bypass progression: a locked lesson, unit, exam or brief
+lands on the course map with a notice naming what unlocks it. Unknown
+links land on the course map.
+
 ## Files
 
 The legacy static tree is the source of truth for course data and rendered
@@ -101,6 +124,8 @@ static copies of the root assets.
 - `course-quizzes.js` — the quiz bank (`QUIZ_BANK`, 348 questions), the inline
   quick checks, and `PREDICT_BANK` for predict-before-reveal.
 - `glossary.js` — glossary data plus pure search and term-lookup functions.
+- `router.js` — pure hash-route parse/build/resolve for deep links (R15);
+  `app.js` owns history, titles and rendering.
 - `app.js` — module bootstrap/orchestration entry only (`type="module"`),
   injected after hydration.
 - `state.js`, `storage.js` — shared app state, gating, review pool; versioned

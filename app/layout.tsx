@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Boxes & Arrows — System Design",
   description:
     "A mobile-first system design course: 71 step-by-step lessons with quick-check quizzes, drawn as boxes and arrows. Free, no sign-up.",
-  icons: { icon: [{ url: "/favicon.svg?v=r14-nodo", type: "image/svg+xml" }] },
+  icons: { icon: [{ url: "/favicon.svg?v=r15-deep-links", type: "image/svg+xml" }] },
 };
 
 export const viewport: Viewport = {
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
         />
-        <link rel="stylesheet" href="/styles.css?v=r14-nodo" />
+        <link rel="stylesheet" href="/styles.css?v=r15-deep-links" />
       </head>
       <body>
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false"

@@ -13,10 +13,13 @@ import {goNext, goPrev, startReview, answer, predict, revealPredict} from "./qui
 import {startLesson, startExam, renderStep, toggleTermPopover, closeTermPopover} from "./render/lesson.js";
 import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
-import {openStudio, studioOp, studioInput, studioKey, studioNote} from "./studio-run.js";
-import {renderStudio} from "./render/studio.js";
+import {openStudio, studioOp, studioInput, studioKey, studioNote, studioUnlocked} from "./studio-run.js";
+import {renderStudio, briefById} from "./render/studio.js";
 import {renderFind, findResultsHTML} from "./render/find.js";
-import {UNITS, session, nextLesson, dayKey, lessonUnit} from "./state.js";
+import {UNITS, session, nextLesson, dayKey, lessonUnit, unitUnlocked, byId} from "./state.js";
+import {parseRoute, buildRoute, resolveRoute, routeTitle, slugifyTerm} from "./router.js";
+import {GLOSSARY} from "./glossary.js";
+import {copyDeepLink} from "./util.js";
 
 /* The app owns the reader's scroll position: boot lands instantly on the resume
    row. If the browser restores the pre-reload offset afterwards, that landing is
@@ -110,32 +113,180 @@ function toggleTheme(){
   rerender();
 }
 
+/* ---------- deep links (R15) ----------
+   Hash routing: in-app navigation pushes the route, Back/Forward and
+   cold loads apply it. router.js decides what a hash may open —
+   locked lessons/units/exams/briefs land on the course map with a
+   notice, never on the content. Titles follow the route. */
+function briefList(){
+  var list=(typeof STUDIO_BRIEFS!=="undefined")?STUDIO_BRIEFS.slice():[];
+  if(typeof STUDIO_BLANK!=="undefined")list.push(STUDIO_BLANK);
+  return list.map(function(b){
+    return {id:b.id,title:b.title,unlocked:studioUnlocked(b),
+      lockNotice:b.blank?"Pass the Whole Systems section exam to open this brief."
+        :"Finish the lesson “"+(byId(b.after)?byId(b.after).title:b.after)+"” to open this brief."};
+  });
+}
+function routeCtx(){
+  return {units:UNITS,unitUnlocked:unitUnlocked,glossary:GLOSSARY,briefs:briefList(),
+    lessonTitle:function(id){var L=byId(id);return L?L.title:null;}};
+}
+function syncRoute(route,replace,state,title){
+  var hash=buildRoute(route);
+  session.route=hash;
+  if(title)document.title=title;
+  try{
+    if(location.hash!==hash){
+      if(replace)history.replaceState(state||null,"",hash);
+      else history.pushState(state||null,"",hash);
+    }else if(state)history.replaceState(state,"",hash);
+  }catch(e){}
+}
+function applyAction(action,opt){
+  opt=opt||{};
+  document.title=routeTitle(action);
+  session.findTerm=null;
+  switch(action.type){
+    case "lesson":
+      session.notice="";startLesson(action.id,action.ui);
+      /* 0 hearts diverts to Review inside startLesson: keep the URL honest. */
+      if(session.curId==="__review__")syncRoute({name:"review"},true,null,routeTitle({type:"review"}));
+      break;
+    case "unit":
+      session.notice="";renderHome({scrollUnit:action.ui,boot:!!opt.boot});break;
+    case "exam":
+      session.notice="";startExam(action.ui,!!opt.place);
+      if(session.view==="home")syncRoute({name:"unit",id:UNITS[action.ui].id},true);
+      break;
+    case "glossary":
+      session.notice="";
+      session.findQuery=action.term?action.term.t:"";
+      session.findTerm=action.term?slugifyTerm(action.term.t):null;
+      renderFind();break;
+    case "search":
+      session.notice="";session.findQuery=action.query||"";renderFind();break;
+    case "studio":
+      session.notice="";renderHome({scrollStudio:true,boot:!!opt.boot});break;
+    case "brief":
+      session.notice="";openStudio(action.id);break;
+    case "review":
+      session.notice="";startReview();
+      if(session.view==="home")syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
+      break;
+    case "locked":
+      session.notice=action.notice;session.focusIntent="notice";
+      renderHome(action.studio?{scrollStudio:true,boot:!!opt.boot}
+        :(action.ui>=0?{scrollUnit:action.ui,boot:!!opt.boot}:{boot:!!opt.boot}));
+      break;
+    case "unknown":
+      session.notice="That link doesn't match anything in the course, so you're back on the course map.";
+      session.focusIntent="notice";
+      syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
+      renderHome({resume:true,boot:!!opt.boot});break;
+    default: /* home */
+      if(!opt.keepNotice)session.notice="";
+      renderHome({resume:true,boot:!!opt.boot});
+  }
+}
+function applyRouteFromHash(boot){
+  var route=parseRoute(location.hash);
+  session.route=buildRoute(route);
+  var state=null;
+  try{state=history.state;}catch(e){}
+  applyAction(resolveRoute(route,routeCtx()),{boot:!!boot,place:!!(state&&state.place)});
+}
+window.addEventListener("hashchange",function(){applyRouteFromHash(false);});
+
+/* In-app navigation helpers: perform, then push the route that
+   describes where the learner actually landed. */
+function goHome(){
+  session.notice="";session.focusIntent="resume";
+  renderHome({resume:true});
+  syncRoute({name:"home"},false,null,routeTitle({type:"home"}));
+}
+function goLesson(id,ui){
+  startLesson(id,ui);
+  if(session.view==="lesson"&&session.curId===id){
+    var L=byId(id);
+    syncRoute({name:"lesson",id:id},false,null,
+      routeTitle({type:"lesson",title:L?L.title:null}));
+  }else if(session.curId==="__review__"&&session.view==="lesson"){
+    syncRoute({name:"review"},false,null,routeTitle({type:"review"}));
+  }else{
+    /* Locked: land on the unit with the notice startLesson set. */
+    syncRoute(ui>=0&&UNITS[ui]?{name:"unit",id:UNITS[ui].id}:{name:"home"},
+      false,null,routeTitle({type:"home"}));
+  }
+}
+function goReview(){
+  session.notice="";startReview();
+  if(session.view==="lesson")syncRoute({name:"review"},false,null,routeTitle({type:"review"}));
+}
+function goExam(ui,place){
+  session.notice="";startExam(ui,place);
+  if(session.view==="lesson"){
+    syncRoute({name:"exam",id:UNITS[ui].id},false,place?{place:true}:null,
+      routeTitle({type:"exam",title:UNITS[ui].title}));
+  }
+}
+function goFind(){
+  session.notice="";session.findTerm=null;renderFind();
+  syncRoute({name:"search",query:session.findQuery||""},false,null,
+    routeTitle({type:"search",query:session.findQuery||""}));
+}
+function goStudio(id){
+  openStudio(id);
+  if(session.view==="studio"){
+    var b=briefById(id);
+    syncRoute({name:"studio",id:id},false,null,
+      routeTitle({type:"brief",title:b?b.title:null}));
+  }else{
+    syncRoute({name:"studio"},false,null,routeTitle({type:"studio"}));
+  }
+}
+
 /* ---------- wire the view to its events ---------- */
 bindEvents(app, {
   theme: toggleTheme,
   dismiss: function(){session.notice="";session.focusIntent="main";rerender();},
-  home: function(){session.notice="";session.focusIntent="resume";renderHome({resume:true});},
-  continue: function(){var n=nextLesson();if(n)startLesson(n.id,n.ui);},
-  review: function(){session.notice="";startReview();},
-  open: function(id,ui){startLesson(id,ui);},
-  exam: function(ui){session.notice="";startExam(ui);},
+  home: goHome,
+  continue: function(){var n=nextLesson();if(n)goLesson(n.id,n.ui);},
+  review: goReview,
+  open: goLesson,
+  exam: function(ui){goExam(ui,false);},
   answer: answer,
   predict: predict,
   reveal: revealPredict,
-  next: goNext,
+  next: function(){
+    goNext();
+    /* Finishing swaps the view under the same route: result keeps the
+       lesson/exam/review hash (reload restarts it, Back leaves), while
+       a no-result finish lands home and pushes #/. */
+    if(session.view==="result"&&session.lastResult)
+      document.title=session.lastResult.title+" · Boxes & Arrows";
+    else if(session.view==="home")
+      syncRoute({name:"home"},false,null,routeTitle({type:"home"}));
+  },
   prev: goPrev,
-  find: function(){session.notice="";renderFind();},
+  find: goFind,
   findQuery: function(v){
-    session.findQuery=v;
+    session.findQuery=v;session.findTerm=null;
     var box=document.getElementById("find-results");
     if(box)box.innerHTML=findResultsHTML(v);
+    /* Typing replaces, never pushes: one history entry per search visit. */
+    syncRoute({name:"search",query:v},true,null,routeTitle({type:"search",query:v}));
   },
-  openLesson: function(id){startLesson(id,lessonUnit(id));},
-  placeOut: function(ui){session.notice="";startExam(ui,true);},
+  openLesson: function(id){goLesson(id,lessonUnit(id));},
+  placeOut: function(ui){goExam(ui,true);},
   term: function(btn){toggleTermPopover(btn);},
   termClose: function(refocus){closeTermPopover(refocus);},
-  studio: studioOp,
-  openStudio: openStudio,
+  copyLink: function(route,btn){copyDeepLink(route,btn);},
+  studio: function(op,v){
+    studioOp(op,v);
+    if(session.view==="home")
+      syncRoute({name:"home"},false,null,routeTitle({type:"home"}));
+  },
+  openStudio: goStudio,
   studioInput: studioInput,
   studioNote: studioNote,
   studioKey: studioKey,
@@ -143,7 +294,10 @@ bindEvents(app, {
   importProgress: importProgress
 });
 
-renderHome({resume:true,boot:true});
+/* Boot from the hash: a cold deep link lands on its view; no hash (or
+   #/) keeps the resume landing and normalises the URL to #/. */
+if(!location.hash)syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
+applyRouteFromHash(true);
 /* Initialisation done: fade the splash over the rendered session.view (revealApp caps the
    beat and falls back to the error/load safety nets if anything went wrong). The
    boot landing is already in place; only the row pulse waits for the handover. */

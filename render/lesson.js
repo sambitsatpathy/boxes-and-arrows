@@ -8,7 +8,8 @@ import {quizHTML, predictState, predictHTML, predictFeedbackHTML} from "./quiz-v
 import {diagramSVG} from "../diagram.js";
 import {startReview} from "../quiz.js";
 import {lookupTerm} from "../glossary.js";
-import {panelLine} from "../util.js";
+import {panelLine, copyDeepLink} from "../util.js";
+import {slugifyTerm, buildRoute} from "../router.js";
 
 /* ---------- glossary term popover (R13) ---------- */
 /* Terms the glossary knows become real buttons; unknown terms keep the plain
@@ -28,6 +29,8 @@ export function termPopoverHTML(g){
     '<div class="termpop-hd"><b>'+esc(g.t)+'</b>'+
     '<button type="button" class="iconbtn termpop-x" data-act="termclose" aria-label="Close definition">'+ic("close")+'</button></div>'+
     '<p>'+esc(g.d)+'</p>'+
+    '<button type="button" class="btn ghost termpop-copy" data-act="copylink" data-route="'+
+      esc(buildRoute({name:"glossary",slug:slugifyTerm(g.t)}))+'">'+ic("route")+'Copy link</button>'+
     (L?(ok?'<button type="button" class="btn ghost termpop-go" data-act="openlesson" data-id="'+esc(g.l)+'">Learn it in “'+esc(L.title)+'”</button>'
           :'<p class="termpop-locked">Taught in “'+esc(L.title)+'” (locked for now).</p>'):"")+
     '</div>';
@@ -56,7 +59,12 @@ export function toggleTermPopover(btn){
   pop.addEventListener("click",function(e){
     var b=e.target.closest("[data-act]");if(!b)return;
     if(b.dataset.act==="termclose")closeTermPopover(true);
-    else if(b.dataset.act==="openlesson"){var id=b.dataset.id;closeTermPopover(false);startLesson(id,lessonUnit(id));}
+    else if(b.dataset.act==="copylink")copyDeepLink(b.dataset.route,b);
+    /* Route through the hash so app.js pushes/applies the deep link (R15);
+       same-lesson links just close the sheet. */
+    else if(b.dataset.act==="openlesson"){var id=b.dataset.id;closeTermPopover(false);
+      var hash=buildRoute({name:"lesson",id:id});
+      if(location.hash!==hash)location.hash=hash;}
   });
   var x=pop.querySelector(".termpop-x");
   if(x)x.focus();
@@ -107,7 +115,12 @@ export function renderStep(){
   h+=noticeBar();
   h+='<div class="wrap lbody" style="--uc:'+uc+'">';
   h+='<div class="chiprow"><span class="chip k-'+(st.chapter||"setup")+'">'+ic(chIcon(st.chapter))+'<span>'+esc(chLabel(st.chapter))+'</span></span>'+
-     '<span class="chip">'+ic("route")+'<span>'+(isReview?("Question "+(session.step+1)+" of "+n):("Step "+(session.step+1)+" of "+n))+'</span></span></div>';
+     '<span class="chip">'+ic("route")+'<span>'+(isReview?("Question "+(session.step+1)+" of "+n):("Step "+(session.step+1)+" of "+n))+'</span></span>'+
+     /* Deep link (R15): real lessons only — exams/review are transient. */
+     ((!isReview&&session.curId.indexOf("__exam__")!==0)
+       ?'<button type="button" class="chip copylink-chip" data-act="copylink" data-route="'+
+         esc(buildRoute({name:"lesson",id:session.curId}))+'" aria-label="Copy link to this lesson">'+ic("route")+'<span>Copy link</span></button>'
+       :"")+'</div>';
   h+='<h1 class="ltitle">'+esc(st.title)+'</h1>';
   h+='<div class="lshort">'+esc(st.short)+'</div>';
 
