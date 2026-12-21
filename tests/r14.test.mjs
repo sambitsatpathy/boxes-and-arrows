@@ -172,13 +172,30 @@ test("Nodo carries presentation-attribute fallbacks and intrinsic size", () => {
 });
 
 test("entry assets are versioned and CSS/JS/favicon revalidate", () => {
+  const layout = read("app/layout.tsx");
+  assert.ok(layout.includes('const ASSET_VERSION = "r11-house-style"'),
+    "single asset version constant");
   for (const f of ["app/layout.tsx", "index.html"]) {
-    assert.ok(read(f).includes("styles.css?v=r15-deep-links"), f + " versions stylesheet");
-    assert.ok(read(f).includes("favicon.svg?v=r15-deep-links"), f + " versions favicon");
+    assert.ok(read(f).includes("styles.css?v="), f + " versions stylesheet");
+    assert.ok(read(f).includes("favicon.svg?v="), f + " versions favicon");
   }
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r15-deep-links"'),
+  assert.ok(read("index.html").includes("styles.css?v=r11-house-style"));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r11-house-style"'),
     "app module versioned in step with the stylesheet");
-  assert.ok(read("index.html").includes('src="app.js?v=r15-deep-links"'));
+  assert.ok(read("index.html").includes('src="app.js?v=r11-house-style"'));
+  /* Classic course scripts are versioned too: unversioned, returning
+     browsers served stale course content after R11 (old summaries, search
+     missing unit 18). Every CLASSIC_SCRIPTS entry and index.html tag. */
+  const classic = ["course.js", "course-judgement.js", "course-enhance.js",
+    "course-unit13.js", "course-unit14.js", "course-unit15.js",
+    "course-unit16.js", "course-unit17.js", "course-unit18.js",
+    "course-studio.js", "course-quizzes.js"];
+  for (const c of classic) {
+    assert.ok(layout.includes("`/" + c + "?v=${ASSET_VERSION}`"),
+      c + " versioned in layout");
+    assert.ok(read("index.html").includes('src="' + c + '?v=r11-house-style"'),
+      c + " versioned in index.html");
+  }
   const vercel = JSON.parse(read("vercel.json"));
   assert.equal(vercel.framework, null);
   const bySource = Object.fromEntries(vercel.headers.map((h) => [h.source, h.headers]));

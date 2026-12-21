@@ -213,8 +213,9 @@ for the capture protocol (re-baselining needs the Mac Chrome, roadmap R12).
 
 - Root files are the source; `public/` copies must stay byte-identical. After
   editing a root asset, sync it to `public/` and rebuild.
-- Entry assets (styles.css, app.js, favicon.svg) carry a `?v=` version, bumped when
-  their markup contract changes; other CSS/JS revalidates via `vercel.json` headers.
+- Entry assets (styles.css, app.js, favicon.svg) and every classic course script
+  carry a `?v=` version (`ASSET_VERSION`), bumped whenever any of them change;
+  other CSS/JS revalidates via `vercel.json` headers.
 - Adding a unit: push a unit object onto `COURSE_UNITS`, add its lessons to
   `COURSE_LESSONS`, add any new course file to the script order above (root
   and `public/`, `app/layout.tsx` and `index.html`), and define its `--uN`

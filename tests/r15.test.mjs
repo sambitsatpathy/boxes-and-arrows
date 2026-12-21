@@ -205,8 +205,8 @@ test("app wiring: hashchange, push/replace, copy link, versioned assets", () => 
   assert.match(util, /navigator\.clipboard\.writeText/, "clipboard first");
   assert.match(util, /className = "toast"/, "URL toast fallback");
   for (const f of ["app/layout.tsx", "app/AppModule.tsx", "index.html"]) {
-    assert.ok(read(f).includes("?v=r15-deep-links"), f + " version bumped");
-    assert.ok(!read(f).includes("r14-nodo"), f + " old version gone");
+    assert.ok(read(f).includes("r11-house-style"), f + " version bumped");
+    assert.ok(!read(f).includes("r15-deep-links"), f + " old version gone");
   }
   /* public/ mirrors stay byte-identical, router included. */
   for (const f of ["router.js", "app.js", "interactions.js", "state.js", "util.js",

@@ -70,10 +70,12 @@ for f in *.js render/*.js styles.css favicon.svg; do cp "$f" "public/$f"; done
 npm run build
 ```
 
-Entry assets (styles.css, app.js, favicon.svg) carry a `?v=` version in
-`app/layout.tsx`, `app/AppModule.tsx` and `index.html` — bump it whenever their markup
-contract changes (R14: a returning browser paired fresh JS with a stale cached stylesheet
-and Nodo rendered as an oversized black silhouette). All other CSS/JS revalidates via the
+Entry assets (styles.css, app.js, favicon.svg) AND every classic course script
+(course*.js) carry a `?v=` version (`ASSET_VERSION` in `app/layout.tsx`, mirrored in
+`app/AppModule.tsx` and `index.html`) — bump ASSET_VERSION whenever any of those files
+change, content scripts included (R14: stale cached stylesheet rendered Nodo as an
+oversized black silhouette; R11: stale cached course-unit*.js hid new summaries and
+search results). Other CSS/JS revalidates via the
 `Cache-Control: public, max-age=0, must-revalidate` headers in `vercel.json`. Nodo's SVG
 also carries presentation-attribute fallbacks and intrinsic width/height, so stale CSS
 alone can never blacken or blow it up again.
@@ -160,7 +162,7 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   so a copied exam URL cannot place anyone. Unknown/malformed hashes land home, normalised to
   `#/`. Copy-link buttons (lesson chip row, glossary sheet and entries) use
   `copyDeepLink()` in `util.js` (clipboard, URL toast fallback). Result cards keep the
-  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r15-deep-links`.
+  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r11-house-style`.
 - `storage.js` — versioned validation, backup-before-save, export/import, theme persistence.
 - `state.js` — `UNITS` / `session` / `nextLesson` and derived progress state.
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,
