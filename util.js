@@ -5,6 +5,12 @@ export function esc(s) {
   });
 }
 
+/* Panel lines author emphasis as **bold** (Napkin Math). Escape first, then
+   transform, so authored text can never inject markup. */
+export function boldMd(s) {
+  return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+
 /* Display order of a question's choices, as original indices. The order is a
    deterministic shuffle seeded from the question text, so the same question
    looks the same in a lesson, an exam and review, and saved progress (which

@@ -230,6 +230,19 @@ button:disabled{cursor:not-allowed}
 .prose .src{font-size:14px;color:var(--muted)}
 .prose .src a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .prose b{font-weight:700}
+/* Glossary terms the glossary knows are buttons (R13); same look as the span. */
+.term-btn{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;
+  border-bottom:2px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  padding:0;margin:0;cursor:pointer;text-align:inherit}
+.termpop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  z-index:30;max-width:560px;margin:0 auto;padding:14px 16px;border-radius:14px;
+  border:2px solid var(--line-strong);background:var(--surface);color:var(--fg);
+  box-shadow:0 12px 32px var(--shadow);display:grid;gap:8px}
+.termpop-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.termpop-hd b{font:800 16px/1.25 var(--font-display)}
+.termpop p{margin:0;font-size:15.5px;line-height:1.5}
+.termpop .termpop-locked{color:var(--muted);font-size:14px}
+.termpop-go{justify-self:start}
 
 .callout{display:grid;gap:6px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);gap:8px}
 .callout .cl-hd{display:flex;align-items:center;gap:7px;font:800 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
@@ -259,6 +272,7 @@ button:disabled{cursor:not-allowed}
 .panelcard{padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface)}
 .panelcard h3{font:800 16px/1.25 var(--font-display);letter-spacing:-.01em;margin-bottom:6px}
 .panelcard p{font:500 13.5px/1.55 var(--font-mono);color:var(--muted);overflow-wrap:anywhere}
+.panelcard b{color:var(--fg)}
 
 /* Bottom action bar */
 .lfoot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}

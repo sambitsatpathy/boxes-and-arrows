@@ -1,7 +1,7 @@
 /* Central event routing: one delegated click handler on #app, keyboard shortcuts
    and the resize-driven sticky-header measurement. No inline handlers (CSP). */
-import {session, byId} from "../state.js";
-import {isAnswered, answer, goNext, goPrev, predict} from "../quiz.js";
+import {session, byId} from "./state.js";
+import {isAnswered, answer, goNext, goPrev, predict} from "./quiz.js";
 import {predictState} from "./render/quiz-view.js";
 import {measureTop} from "./render/chrome.js";
 import {choiceOrder} from "./util.js";
@@ -9,6 +9,9 @@ import {choiceOrder} from "./util.js";
 export function bindEvents(app, actions) {
   app.addEventListener("click", function(e) {
     var t = e.target.closest("[data-act]");
+    /* Outside click dismisses the glossary popover; the click itself still lands. */
+    var pop = document.getElementById("term-pop");
+    if (pop && !pop.contains(e.target) && !(t && t.dataset.act === "term")) actions.termClose(false);
     if (!t || !app.contains(t)) return;
     var a = t.dataset.act;
     if (a === "theme") actions.theme();
@@ -30,6 +33,8 @@ export function bindEvents(app, actions) {
     else if (a === "export") actions.exportProgress();
     else if (a === "import") actions.importProgress();
     else if (a === "placeout") actions.placeOut(+t.dataset.ui);
+    else if (a === "term") actions.term(t);
+    else if (a === "termclose") actions.termClose(true);
   });
   /* Typed estimates: keep a draft, never re-render (it would drop the caret). */
   app.addEventListener("input", function(e) {
@@ -48,11 +53,14 @@ export function bindEvents(app, actions) {
       if (e.key === "E") actions.exportProgress(); else actions.importProgress();
       return;
     }
-    /* Escape means "leave the activity" in every view but home. */
+    /* Escape closes the glossary popover first, then means "leave the activity". */
     if (e.key === "Escape") {
-      if (session.view !== "home") { e.preventDefault(); session.notice = ""; actions.home(); }
+      if (session.termPop) { e.preventDefault(); actions.termClose(true); }
+      else if (session.view !== "home") { e.preventDefault(); session.notice = ""; actions.home(); }
       return;
     }
+    /* While the popover is open, lesson shortcuts (digits, arrows) stay parked. */
+    if (session.termPop) return;
     if (session.view === "studio") {
       if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key >= "1" && e.key <= "4") actions.studioKey(+e.key);
       return;

@@ -24,7 +24,8 @@ export function save() { saveState(null, S); }
 export const session = {
   view: "home", curId: null, curUi: 0, step: 0,
   reviewState: null, reviewLesson: null, examLesson: null,
-  lastResult: null, predicted: {}, notice: "", theme: loadTheme(null), resumeRow: null
+  lastResult: null, predicted: {}, notice: "", theme: loadTheme(null), resumeRow: null,
+  termPop: null
 };
 
 /* ---------- gamification ---------- */
@@ -58,29 +59,36 @@ export function goalFor(qk) {
 
 /* ---------- spaced review ---------- */
 /* Questions the learner can be asked: those of finished lessons, plus any already boxed
-   (a lesson can be left half done after answering). Keyed like S.quiz: lessonId#i. */
-export function reviewItems() {
-  /* A brand-new learner still gets a round: with no finished lessons, draw from all of them. */
-  var out = collect(function(f, st) { return S.done[f.id] || (S.srs && S.srs[st.qk]); });
+   (a lesson can be left half done after answering). Keyed like S.quiz: lessonId#i.
+   Pure pool builder so tests can drive it: flat/lessons/bank are the course index,
+   done/srs the learner's records, isUnlocked(ui) the gating predicate. */
+export function reviewPool(flat, lessons, bank, done, srs, isUnlocked) {
+  function collect(want) {
+    var out = [], seen = {};
+    flat.forEach(function(f) {
+      var L = lessons[f.id]; if (!L) return;
+      L.steps.forEach(function(st) {
+        if (!st.quiz || seen[st.qk] || !want(f, st)) return;
+        seen[st.qk] = 1; out.push({ qk: st.qk, st: st });
+      });
+    });
+    return out;
+  }
+  var out = collect(function(f, st) { return done[f.id] || (srs && srs[st.qk]); });
   /* Held-out questions have no lesson step; once an exam has boxed one, Review can ask it too. */
-  FLAT.forEach(function(f) {
-    (BANK[f.id] || []).forEach(function(q, i) {
+  flat.forEach(function(f) {
+    (bank[f.id] || []).forEach(function(q, i) {
       var k = f.id + "#" + i;
-      if (q.held && S.srs && S.srs[k]) out.push({ qk: k, st: { quiz: q } });
+      if (q.held && srs && srs[k]) out.push({ qk: k, st: { quiz: q } });
     });
   });
-  return out.length ? out : collect(function() { return true; });
+  if (out.length) return out;
+  /* A brand-new learner still gets a round (and can refill hearts), but only from
+     lessons they can actually open: unlocked units, never the whole course. */
+  return collect(function(f) { return isUnlocked(f.ui); });
 }
-function collect(want) {
-  var out = [], seen = {};
-  FLAT.forEach(function(f) {
-    var L = LESSONS[f.id]; if (!L) return;
-    L.steps.forEach(function(st) {
-      if (!st.quiz || seen[st.qk] || !want(f, st)) return;
-      seen[st.qk] = 1; out.push({ qk: st.qk, st: st });
-    });
-  });
-  return out;
+export function reviewItems() {
+  return reviewPool(FLAT, LESSONS, BANK, S.done, S.srs, unitUnlocked);
 }
 /* A brand-new learner (nothing finished, nothing boxed) has nothing "due"; Review still works for them. */
 export function reviewDue() {

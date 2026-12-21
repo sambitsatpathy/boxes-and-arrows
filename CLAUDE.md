@@ -45,7 +45,7 @@ for f in *.js render/*.js; do node --check "$f"; done
 Regression gates (run `npm run build` first; the browser harnesses test `out/`):
 
 ```sh
-npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 74 tests
+npm test                               # node --import ./tests/register.mjs --test tests/*.test.mjs — 84 tests
 npm run csp:check                      # no authored inline <script> in served sources (source scan, not out/)
 npm run csp:headers                    # prod CSP from vercel.json + dev-only relaxation; needs `npm run dev` on :3000
 npm run smoke                          # 5 structural HTML fixtures against out/ (APP_URL, default :8771)
@@ -130,9 +130,12 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   indexes), `studio.js` (pure scoring: requirements rank, numbers within ×3, boxes/arrows, three choice stages),
   `studio-run.js` (state-changing actions, `data-act="studio"` + `data-op`), `render/studio.js` (view). Progress is
   `S.studio[briefId]` (additive, cleaned by `cleanStudio` in `storage.js`); finishing awards 30 XP once. No free text in v1. Four briefs (URL shortener, news feed, chat, rate limiter); each boxes stage declares `crowd` (label) and `entry` (the part the crowd talks to). The **blank brief** (`STUDIO_BLANK`, opens after the Whole Systems exam) has no reference: six generic self-check lists, ticks saved in `S.studio.blank.checks`; the learner's one-liner lives only in the `boxes-and-arrows-studio-note` localStorage key, so the progress export never contains it.
-- Find, glossary and test-out (R9): `glossary.js` (pure: `GLOSSARY` of ~90 terms, each pointing at the lesson that
-  teaches it, plus `searchGlossary` / `searchLessons`; tests check every lesson id), `render/find.js` (view `"find"`; typing
-  rewrites only `#find-results`). Home has a Search and glossary button and visible Export / Import progress buttons (the
+- Find, glossary and test-out (R9, popovers R13): `glossary.js` (pure: `GLOSSARY` of ~90 terms, each pointing at the lesson that
+  teaches it, plus `searchGlossary` / `searchLessons` / `lookupTerm`; tests check every lesson id), `render/find.js` (view `"find"`; typing
+  rewrites only `#find-results`). Inline `<span class="term">` that `lookupTerm` resolves (case, plurals, parentheticals,
+  small alias table) renders as a button via `decorateTerms` in `render/lesson.js` and opens a definition card
+  (`#term-pop`, `session.termPop`): close button, Esc and outside-click dismiss, teaching-lesson link only when that
+  unit is unlocked. Unknown terms stay plain spans. Home has a Search and glossary button and visible Export / Import progress buttons (the
   Shift+E / Shift+I keys remain). **Test out:** a locked section's exam band offers "Test out"; `startExam(ui, true)` sets
   `session.placing`, and passing writes `S.exams[unit] = {passed, placed:true}` plus `{passed:true, placed:true}` for every
   earlier unit with no record. `nextLesson()` skips lessons of `placed` units (they stay open), so Continue lands in the new section.
@@ -152,6 +155,8 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   move. A miss shows "Goal to revisit" (`goalFor()` in `state.js`) and the result card lists it.
 - `srs.js` — pure spaced-review boxes (`record`, `pickReview`, `seedFromQuiz`); `S.srs = {lessonId#i: {box, due, miss?}}`.
   Additive to the v3 save, seeded once from existing answers. `reviewItems`/`reviewDue` in `state.js` feed Review and the home "N due" chip.
+  The pool is finished lessons plus boxed questions (held-out once boxed); with neither, the fallback is unlocked
+  units only (R13), never the whole course. Pure builder: `reviewPool()` in `state.js`, tested in `tests/r13.test.mjs`.
 - Predict-before-reveal (R4): `PREDICT_BANK` at the end of `course-quizzes.js` (lesson id, then exact "Case:" step
   title) attaches `step.predict = {q, choices:[{t,ok,why}]}`. While a prediction is pending, `render/lesson.js` shows
   `predictHTML()` instead of the body and diagram; `predict(i)` / `revealPredict()` in `quiz.js` record the pick in

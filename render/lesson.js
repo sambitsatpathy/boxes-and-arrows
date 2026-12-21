@@ -1,12 +1,57 @@
 /* Lesson/exam setup and step rendering. All view strings stay byte-for-byte
    compatible with the pre-split app; state lives in state.js session. */
-import {UNITS, S, session, save, byId, unitOf, unitUnlocked, examPool, hearts} from "../state.js";
+import {UNITS, S, session, save, byId, unitOf, unitUnlocked, examPool, hearts, lessonUnit} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, chLabel, chIcon, focusAfterRender} from "./chrome.js";
 import {mascotHide} from "./mascot.js";
 import {renderHome} from "./home.js";
 import {quizHTML, predictState, predictHTML, predictFeedbackHTML} from "./quiz-view.js";
 import {diagramSVG} from "../diagram.js";
 import {startReview} from "../quiz.js";
+import {lookupTerm} from "../glossary.js";
+import {boldMd} from "../util.js";
+
+/* ---------- glossary term popover (R13) ---------- */
+/* Terms the glossary knows become real buttons; unknown terms keep the plain
+   span, visually unchanged. The button carries the canonical glossary title. */
+export function decorateTerms(html){
+  return String(html).replace(/<span class="term">([\s\S]*?)<\/span>/g,function(m,inner){
+    var g=lookupTerm(inner);
+    if(!g)return m;
+    return '<button type="button" class="term term-btn" data-act="term" data-term="'+esc(g.t)+
+      '" aria-haspopup="dialog" aria-expanded="false" aria-label="'+esc(inner.replace(/<[^>]+>/g,""))+
+      ': show definition">'+inner+'</button>';
+  });
+}
+export function termPopoverHTML(g){
+  var L=byId(g.l),ui=lessonUnit(g.l),ok=!!L&&ui>=0&&unitUnlocked(ui);
+  return '<div class="termpop" id="term-pop" role="dialog" aria-label="Definition: '+esc(g.t)+'">'+
+    '<div class="termpop-hd"><b>'+esc(g.t)+'</b>'+
+    '<button type="button" class="iconbtn termpop-x" data-act="termclose" aria-label="Close definition">'+ic("close")+'</button></div>'+
+    '<p>'+esc(g.d)+'</p>'+
+    (L?(ok?'<button type="button" class="btn ghost termpop-go" data-act="openlesson" data-id="'+esc(g.l)+'">Learn it in “'+esc(L.title)+'”</button>'
+          :'<p class="termpop-locked">Taught in “'+esc(L.title)+'” (locked for now).</p>'):"")+
+    '</div>';
+}
+var termAnchor=null;
+export function closeTermPopover(refocus){
+  var pop=document.getElementById("term-pop");
+  if(pop&&pop.parentNode)pop.parentNode.removeChild(pop);
+  if(termAnchor){termAnchor.setAttribute("aria-expanded","false");if(refocus)termAnchor.focus();}
+  termAnchor=null;session.termPop=null;
+}
+export function toggleTermPopover(btn){
+  var g=lookupTerm(btn&&btn.dataset?btn.dataset.term:"");
+  if(!g)return;
+  if(session.termPop===g.t&&document.getElementById("term-pop")){closeTermPopover(true);return;}
+  closeTermPopover(false);
+  termAnchor=btn;session.termPop=g.t;
+  btn.setAttribute("aria-expanded","true");
+  var host=document.createElement("div");
+  host.innerHTML=termPopoverHTML(g);
+  document.getElementById("app").appendChild(host.firstChild);
+  var x=document.querySelector(".termpop-x");
+  if(x)x.focus();
+}
 
 /* ---------- lesson ---------- */
 export function startLesson(id,ui){
@@ -35,6 +80,7 @@ export function startExam(ui,place){
 }
 export function renderStep(){
   mascotHide();
+  termAnchor=null;session.termPop=null; /* innerHTML replacement drops any open popover */
   var L=byId(session.curId);if(!L){renderHome();return;}
   var st=L.steps[session.step],n=L.steps.length;
   var isReview=session.curId==="__review__";
@@ -63,10 +109,10 @@ export function renderStep(){
     h+=predictHTML(st);
   }else{
     if(ps)h+=predictFeedbackHTML(st,ps);
-    h+='<div class="prose">'+st.body.map(function(p){return"<p>"+p+"</p>";}).join("")+'</div>';
+    h+='<div class="prose">'+st.body.map(function(p){return"<p>"+decorateTerms(p)+"</p>";}).join("")+'</div>';
     if(st.callout){
       var k=st.callout.kind||"tip";
-      h+='<div class="callout '+k+'"><div class="cl-hd">'+ic(chIcon(k))+'<span>'+esc(chLabel(k))+'</span></div><p>'+st.callout.text+'</p></div>';
+      h+='<div class="callout '+k+'"><div class="cl-hd">'+ic(chIcon(k))+'<span>'+esc(chLabel(k))+'</span></div><p>'+decorateTerms(st.callout.text)+'</p></div>';
     }
     if(st.changes&&st.changes.length){
       h+='<div class="changes"><span class="ch">What changed</span><ul>'+
@@ -82,7 +128,7 @@ export function renderStep(){
         h+='<div class="panels">'+panels.map(function(pn){
           var lines=Array.isArray(pn.lines)?pn.lines:[];
           return '<div class="panelcard"><h3>'+esc(pn.title||"Note")+'</h3>'+
-            (lines.length?'<p>'+lines.map(function(x){return esc(x);}).join("<br>")+'</p>':"")+'</div>';
+            (lines.length?'<p>'+lines.map(function(x){return boldMd(x);}).join("<br>")+'</p>':"")+'</div>';
         }).join("")+'</div>';
       }
     }

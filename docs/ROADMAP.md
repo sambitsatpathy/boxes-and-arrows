@@ -34,6 +34,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R11 | Later | Bring units 13-18 into the house style | Todo | M | none |
 | R1c | Now | Phone layout audit (320-430px): no sideways scroll, footer buttons on one line, answer feedback visible | Done | S | none |
 | R12 | Now | Re-baseline the 10 quiz pixel images on the Mac (manifest v3) after R1 and R2 | Blocked | S | R1, R2 |
+| R13 | Now | Small fixes: fresh-learner review scope, glossary term popovers, panel bold, root imports, README refresh | In progress | S | none |
 
 ## Item details and acceptance criteria
 
@@ -171,6 +172,21 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
 
 **R9-R11** are described in the review doc. Expand each here when it becomes the next item.
 
+**R13 Small fixes.** Five leftovers from a fresh read of the live app against latest main.
+- Fresh-learner Review: `reviewItems()` fell back to every lesson when nothing was finished or boxed, so a new
+  learner could be served advanced questions. The fallback now draws only from unlocked units; done/boxed pools,
+  held-out boxed questions, the due chip and hearts refill are unchanged. Pool logic extracted as pure
+  `reviewPool()` in `state.js` and tested in `tests/r13.test.mjs`.
+- Glossary term popovers: inline `<span class="term">` was inert. Terms `lookupTerm()` in `glossary.js` can
+  resolve (case, plurals, parentheticals, a small alias table; unknown terms stay plain spans) render as buttons
+  that open a definition card with a close button, Esc and outside-click dismissal, and a link to the teaching
+  lesson only when its unit is unlocked (otherwise the lesson title as text).
+- Panel lines author `**bold**` (Napkin Math) but rendered it raw. `boldMd()` in `util.js` escapes first, then
+  transforms; course wording untouched.
+- `interactions.js` and `quiz.js` imported `"../state.js"` / `"../quiz.js"` from the repo root; now `"./"`.
+- README refreshed: current unit order, file list (glossary, studio, srs, find), script order, Review/SRS,
+  studio, search and test-out descriptions.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -192,9 +208,6 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
   Commit with a verified email (see `CLAUDE.md`, Deployment).
 - Smoke in this cloud environment reports `home` as failed only because Google Fonts is blocked
   (console error); its HTML still matches. Use `CHROME_PATH` to point the harnesses at Chromium here.
-- `interactions.js` and `quiz.js` import `"../state.js"` and `"../quiz.js"` from the repo root. It works
-  at a domain root because the URL clamps, but `./` is correct and would survive a sub-path deploy.
-  Small fix, not yet done.
 - Root files are the source and `public/` is a byte-identical copy. Sync, then `npm run build`, before pushing.
 | 2026-12-06 | R8a design studio engine + URL shortener brief | `course-studio.js`, `studio.js`, `studio-run.js`, `render/studio.js`, `S.studio` (`cleanStudio`), home Design studio row (locked until the brief's lesson is done), `data-act="studio"` actions, 65 tests, phone gate walks all stages. Reference scene found by `sceneTitle` (quiz injection shifts step indexes). Next: R8b |
 | 2026-12-06 | R8b news feed, chat and rate limiter briefs | Boxes stage now takes `crowd` and `entry` per brief; palette overlap and unique-lesson tests; 67 tests. Rate limiter has no finished-design step, so its reference is the "Many gateways, one budget" scene. Next: R8c |
@@ -203,3 +216,4 @@ in v1? Plan: four. (3) Should free-text answers be exportable? Owner: no, the co
 | 2026-12-07 | R9 glossary, search, test-out placement, visible export/import | `glossary.js` (89 terms), `render/find.js`, Search button and Export/Import buttons on home, "Test out" on locked sections (`placed` exam records; Continue skips placed units). 74 tests; phone gate walks find view. The phone gate now taps the resume row, because on a 320px phone the hero Continue button can sit under the sticky bar after the boot scroll. Next: R10 |
 | 2026-12-08 | R10 dropped | Owner: the app is a self-learning tool, so there is no teacher support (no instructor notes, discussion prompts or report page). Printable recaps are not wanted either. Next: R11 |
 | 2026-12-21 | Humanizer pass on course prose | Em dashes in prose cut from about 1,040 to 371 (the rest are label-style, left on purpose); a few AI-sounding lines hand-edited in unit 18 and event sourcing; UI strings in `render/*` and `quiz.js` no longer use dashes. No facts, titles, ids or Case keys changed. 74 tests, phone gate pass. |
+| 2026-12-21 | R13 small fixes (branch `r13-small-fixes`, uncommitted for review) | Fresh-learner Review scoped to unlocked units, glossary term popovers, panel `**bold**`, root `./` imports, README refresh. 84 tests, build, typecheck and CSP check pass. Left In progress: smoke/phone/parity harnesses could not launch Chrome in that environment (launch policy error), so run them before marking Done; pixel gate still waits on R12. |

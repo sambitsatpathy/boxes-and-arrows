@@ -1,7 +1,7 @@
 /* Quiz/review evaluation. course-quizzes.js only declares QUIZ_BANK; scoring,
    XP, hearts, exam pass/fail and the review pool all live here. */
 import {UNITS, REVIEW_N, S, session, save, byId, dayKey, reviewPlan, goalFor,
-  addXp, loseHeart, gainHeart, bumpStreak} from "../state.js";
+  addXp, loseHeart, gainHeart, bumpStreak} from "./state.js";
 import {renderStep} from "./render/lesson.js";
 import {predictKey} from "./render/quiz-view.js";
 import {renderHome} from "./render/home.js";

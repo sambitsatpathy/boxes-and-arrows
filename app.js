@@ -10,7 +10,7 @@ import {loadTheme, saveTheme, exportState, importState} from "./storage.js";
 import {bindEvents} from "./interactions.js";
 import {renderResult} from "./render/result.js";
 import {goNext, goPrev, startReview, answer, predict, revealPredict} from "./quiz.js";
-import {startLesson, startExam, renderStep} from "./render/lesson.js";
+import {startLesson, startExam, renderStep, toggleTermPopover, closeTermPopover} from "./render/lesson.js";
 import {renderHome, pulseResumeRow} from "./render/home.js";
 import {MASCOT_SVG} from "./render/mascot.js";
 import {openStudio, studioOp, studioInput, studioKey, studioNote} from "./studio-run.js";
@@ -132,6 +132,8 @@ bindEvents(app, {
   },
   openLesson: function(id){startLesson(id,lessonUnit(id));},
   placeOut: function(ui){session.notice="";startExam(ui,true);},
+  term: function(btn){toggleTermPopover(btn);},
+  termClose: function(refocus){closeTermPopover(refocus);},
   studio: studioOp,
   openStudio: openStudio,
   studioInput: studioInput,

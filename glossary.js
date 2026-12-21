@@ -95,6 +95,54 @@ export const GLOSSARY = [
 const norm = (s) => String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 export const tokens = (q) => norm(q).split(" ").filter(Boolean);
 
+/* Inline <span class="term"> text rarely matches a glossary title exactly: case,
+   plurals ("percentiles"), parentheticals ("Percentile (p99)", "Gateway (chat)")
+   and a few course-specific variants. lookupTerm resolves those, longest match
+   first, and returns null for unknown terms so they render unchanged. */
+const TERM_ALIASES = {
+  "pub sub": "Publish/subscribe",
+  "autoscaler": "Autoscaling",
+  "idempotent": "Idempotency",
+  "rate limiter": "Rate limiting",
+  "relational": "Relational database (SQL)",
+  "high level design": "HLD",
+  "low level design": "LLD",
+  "cursor": "Cursor pagination",
+  "snowflake": "Snowflake id"
+};
+const singular = (w) => w.length > 3 && w.endsWith("ies") ? w.slice(0, -3) + "y"
+  : w.length > 3 && /(ses|xes|zes|ches|shes)$/.test(w) ? w.slice(0, -2)
+  : w.length > 2 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+const normTerm = (s) => norm(s).split(" ").filter(Boolean).map(singular).join(" ");
+function termKeys(g) {
+  const keys = [normTerm(g.t)];
+  const paren = /\(([^)]+)\)/.exec(g.t);
+  if (paren) {
+    keys.push(normTerm(g.t.replace(/\([^)]+\)/g, " "))); /* "Percentile (p99)" -> "percentile" */
+    keys.push(normTerm(paren[1])); /* ... and "p99" */
+  }
+  return keys.filter(Boolean);
+}
+export function lookupTerm(text, list) {
+  const src = list || GLOSSARY;
+  let want = normTerm(String(text == null ? "" : text).replace(/<[^>]+>/g, " "));
+  if (!want) return null;
+  if (TERM_ALIASES[want]) want = normTerm(TERM_ALIASES[want]);
+  let best = null, bestScore = -1;
+  src.forEach((g) => {
+    termKeys(g).forEach((k) => {
+      /* Exact beats a whole-phrase prefix ("cache" is Cache, not Cache
+         stampede); among prefixes the longest key wins ("idempotency key"
+         -> Idempotency). The reverse (term shorter than the title) is not
+         matched: "token" must not resolve to Token bucket. */
+      const score = k === want ? 1000 + k.length
+        : want.indexOf(k + " ") === 0 ? k.length : -1;
+      if (score > bestScore) { best = g; bestScore = score; }
+    });
+  });
+  return best;
+}
+
 /* Terms whose name or definition contains every word; names that start with the query come first. */
 export function searchGlossary(q, list) {
   const ts = tokens(q), src = list || GLOSSARY;
