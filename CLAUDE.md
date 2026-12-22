@@ -164,7 +164,7 @@ which has no `index.html` and returns `404 NOT_FOUND` at `/` (this happened once
   so a copied exam URL cannot place anyone. Unknown/malformed hashes land home, normalised to
   `#/`. Copy-link buttons (lesson chip row, glossary sheet and entries) use
   `copyDeepLink()` in `util.js` (clipboard, URL toast fallback). Result cards keep the
-  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r20-saved`.
+  lesson/exam/review hash; reload restarts that activity. Entry assets are `?v=r20-saved-fix`.
 - `storage.js` — versioned validation, backup-before-save, export/import, theme persistence.
 - `state.js` — `UNITS` / `session` / `nextLesson` and derived progress state.
 - `diagram.js` — SVG geometry: auto-scale to a 360×258 viewBox, SVG-space boundary intersections,

@@ -2,7 +2,7 @@
 import {LESSONS, UNITS, S, session, byId, lessonUnit, unitUnlocked} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
 import {mascotHide, inlineMascot} from "./mascot.js";
-import {searchGlossary, searchLessons, tokens} from "../glossary.js";
+import {searchGlossary, searchLessons, searchResultLabel, tokens} from "../glossary.js";
 import {slugifyTerm, buildRoute} from "../router.js";
 import {noteFor, searchNotes, noteExcerpt} from "../saved.js";
 import {bookmarkChipHTML} from "./lesson.js";
@@ -21,7 +21,13 @@ UNITS.forEach(function(u) { u.lessons.forEach(function(e) { MAP_TITLES[e.id] = e
 export function findResultsHTML(q) {
   var qq = String(q || ""), has = tokens(qq).length > 0, h = "";
   var terms = searchGlossary(qq), lessons = has ? searchLessons(qq, LESSONS, 12, MAP_TITLES) : [];
-  var noteIds = has ? searchNotes(S.saved, qq) : [];
+  var noteIds = has ? searchNotes(S.saved, qq).filter(function(id) {
+    return byId(id) && noteFor(S.saved, id);
+  }) : [];
+  if (has && (terms.length || lessons.length || noteIds.length))
+    h += '<p class="small find-count" role="status">' +
+      esc(searchResultLabel(noteIds.length, lessons.length, terms.length)) +
+      ' for \u201c' + esc(qq) + '\u201d</p>';
   if (has && !terms.length && !lessons.length && !noteIds.length) return '<div class="find-none" role="status">' + inlineMascot("think", "find-nodo") + '<p class="small st-none">Nothing matches “' + esc(qq) + "”. Nodo checked the whole graph. Try a shorter word.</p></div>";
   if (noteIds.length) {
     h += '<h2 class="st-h">Your notes</h2><div class="lessons">';

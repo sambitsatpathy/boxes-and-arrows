@@ -166,6 +166,19 @@ export function searchGlossary(q, list) {
   return hits.map((h) => h.g);
 }
 
+/* One count line for a search, covering every section actually listed
+   (notes, lessons, glossary) so the total never disagrees with the page. */
+export function searchResultLabel(noteCount, lessonCount, termCount) {
+  const parts = [];
+  const add = (n, one, many) => { if (n > 0) parts.push(n + " " + (n === 1 ? one : many)); };
+  add(noteCount, "note", "notes");
+  add(lessonCount, "lesson", "lessons");
+  add(termCount, "glossary term", "glossary terms");
+  const total = noteCount + lessonCount + termCount;
+  return total + (total === 1 ? " result" : " results") +
+    (parts.length > 1 ? ": " + parts.join(" \u00b7 ") : "");
+}
+
 /* Lessons containing every word, searching title, summary, goals and step
    titles first, then step body, callouts and changes lines (R16: a term
    taught only in body text, e.g. a named system in a Case step, must still

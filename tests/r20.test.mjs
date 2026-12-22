@@ -8,6 +8,7 @@ import { NOTE_MAX, MAX_BOOKMARKS, emptySaved, cleanSavedState,
   clearNote, savedCounts, savedEntries, searchNotes, filterEntries,
   noteExcerpt, editedLabel } from "../saved.js";
 import { parseRoute, buildRoute, resolveRoute, routeTitle } from "../router.js";
+import { searchResultLabel } from "../glossary.js";
 import { normalizeState, freshState, exportState, importState } from "../storage.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -164,6 +165,22 @@ test("router: saved route parses, builds, resolves unlocked, titles", () => {
   assert.match(routeTitle({ type: "saved" }), /Saved/);
 });
 
+test("search count covers notes, lessons and glossary, singular/plural", () => {
+  assert.equal(searchResultLabel(1, 2, 0), "3 results: 1 note \u00b7 2 lessons");
+  assert.equal(searchResultLabel(0, 1, 0), "1 result");
+  assert.equal(searchResultLabel(1, 0, 1),
+    "2 results: 1 note \u00b7 1 glossary term");
+  assert.equal(searchResultLabel(0, 3, 2),
+    "5 results: 3 lessons \u00b7 2 glossary terms");
+  assert.match(read("render/find.js"),
+    /searchResultLabel\(noteIds\.length, lessons\.length, terms\.length\)/);
+  assert.match(read("render/home.js"),
+    /aria-label=".*bookmark'\+\(savedN\.bookmarks===1/,
+    "Saved chip aria-label pluralises bookmark");
+  assert.match(read("render/home.js"),
+    /note'\+\(savedN\.notes===1/, "Saved chip aria-label pluralises note");
+});
+
 test("wiring: lesson toggle and note, home entry, search notes, version", () => {
   assert.match(read("render/lesson.js"), /bookmarkChipHTML\(session\.curId/);
   assert.match(read("render/lesson.js"), /data-saved-note=/);
@@ -180,11 +197,12 @@ test("wiring: lesson toggle and note, home entry, search notes, version", () => 
   assert.match(read("interactions.js"), /data-saved-filter/);
   assert.ok(read("app/sprite.ts").includes("i-bookmark"));
   assert.ok(read("index.html").includes('id="i-bookmark"'));
-  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r20-saved"'));
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r20-saved"'));
-  assert.ok(read("index.html").includes("styles.css?v=r20-saved"));
+  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r20-saved-fix"'));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r20-saved-fix"'));
+  assert.ok(read("index.html").includes("styles.css?v=r20-saved-fix"));
   assert.ok(!read("index.html").includes("r19-napkin"));
-  assert.ok(read("CLAUDE.md").includes("r20-saved"));
+  assert.ok(!read("index.html").includes('?v=r20-saved"'), "old version gone");
+  assert.ok(read("CLAUDE.md").includes("r20-saved-fix"));
   for (const f of ["saved.js", "saved-run.js", "render/saved.js", "router.js",
     "storage.js", "app.js", "interactions.js", "render/home.js",
     "render/lesson.js", "render/find.js", "styles.css"])

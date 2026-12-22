@@ -258,12 +258,12 @@ test("router: canvas route parses, builds, resolves unlocked, titles", () => {
     { name: "studio", id: "url-shortener" });
 });
 
-test("asset version bumped past r20-saved everywhere", () => {
-  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r20-saved"'));
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r20-saved"'));
-  assert.ok(read("index.html").includes("styles.css?v=r20-saved"));
+test("asset version bumped to r20-saved-fix everywhere", () => {
+  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r20-saved-fix"'));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r20-saved-fix"'));
+  assert.ok(read("index.html").includes("styles.css?v=r20-saved-fix"));
   assert.ok(!read("index.html").includes("r18-canvas-fix"));
-  assert.ok(read("CLAUDE.md").includes("r20-saved"));
+  assert.ok(read("CLAUDE.md").includes("r20-saved-fix"));
 });
 
 test("canvas polish: wrap, heading focus ring, connect scroll", () => {

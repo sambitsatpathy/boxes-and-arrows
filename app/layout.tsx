@@ -7,7 +7,7 @@ import { ICON_SPRITE } from "./sprite";
 /* Bump ASSET_VERSION whenever any entry or classic course script changes:
    browsers that cached these URLs before the must-revalidate headers existed
    keep serving stale copies heuristically (R14 black Nodo; R11 old summaries). */
-const ASSET_VERSION = "r20-saved";
+const ASSET_VERSION = "r20-saved-fix";
 
 /* Inner symbols come byte-for-byte from index.html; only the <svg> wrapper is JSX. */
 const SPRITE_INNER = ICON_SPRITE.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");

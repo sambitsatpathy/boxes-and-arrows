@@ -82,7 +82,7 @@ export function renderHome(opt){
     (due?'<span class="duechip" aria-label="'+due+' questions due">'+due+' due</span>':'')+'</button>';
   var savedN=savedCounts(S.saved),savedTotal=savedN.bookmarks+savedN.notes;
   h+='<button class="btn ghost wide" data-act="opensaved">'+ic("bookmark")+' Saved'+
-    (savedTotal?'<span class="duechip" aria-label="'+savedN.bookmarks+' bookmarks and '+savedN.notes+' notes">'+
+    (savedTotal?'<span class="duechip" aria-label="'+savedN.bookmarks+' bookmark'+(savedN.bookmarks===1?"":"s")+' and '+savedN.notes+' note'+(savedN.notes===1?"":"s")+'">'+
       savedN.bookmarks+' bookmark'+(savedN.bookmarks===1?"":"s")+' \u00b7 '+savedN.notes+' note'+(savedN.notes===1?"":"s")+'</span>':'')+'</button>';
   h+='</div>';
 

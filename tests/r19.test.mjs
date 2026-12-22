@@ -207,11 +207,11 @@ test("wiring: home and canvas entries, live results, asset version", () => {
     "typing repaints results only");
   assert.match(read("app.js"), /openNapkin\(action\.share\)/);
   assert.match(read("interactions.js"), /data-napkin-slider/);
-  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r20-saved"'));
-  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r20-saved"'));
-  assert.ok(read("index.html").includes("styles.css?v=r20-saved"));
+  assert.ok(read("app/layout.tsx").includes('const ASSET_VERSION = "r20-saved-fix"'));
+  assert.ok(read("app/AppModule.tsx").includes('"/app.js?v=r20-saved-fix"'));
+  assert.ok(read("index.html").includes("styles.css?v=r20-saved-fix"));
   assert.ok(!read("index.html").includes("r19-napkin"));
-  assert.ok(read("CLAUDE.md").includes("r20-saved"));
+  assert.ok(read("CLAUDE.md").includes("r20-saved-fix"));
   for (const f of ["napkin.js", "napkin-run.js", "render/napkin.js", "router.js",
     "storage.js", "app.js", "interactions.js", "render/home.js",
     "render/canvas.js", "styles.css"])
