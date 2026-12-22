@@ -1,9 +1,11 @@
 /* Search and glossary view (R9). Typing updates only #find-results, never the input. */
-import {LESSONS, UNITS, session, byId, lessonUnit, unitUnlocked} from "../state.js";
+import {LESSONS, UNITS, S, session, byId, lessonUnit, unitUnlocked} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
 import {mascotHide, inlineMascot} from "./mascot.js";
 import {searchGlossary, searchLessons, tokens} from "../glossary.js";
 import {slugifyTerm, buildRoute} from "../router.js";
+import {noteFor, searchNotes, noteExcerpt} from "../saved.js";
+import {bookmarkChipHTML} from "./lesson.js";
 
 function openBtn(id, label) {
   var ui = lessonUnit(id), L = byId(id);
@@ -19,14 +21,33 @@ UNITS.forEach(function(u) { u.lessons.forEach(function(e) { MAP_TITLES[e.id] = e
 export function findResultsHTML(q) {
   var qq = String(q || ""), has = tokens(qq).length > 0, h = "";
   var terms = searchGlossary(qq), lessons = has ? searchLessons(qq, LESSONS, 12, MAP_TITLES) : [];
-  if (has && !terms.length && !lessons.length) return '<div class="find-none" role="status">' + inlineMascot("think", "find-nodo") + '<p class="small st-none">Nothing matches “' + esc(qq) + "”. Nodo checked the whole graph. Try a shorter word.</p></div>";
+  var noteIds = has ? searchNotes(S.saved, qq) : [];
+  if (has && !terms.length && !lessons.length && !noteIds.length) return '<div class="find-none" role="status">' + inlineMascot("think", "find-nodo") + '<p class="small st-none">Nothing matches “' + esc(qq) + "”. Nodo checked the whole graph. Try a shorter word.</p></div>";
+  if (noteIds.length) {
+    h += '<h2 class="st-h">Your notes</h2><div class="lessons">';
+    noteIds.forEach(function(id) {
+      var L = byId(id), ui = lessonUnit(id), ok = ui >= 0 && unitUnlocked(ui);
+      var note = noteFor(S.saved, id);
+      if (!L || !note) return;
+      h += '<button class="lrow' + (ok ? "" : " locked") + '" data-act="openlesson" data-id="' + esc(id) + '"' + (ok ? "" : " disabled") + ">" +
+        '<span class="idx">' + ic("chat") + '</span><span class="tt"><b>' + esc(L.title) + "</b><span>" +
+        esc(noteExcerpt(note.text, 140)) + "</span></span>" +
+        (ok ? '<svg class="ic caret"><use href="#i-next"/></svg>' : ic("lock")) + "</button>";
+    });
+    h += "</div>";
+  }
   if (lessons.length) {
     h += '<h2 class="st-h">Lessons</h2><div class="lessons">';
     lessons.forEach(function(id) {
       var L = byId(id), ui = lessonUnit(id), ok = unitUnlocked(ui);
-      h += '<button class="lrow' + (ok ? "" : " locked") + '" data-act="openlesson" data-id="' + esc(id) + '"' + (ok ? "" : " disabled") + ">" +
-        '<span class="idx">' + ic("boxes") + '</span><span class="tt"><b>' + esc(L.title) + "</b><span>" + esc(L.summary) + "</span></span>" +
-        (ok ? '<svg class="ic caret"><use href="#i-next"/></svg>' : ic("lock")) + "</button>";
+      /* The bookmark toggle sits beside the row, not inside it: a
+         bookmark is only a pointer, so even a locked lesson can be
+         saved for later. Opening it still respects the lock. */
+      h += '<div class="find-row"><button class="lrow' + (ok ? "" : " locked") + '" data-act="openlesson" data-id="' + esc(id) + '"' + (ok ? "" : " disabled") + ">" +
+        '<span class="idx">' + ic("boxes") + '</span><span class="tt"><b>' + esc(L.title) + "</b><span>" + esc(L.summary) +
+        (noteFor(S.saved, id) ? " \u00b7 Note" : "") + "</span></span>" +
+        (ok ? '<svg class="ic caret"><use href="#i-next"/></svg>' : ic("lock")) + "</button>" +
+        bookmarkChipHTML(id, L.title) + "</div>";
     });
     h += "</div>";
   }

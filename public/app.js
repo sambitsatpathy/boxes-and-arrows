@@ -19,6 +19,8 @@ import {renderCanvas} from "./render/canvas.js";
 import {openCanvas, canvasOp, canvasInput, canvasLabel, canvasKey, canvasDragDone} from "./canvas-run.js";
 import {renderNapkin} from "./render/napkin.js";
 import {openNapkin, napkinOp, napkinInput} from "./napkin-run.js";
+import {renderSaved} from "./render/saved.js";
+import {openSaved, savedOp, savedNoteInput, savedFilterInput} from "./saved-run.js";
 import {renderFind, findResultsHTML} from "./render/find.js";
 import {UNITS, session, nextLesson, dayKey, lessonUnit, unitUnlocked, byId} from "./state.js";
 import {parseRoute, buildRoute, resolveRoute, routeTitle, slugifyTerm} from "./router.js";
@@ -79,7 +81,7 @@ function importProgress(){
   inp.addEventListener("change",function(){
     var f=inp.files&&inp.files[0];if(!f)return;
     f.text().then(function(text){
-      if(!window.confirm("Replace all current lessons, quiz answers, exam results, canvas designs and napkin-math assumptions with this export? The old state is kept in a backup key."))return;
+      if(!window.confirm("Replace all current lessons, quiz answers, exam results, canvas designs, napkin-math assumptions, bookmarks and notes with this export? The old state is kept in a backup key."))return;
       var r=importState(null,text,UNITS,dayKey());
       if(!r.ok){session.notice=r.error;session.focusIntent="notice";renderHome();return;}
       location.reload();
@@ -106,6 +108,7 @@ function rerender(){
   else if(session.view==="studio")renderStudio();
   else if(session.view==="canvas")renderCanvas({keepScroll:true});
   else if(session.view==="napkin")renderNapkin({keepScroll:true});
+  else if(session.view==="saved")renderSaved({keepScroll:true});
   else if(session.view==="find")renderFind();
   else if(session.view==="reviewdone")renderReviewDone();
   else renderHome({keepScroll:true});
@@ -191,6 +194,8 @@ function applyAction(action,opt){
         syncRoute({name:"napkin"},true,null,routeTitle({type:"napkin"}));
       break;
     }
+    case "saved":
+      session.notice="";openSaved();break;
     case "review":
       session.notice="";startReview();
       if(session.view==="home")syncRoute({name:"home"},true,null,routeTitle({type:"home"}));
@@ -269,6 +274,10 @@ function goNapkin(){
   session.notice="";openNapkin();
   syncRoute({name:"napkin"},false,null,routeTitle({type:"napkin"}));
 }
+function goSaved(){
+  session.notice="";openSaved();
+  syncRoute({name:"saved"},false,null,routeTitle({type:"saved"}));
+}
 function goStudio(id){
   openStudio(id);
   if(session.view==="studio"){
@@ -327,6 +336,10 @@ bindEvents(app, {
   openNapkin: goNapkin,
   napkin: napkinOp,
   napkinInput: napkinInput,
+  openSaved: goSaved,
+  saved: savedOp,
+  savedNote: savedNoteInput,
+  savedFilter: savedFilterInput,
   canvas: function(op,v,btn){
     canvasOp(op,v,btn);
     /* Saving/discarding a shared draft leaves the share URL behind. */

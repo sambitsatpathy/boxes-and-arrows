@@ -5,6 +5,7 @@
 import { cleanSrs, seedFromQuiz } from "./srs.js";
 import { cleanCanvasState } from "./canvas.js";
 import { cleanNapkinState } from "./napkin.js";
+import { cleanSavedState, emptySaved } from "./saved.js";
 export const STORAGE_KEY = "boxes-and-arrows-v3";
 export const THEME_KEY = "boxes-and-arrows-theme";
 export const BACKUP_KEY = "boxes-and-arrows-v3.backup";
@@ -18,7 +19,8 @@ function str(v, fallback) { return typeof v === "string" ? v : fallback; }
 export function freshState() {
   return { v: STATE_VERSION, done: {}, last: null, xp: 0, hearts: 5,
     streak: 0, lastDay: null, quiz: {}, exams: {}, srs: {}, studio: {},
-    canvas: { designs: [], lastId: null }, napkin: cleanNapkinState(null) };
+    canvas: { designs: [], lastId: null }, napkin: cleanNapkinState(null),
+    saved: emptySaved() };
 }
 
 /* Copy only well-shaped entries. A corrupted answer object would otherwise be
@@ -119,6 +121,12 @@ export function normalizeState(raw, units, today) {
      A save from before R19 loads with the defaults; export and import
      carry the last-used assumptions with the rest of the state. */
   o.napkin = cleanNapkinState(raw.napkin);
+  /* Bookmarks and lesson notes (R20): additive, so STATE_VERSION stays 3.
+     Entries for lessons the course no longer has are dropped when the
+     unit list is known; export and import carry them with the state. */
+  var validIds = Array.isArray(units)
+    ? units.flatMap((u) => (u.lessons || []).map((l) => l.id)) : null;
+  o.saved = cleanSavedState(raw.saved, validIds);
   o.last = str(raw.last, null);
   o.lastDay = str(raw.lastDay, null);
   o.xp = num(raw.xp, 0);

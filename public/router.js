@@ -19,6 +19,7 @@
      #/studio/canvas/<data>  canvas with a shared design encoded in <data>
      #/napkin                napkin-math calculator (R19, never locked)
      #/napkin/<data>         calculator with shared assumptions in <data>
+     #/saved                 bookmarks and lesson notes (R20, never locked)
      #/review                a spaced-review round
    Anything else is "unknown": app.js lands on home and normalises. */
 
@@ -106,6 +107,7 @@ export function parseRoute(hash) {
     }
     return { name: "unknown", raw: h };
   }
+  if (head === "saved" && parts.length === 1) return { name: "saved" };
   if (head === "review" && parts.length === 1) return { name: "review" };
   return { name: "unknown", raw: h };
 }
@@ -129,6 +131,7 @@ export function buildRoute(route) {
       return route.query ? "#/search/" + encodeURIComponent(route.query) : "#/search";
     case "napkin":
       return route.share ? "#/napkin/" + encodeURIComponent(route.share) : "#/napkin";
+    case "saved": return "#/saved";
     case "review": return "#/review";
     default: return "#/";
   }
@@ -148,6 +151,7 @@ export function buildRoute(route) {
      {type:"search", query} {type:"studio"} {type:"brief", id}
      {type:"canvas", share} (share may be undefined)
      {type:"napkin", share} (share may be undefined)
+     {type:"saved"}
      {type:"review"}
      {type:"locked", ui, notice}  home scrolled to ui, notice shown;
                                   ui -1 means plain home
@@ -188,6 +192,8 @@ export function resolveRoute(route, ctx) {
       return { type: "canvas", share: route.share };
     case "napkin":
       return { type: "napkin", share: route.share };
+    case "saved":
+      return { type: "saved" };
     case "studio": {
       if (!route.id) return { type: "studio" };
       var briefs = ctx.briefs || [], b = null;
@@ -248,6 +254,7 @@ export function routeTitle(action) {
     case "studio": return "Design studio · Boxes & Arrows";
     case "canvas": return "Free canvas · Design studio · Boxes & Arrows";
     case "napkin": return "Napkin math · Boxes & Arrows";
+    case "saved": return "Saved · Boxes & Arrows";
     case "brief": return action.title ? action.title + " · Design studio · Boxes & Arrows" : base;
     case "review": return "Review · Boxes & Arrows";
     /* Locked keeps the destination's name: the hash still points at it,

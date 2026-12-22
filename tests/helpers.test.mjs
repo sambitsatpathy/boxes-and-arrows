@@ -28,7 +28,8 @@ test("storage keys and defaults are stable", () => {
     canvas: { designs: [], lastId: null },
     napkin: { inputs: { dau: 10000000, writesPerUser: 1, readsPerWrite: 10,
       recordKB: 1, retentionYears: 5, replication: 3, peakFactor: 3,
-      hotSharePct: 20 }, preset: "custom" } });
+      hotSharePct: 20 }, preset: "custom" },
+    saved: { bookmarks: {}, notes: {} } });
 });
 
 test("normalizeState repairs malformed fields without dropping valid progress", () => {

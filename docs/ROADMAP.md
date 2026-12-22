@@ -41,6 +41,7 @@ Effort is a rough guess: S is a few hours, M a few days, L a week or more of con
 | R17 | Now | UPI lesson factual pass: roles, PIN, settlement, reversal, dated stats | In progress | S | none |
 | R18 | Now | Free practice canvas: drag boxes, arrows, templates, saved designs, share links | In progress | M | R8, R15 |
 | R19 | Now | Napkin-math calculator: estimation with workings, presets, share links | In progress | S | R15, R18 |
+| R20 | Now | Notes and bookmarks: per-lesson notes, saved page, notes in search | In progress | S | R15, R16 |
 
 ## Item details and acceptance criteria
 
@@ -315,6 +316,23 @@ export/import. Pure logic in `napkin.js`, actions in `napkin-run.js`, view in
 bumped to `?v=r19-napkin`. Tests in `tests/r19.test.mjs`. In progress until the browser
 gates run.
 
+**R20 Notes and bookmarks.** Learners had nowhere to keep their own thinking against a
+lesson. R20 adds a bookmark toggle in the lesson chip row and beside search results (a
+bookmark is only a pointer, so a locked lesson can be saved for later; opening it still
+respects locks and hearts), a per-lesson plain-text note in a `<details>` textarea on
+the lesson view (autosaved on input, 2,000-character cap, edited label, escaped
+wherever shown back, never interpreted as markup), and an always-open Saved page at
+`#/saved` listing bookmarks and notes together, newest activity first, with a filter
+(lesson, unit or note words), open/remove/clear actions (clearing a note asks first)
+and a Nodo empty state. Home gains a Saved button with counts; lesson rows show
+Bookmarked/Note markers; notes are searchable from `#/search` as a "Your notes"
+section. Additive `S.saved = {bookmarks, notes}` (cleaned/clamped on load, entries for
+lessons the course no longer has dropped, STATE_VERSION stays 3) travels with progress
+export/import; old exports still import. Pure logic in `saved.js`, actions in
+`saved-run.js`, view in `render/saved.js`; toggles repaint in place so the learner
+never loses their place. Entry assets bumped to `?v=r20-saved`. Tests in
+`tests/r20.test.mjs`. In progress until the browser gates run.
+
 ## Session log
 
 | Date | Session work | Result |
@@ -356,3 +374,4 @@ gates run.
 | 2026-12-21 | R18 free practice canvas | Always-open canvas in the Design Studio section (`#/studio/canvas`): palette add, pointer drag, tap-tap/list connect (sync/async), rename/duplicate/delete, templates, notes + self-check, 24 autosaved designs in `S.canvas` (export/import included), copy outline + share link opening as an unsaved draft, keyboard equivalents for every pointer action. ASSET_VERSION bumped to r18-canvas. Browser gates still outstanding |
 | 2026-12-21 | R18 canvas polish | Live check: added boxes spawned overlapping template boxes (count cascade), panel hint/name truncated, heading painted a focus ring after reload, connect panel below the fold. Spawn is now a deterministic first-free-grid scan (duplicate lands beside, never on, the original), panel/hint/design chips wrap, canvas heading suppresses the programmatic-focus ring (still announced, not a tab stop), connect mode scrolls the diagram into view clear of sticky bars. ASSET_VERSION bumped to r18-canvas-fix. Browser gates still outstanding |
 | 2026-12-21 | R19 napkin-math calculator | Always-open estimation tool (`#/napkin`, home Design Studio row + canvas self-check link): 8 grouped inputs with sliders, 4 presets (change marks custom), every result shows its working (86,400 ≈ 10⁵ shortcut stated, ~5,000 QPS/server assumption labelled), copy summary + share link opening as a session override, last inputs autosaved in additive `S.napkin` (export/import included). ASSET_VERSION bumped to r19-napkin. Browser gates still outstanding |
+| 2026-12-22 | R20 notes and bookmarks | Always-open Saved page (`#/saved`, home button with counts): bookmark toggle in lesson + beside search results (locked lessons bookmarkable, opening still gated), per-lesson autosaved plain-text note (2,000-char cap, escaped, edited label), filterable saved list with confirm-before-clear, notes searchable in `#/search`, row markers. Additive `S.saved` (export/import included, unknown lesson ids dropped). ASSET_VERSION bumped to r20-saved. Browser gates still outstanding |

@@ -3,6 +3,7 @@ import {UNITS, LESSONS, FLAT, S, session, doneCount, hearts, byId, nextLesson,
   firstLockedUnit, unitUnlocked, unitExamPassed, examCount, resumeTarget, reviewDue} from "../state.js";
 import {esc, ic, topBar, noticeBar, measureTop, focusAfterRender} from "./chrome.js";
 import {mascotHide, inlineMascot} from "./mascot.js";
+import {isBookmarked, noteFor, savedCounts} from "../saved.js";
 
 /* ---------- home ---------- */
 function examBand(ui){
@@ -79,6 +80,10 @@ export function renderHome(opt){
   h+='<button class="btn ghost wide" data-act="find">'+ic("eye")+' Search and glossary</button>';
   h+='<button class="btn ghost wide" data-act="review">'+ic("flame")+' Review'+
     (due?'<span class="duechip" aria-label="'+due+' questions due">'+due+' due</span>':'')+'</button>';
+  var savedN=savedCounts(S.saved),savedTotal=savedN.bookmarks+savedN.notes;
+  h+='<button class="btn ghost wide" data-act="opensaved">'+ic("bookmark")+' Saved'+
+    (savedTotal?'<span class="duechip" aria-label="'+savedN.bookmarks+' bookmarks and '+savedN.notes+' notes">'+
+      savedN.bookmarks+' bookmark'+(savedN.bookmarks===1?"":"s")+' \u00b7 '+savedN.notes+' note'+(savedN.notes===1?"":"s")+'</span>':'')+'</button>';
   h+='</div>';
 
   h+='<div class="wrap">';
@@ -100,7 +105,8 @@ export function renderHome(opt){
       var dis=!unlocked;
       h+='<button class="lrow'+(done?" done":"")+(isnxt?" next":"")+(dis?" locked":"")+'" data-act="open" data-id="'+l.id+'" data-ui="'+ui+'"'+(dis?" disabled":"")+'>'+
         '<span class="idx">'+(li+1)+'</span>'+
-        '<span class="tt"><b>'+esc(L.title)+'</b><span>'+L.minutes+' min · '+L.level+' · '+L.steps.length+' steps</span></span>'+
+        '<span class="tt"><b>'+esc(L.title)+'</b><span>'+L.minutes+' min · '+L.level+' · '+L.steps.length+' steps'+
+        (isBookmarked(S.saved,l.id)?' \u00b7 Bookmarked':"")+(noteFor(S.saved,l.id)?' \u00b7 Note':"")+'</span></span>'+
         (dis?ic("lock"):(done?ic("check"):'<svg class="ic caret"><use href="#i-next"/></svg>'))+
       '</button>';
     });

@@ -87,6 +87,11 @@ glossary knows are tappable and show their definition in place.
 - **Search and glossary**: one view searches lessons and the 94-term glossary;
   every term points at the lesson that teaches it. Locked lessons are shown
   but cannot be opened until their unit unlocks.
+- **Notes and bookmarks**: bookmark any lesson (even a locked one, from
+  search — opening it still respects the lock) and keep a plain-text note on
+  each lesson, autosaved as you type. The Saved page (`#/saved`) lists both
+  together with a filter, notes are searchable from search ("Your notes"),
+  and everything travels with Export progress. No score, nothing to unlock.
 - **Export / Import progress** buttons on the home screen (Shift+E / Shift+I
   also work) move the `localStorage` save between browsers as JSON.
 
@@ -111,6 +116,7 @@ terms have **Copy link** buttons.
 | `#/studio/canvas/<data>` | A shared canvas design, as an unsaved copy |
 | `#/napkin` | Napkin-math calculator (always open) |
 | `#/napkin/<data>` | Calculator with shared assumptions |
+| `#/saved` | Bookmarks and lesson notes (always open) |
 | `#/review` | A spaced-review round |
 
 Links cannot bypass progression: a locked lesson, unit, exam or brief
@@ -159,9 +165,12 @@ static copies of the root assets.
   share encoding, outline); canvas actions and autosave.
 - `napkin.js`, `napkin-run.js` — pure napkin-math estimation (presets,
   workings, share encoding); calculator actions and autosave.
+- `saved.js`, `saved-run.js` — pure notes/bookmarks logic (toggle, note
+  set/clear, search, filter, cleaning); saved actions and autosave.
 - `util.js` — shared helpers (`esc`, `boldMd`, choice shuffling).
 - `render/chrome.js`, `render/home.js`, `render/lesson.js`, `render/find.js`,
   `render/studio.js`, `render/canvas.js`, `render/napkin.js`,
+  `render/saved.js`,
   `render/quiz-view.js`, `render/result.js`,
   `render/mascot.js` — HTML-string view builders.
 - `vercel.json` — pins the Vercel build (`npm ci`, `npm run build`, output
@@ -253,7 +262,7 @@ for the capture protocol (re-baselining needs the Mac Chrome, roadmap R12).
   in `next.config.mjs` and must never reach production.
 - Persistence is `localStorage` only, under `boxes-and-arrows-v3` (progress,
   XP, hearts, streak, quiz answers, review boxes, studio runs, canvas designs,
-  napkin-math assumptions) and
+  napkin-math assumptions, bookmarks and lesson notes) and
   `boxes-and-arrows-theme` (colour theme, defaults to `auto`). **Accepted
   limitation:** an explicit light/dark override that differs from the OS
   preference flashes the OS theme before hydration; ADR-0001 forbids an

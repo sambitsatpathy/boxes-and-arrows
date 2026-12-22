@@ -10,6 +10,34 @@ import {startReview} from "../quiz.js";
 import {lookupTerm} from "../glossary.js";
 import {panelLine, copyDeepLink} from "../util.js";
 import {slugifyTerm, buildRoute} from "../router.js";
+import {isBookmarked, noteFor, editedLabel, NOTE_MAX} from "../saved.js";
+
+/* Bookmark toggle + lesson note (R20), real lessons only. The note is
+   plain text in a textarea: autosaved on input, escaped wherever it
+   is shown back, never interpreted as markup. */
+export function bookmarkChipHTML(id,title){
+  var on=isBookmarked(S.saved,id);
+  return '<button type="button" class="chip bookmark-chip'+(on?" is-on":"")+
+    '" data-act="saved" data-op="toggle" data-v="'+esc(id)+'" data-title="'+esc(title)+
+    '" aria-pressed="'+(on?"true":"false")+'" aria-label="'+
+    (on?"Remove bookmark from ":"Bookmark ")+esc(title)+'">'+ic("bookmark")+
+    '<span data-bookmark-label>'+(on?"Bookmarked":"Bookmark")+'</span></button>';
+}
+export function lessonNoteHTML(id){
+  var note=noteFor(S.saved,id);
+  var text=note?note.text:"";
+  return '<details class="lesson-note"'+(note?" open":"")+'>'+
+    '<summary>'+ic("chat")+'<span>Your note</span>'+
+    (note?'<span class="lesson-note-has">saved</span>':"")+'</summary>'+
+    '<label class="st-field"><span>Note on this lesson</span>'+
+    '<textarea class="st-in lesson-note-in" data-saved-note="'+esc(id)+'" rows="4" maxlength="'+NOTE_MAX+'" '+
+    'placeholder="What clicked, what to revisit, an example of your own…" '+
+    'aria-label="Your note on this lesson">'+esc(text)+'</textarea></label>'+
+    '<p class="small lesson-note-meta"><span id="saved-note-status">'+
+    (note?"Saved · "+esc(editedLabel(note.updated).toLowerCase()):"Not saved yet")+
+    '</span> · <span id="saved-note-count">'+text.length+' / '+NOTE_MAX+'</span>'+
+    ' · plain text, autosaved in this browser</p></details>';
+}
 
 /* ---------- glossary term popover (R13) ---------- */
 /* Terms the glossary knows become real buttons; unknown terms keep the plain
@@ -119,7 +147,8 @@ export function renderStep(){
      /* Deep link (R15): real lessons only — exams/review are transient. */
      ((!isReview&&session.curId.indexOf("__exam__")!==0)
        ?'<button type="button" class="chip copylink-chip" data-act="copylink" data-route="'+
-         esc(buildRoute({name:"lesson",id:session.curId}))+'" aria-label="Copy link to this lesson">'+ic("route")+'<span>Copy link</span></button>'
+         esc(buildRoute({name:"lesson",id:session.curId}))+'" aria-label="Copy link to this lesson">'+ic("route")+'<span>Copy link</span></button>'+
+         bookmarkChipHTML(session.curId,L.title)
        :"")+'</div>';
   h+='<h1 class="ltitle">'+esc(st.title)+'</h1>';
   h+='<div class="lshort">'+esc(st.short)+'</div>';
@@ -155,6 +184,7 @@ export function renderStep(){
       }
     }
   }
+  if(!isReview&&session.curId.indexOf("__exam__")!==0)h+=lessonNoteHTML(session.curId);
   h+='</div>';
 
   var answered=st.quiz?(isReview?(!!(session.reviewState&&session.reviewState.answers[st.qk])):!!S.quiz[st.qk]):true;
